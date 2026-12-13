@@ -76,7 +76,7 @@ export default defineProject({
         description: 'Menció 4 in the 3rd and 4th ESO category on 28 May 2021, shared with Alejandro Nuñez Navarro, "for combining statistics, Big Data, artificial intelligence and programming with sport".',
       },
       {
-        title: 'Young Photonics Congress - ICFO 2021',
+        title: 'Young Photonics Congress - ICFO',
         description: 'Took part with BK-Shoot on 12 April 2021 and received the congress diploma.',
       },
     ],

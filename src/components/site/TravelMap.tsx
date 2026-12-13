@@ -132,7 +132,7 @@ export function TravelMap() {
               setPosition({ coordinates, zoom })
             }
             // The published types say this receives an SVGElement, but the
-            // library actually passes the d3 zoom event — hence the cast.
+            // library actually passes the d3 zoom event, hence the cast.
             filterZoomEvent={
               ((evt: Event) => {
                 // A plain scroll or a one-finger swipe over the map should

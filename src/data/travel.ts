@@ -5,7 +5,7 @@
 // `alpha2` is the two-letter ISO code, used only to render the flag emoji.
 // Photos live in public/images/journal/travel/<folder>/.
 //
-// `years` and `note` are optional — fill them in per country over time.
+// `years` and `note` are optional: fill them in per country over time.
 
 export interface CountryVisit {
   name: string

@@ -74,7 +74,8 @@ Left out by default (see the rules).
   month and year ("Apr 2026", or "Dec 2025 – Apr 2026" for one that ran
   over months), on its page, its card and its share image. The date comes
   from the verified notes or the git history, never a guess; with no
-  verified month, the year stands alone (BK-Shoot, 2021).
+  verified month, the year stands alone, unless Oriol picks the month
+  (BK-Shoot shows Apr 2021, when it was first shown, by his call).
 - **Link every public dataset** a project published, where the page talks
   about it and beside the code link (SnapShelf's test set on Hugging Face).
 - **Names as they are.** "Oriol Morros Vilaseca" stays in page titles, and
@@ -195,7 +196,8 @@ errors and sideways scroll.
   case study, the cards on /projects and /hackathons and the share image.
   `year` became `date` (and `endDate` for builds that ran over months),
   taken from the verified notes or the git history, never guessed. BK-Shoot
-  keeps "2021": its only verified dates are when it was shown and awarded.
+  had only the dates it was shown and awarded; Oriol chose Apr 2021, when it
+  was first shown.
   The event and award titles lost their year, which now comes from the date.
 - 2026-12-13: Link every public dataset a project published. SnapShelf's
   kitchen photo test set is on Hugging Face (CC BY 4.0): linked from the
