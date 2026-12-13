@@ -6,9 +6,10 @@ export default defineProject({
   tags: ['Java', 'OOP', 'JUnit', 'File I/O'],
   link: 'https://github.com/omorros/UniversityLibrarySystem',
   slug: 'university-library-system',
-  lastModified: '2026-10-25',
+  lastModified: '2026-12-13',
   category: 'personal',
-  year: '2025',
+  date: '2025-11',
+  endDate: '2025-12',
   caseStudy: {
     reportUrl: '/reports/university-library-report.pdf',
     screenshots: [

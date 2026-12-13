@@ -6,10 +6,10 @@ export default defineProject({
   tags: ['Python', 'C++', 'ESP32-S3', 'FastAPI'],
   link: 'https://github.com/omorros/Echo',
   slug: 'echo',
-  lastModified: '2026-10-25',
+  lastModified: '2026-12-13',
   category: 'hackathon',
-  event: 'Superlinked × Alibaba Cloud Qwen Hackathon · London 2026',
-  year: '2026',
+  event: 'Superlinked × Alibaba Cloud Qwen Hackathon · London',
+  date: '2026-08-14',
   caseStudy: {
     thumbnail: { src: '/images/echo/winners.jpg', alt: 'Holding the Echo prizes, a DJI mic and Alibaba Cloud merchandise, beside someone in a Superlinked T-shirt, in front of the Qwen and Alibaba Cloud banners' },
     cardImage: { src: '/images/echo/winners.jpg', alt: 'Holding the Echo prizes, a DJI mic and Alibaba Cloud merchandise, beside someone in a Superlinked T-shirt, in front of the Qwen and Alibaba Cloud banners' },
@@ -85,7 +85,7 @@ export default defineProject({
     },
     awards: [
       {
-        title: 'Track Winner - Superlinked \u00d7 Alibaba Cloud Qwen 2026',
+        title: 'Track Winner - Superlinked \u00d7 Alibaba Cloud Qwen',
         prizes: ['Track Winner'],
         description: 'Won at Alibaba\'s office in London on 14 August 2026.',
       },

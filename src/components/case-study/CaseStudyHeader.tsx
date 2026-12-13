@@ -1,16 +1,18 @@
 import { BackLink } from '@/components/site/BackLink'
-import { backHref, glanceFacts, type Project } from '@/data/projects'
+import { A } from '@/components/site/ui'
+import { backHref, dateLabel, glanceFacts, type Project } from '@/data/projects'
 
 // Back link, meta line, title, the story's insight, awards, links, then the
 // at a glance strip.
 export function CaseStudyHeader({ project }: { project: Project }) {
   const cs = project.caseStudy
   const story = cs.story
-  // The event already carries its place and year ('Voice AI Hack · London
-  // 2026'), so the year only shows on its own when there is no event.
+  // 'Hackathon · Voice AI Hack · London · Apr 2026', or
+  // 'Personal project · Dec 2025 – Apr 2026'.
   const metaLine = [
     project.category === 'hackathon' ? 'Hackathon' : 'Personal project',
-    project.event ?? project.year,
+    project.event,
+    dateLabel(project),
   ]
     .filter(Boolean)
     .join(' · ')
@@ -65,13 +67,29 @@ export function CaseStudyHeader({ project }: { project: Project }) {
             Read the report
           </a>
         )}
+        {cs.dataset && (
+          <a
+            href={cs.dataset.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-accent hover:underline"
+          >
+            {cs.dataset.label}
+          </a>
+        )}
       </div>
 
       <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-border-soft pt-6 sm:grid-cols-3">
         {glanceFacts(project, story).map((f) => (
           <div key={f.label}>
             <dt className="text-xs text-foreground-faint">{f.label}</dt>
-            <dd className="mt-0.5 text-sm font-medium text-foreground">{f.value}</dd>
+            <dd className="mt-0.5 text-sm font-medium text-foreground">
+              {f.url ? (
+                <A href={f.url}>{f.value}</A>
+              ) : (
+                f.value
+              )}
+            </dd>
           </div>
         ))}
         {story.team && story.team.length > 0 && (
@@ -81,10 +99,10 @@ export function CaseStudyHeader({ project }: { project: Project }) {
               {story.team.map((m, i) => (
                 <span key={m.name}>
                   {i > 0 && (i === story.team!.length - 1 ? ' and ' : ', ')}
+                  {/* Underlined like links in running text, since the names
+                      sit in a sentence with the plain ones. */}
                   {m.url ? (
-                    <a href={m.url} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
-                      {m.name}
-                    </a>
+                    <A href={m.url}>{m.name}</A>
                   ) : (
                     m.name
                   )}

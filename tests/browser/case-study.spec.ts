@@ -77,7 +77,10 @@ for (const project of projects) {
       for (const f of glanceFacts(project, story)) {
         await expect(facts.locator('dt', { hasText: f.label })).toHaveCount(1)
         await expect(facts).toContainText(f.value)
+        if (f.url) await expect(facts.locator(`a[href="${f.url}"]`)).toHaveText(f.value)
       }
+      const dataset = project.caseStudy.dataset
+      if (dataset) await expect(header.getByRole('link', { name: dataset.label })).toHaveAttribute('href', dataset.url)
       for (const member of story.team ?? []) {
         if (member.url) await expect(facts.locator(`a[href="${member.url}"]`)).toHaveText(member.name)
         else await expect(facts).toContainText(member.name)

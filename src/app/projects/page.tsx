@@ -52,10 +52,13 @@ export default function ProjectsPage() {
         </Lead>
 
         <div className="md:mt-4">
+          {/* The first row is on screen when the page opens, so those photos
+              load straight away and the first is fetched before anything
+              else. The rest wait until they are scrolled near. */}
           <div className="md:flex md:flex-wrap md:-mx-4">
-            {groups.featured.map((project) => (
+            {groups.featured.map((project, i) => (
               <div key={project.slug} className="mt-12 md:w-1/2 md:px-4">
-                <CardImage project={project} />
+                <CardImage project={project} priority={i === 0} eager={i === 1} />
               </div>
             ))}
           </div>

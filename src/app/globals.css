@@ -3,7 +3,10 @@
 @tailwind utilities;
 
 /* Light-first gray palette in the style of samselikoff.com.
-   CSS vars as rgb triplets so Tailwind alpha modifiers work. */
+   CSS vars as rgb triplets so Tailwind alpha modifiers work.
+   gray-600 is the lightest gray used for text: it reads at 4.9:1 on white
+   and 4.6:1 on gray-100, above the 4.5:1 WCAG AA asks of small text.
+   gray-500 and lighter are for lines, dots and fills, not text. */
 
 :root {
   --gray-50: 251 251 252;
@@ -12,7 +15,7 @@
   --gray-300: 207 211 216;
   --gray-400: 187 193 201;
   --gray-500: 166 175 185;
-  --gray-600: 128 135 143;
+  --gray-600: 106 113 121;
   --gray-700: 91 95 101;
   --gray-800: 53 56 59;
   --gray-900: 30 32 33;
@@ -80,6 +83,9 @@ html.night {
 }
 [data-flow] [data-live] {
   color: var(--tone);
+  /* The tone taken 40% of the way to the text colour: darker by day, lighter
+     at night, so the 11px line reads at 4.5:1 or more on its box in both. */
+  color: color-mix(in srgb, var(--tone) 60%, rgb(var(--foreground)));
   opacity: 0;
   transform: translateY(2px);
   transition: opacity 0.4s ease 0.15s, transform 0.4s ease 0.15s;

@@ -10,11 +10,8 @@ import lantern from './lantern'
 import echo from './echo'
 import basket from './basket'
 import offbabel from './offbabel'
-import supconnect from './supconnect'
 import truevoice from './truevoice'
 import wildscan from './wildscan'
-import gaslit from './gaslit'
-import atlas from './atlas'
 import snapshelf from './snapshelf'
 import bkShoot from './bk-shoot'
 import deepLearningCnnComparison from './deep-learning-cnn-comparison'
@@ -26,6 +23,7 @@ export {
   allAwardsBadge,
   badge,
   cardImage,
+  dateLabel,
   eventName,
   glanceFacts,
   listItem,
@@ -42,8 +40,6 @@ export const groups = {
   hackathons: [echo, hamywayCity, basket],
   // Small cards under "More projects" on /projects.
   more: [deepLearningCnnComparison, wikipediaScraper, universityLibrarySystem],
-  // Live case study pages with no card anywhere.
-  unlisted: [supconnect, gaslit, atlas],
 } satisfies Record<string, Project[]>
 
 // Every slug on the site. Linking to a project through projectHref means a
@@ -60,7 +56,7 @@ export const hackathonProjects = [...groups.featured, ...groups.hackathons].filt
 )
 
 // Where Back goes when the visitor did not arrive from the site: the page
-// that lists the project, and /projects for unlisted ones.
+// that lists the project.
 export function backHref(p: Project) {
   return hackathonProjects.some((h) => h.slug === p.slug) ? '/hackathons' : '/projects'
 }

@@ -41,20 +41,23 @@ Always ask for, unless already given:
 |---|---|---|
 | `description` | Under the title, on cards, in search | One sentence: what it does and for whom, readable by a recruiter. Never starts with the stack. |
 | `story.insight` | Big line under the title | One sentence that carries the whole idea ("Patients minimise. Voices don't."). |
-| `event`, `awards[].prizes` | Event and Result at a glance | Derived. Event reads `Name · Place Year`. Never add Event or Result to `facts` (the build fails). |
-| `story.facts` | The rest of at a glance | Stack (five or six items), plus another fact only when it helps (Dataset, Platform). Never Built in: build time ranges from a day to months of evenings (the build fails). |
+| `event`, `awards[].prizes` | Event and Result at a glance | Derived. Event reads `Name · Place`. Never add Event or Result to `facts` (the build fails). |
+| `date`, `endDate` | Month and year in the meta line, on cards and the share image | From the verified notes or the git history, never guessed. `YYYY-MM-DD` for a hackathon day, `YYYY-MM`, or `YYYY` only when no month is verified; `endDate: 'YYYY-MM'` for a build that ran over months. The event and award titles leave the year out. |
+| `story.facts` | The rest of at a glance | Stack (five or six items), plus another fact only when it helps (Dataset, Platform). Never Built in: build time ranges from a day to months of evenings (the build fails). A fact about a public dataset links it (`url`). |
 | `story.team` | Team at a glance | `{ name, url? }` per teammate. Leave it out for a solo build. It switches the page to "we". |
 | `story.context` | Why it matters | Three or four sentences of human or scientific context. |
 | `story.flow` | How it works | Section 4. |
 | `story.decisions` | Decisions we made / I made | Two or three. `why` says what was done and why; `tradeoff` says honestly what it cost. |
 | `story.moment` | Its own section | Only a true story from Oriol or the notes. None: leave it out and ask. |
 | `story.limits` | What it isn't | Almost never: only a limit a reader would not assume. |
-| `awards` | Under the description | `title`, plain `description`, exact prize names in `prizes` (they feed the ticker and the win count). Verified like everything else. |
+| `awards` | Under the description | `title` (no year: the date shows beside it), plain `description`, exact prize names in `prizes` (they feed the ticker and the win count). Verified like everything else. |
+| `dataset` | A link under the description, beside the code | Every public dataset the project published (SnapShelf's test set on Hugging Face). `label` is the link text. |
 
 ## 3. Voice
 
 - Team build: "we" throughout. Solo build: "I".
-- The project belongs to the team: no "My part", no individual roles, no commit or line counts.
+- The project belongs to the team: no "My part", no individual roles, no commit or line counts. GitHub shows who contributed what.
+- Names stay as they are: "Oriol Morros Vilaseca" in page titles, "RGC" and "Really Good Culture" as the copy has them.
 - No obvious caveats. A hackathon build being a prototype with no login goes without saying.
 - No new claims about Oriol. Keep Oriol's own words when given.
 - Plain English, short sentences, British spelling. No em dashes. No buzzwords (comprehensive, robust, seamless, leverages) and no Title-Case Compound Names.

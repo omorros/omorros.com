@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test'
 import { journal } from '@/data/journal'
-import { backHref, groups, hackathonProjects, pagerFor, projects } from '@/data/projects'
+import { backHref, dateLabel, groups, hackathonProjects, pagerFor, projects } from '@/data/projects'
 import { metaLine, objectPosition } from './helpers'
 
 // What every project page and card takes from the data: the meta line, where
-// Back goes, the previous and next links, and how cards crop their photos.
+// Back goes, the previous and next links, when it was built, and how cards
+// crop their photos.
 
 for (const project of projects) {
   test(`${project.title}: meta line, Back and the pager follow the data`, async ({ page }) => {
@@ -13,6 +14,7 @@ for (const project of projects) {
     const meta = await metaLine(page)
     expect(meta).toMatch(project.category === 'hackathon' ? /^Hackathon/ : /^Personal project/)
     expect(meta, 'the year shows once').not.toMatch(/(\d{4}).*\1/)
+    expect(meta, 'the month and year it was built').toContain(dateLabel(project))
 
     await expect(page.locator('main header a', { hasText: 'Back' })).toHaveAttribute('href', backHref(project))
 
@@ -20,6 +22,17 @@ for (const project of projects) {
     const { prev, next } = pagerFor(project.slug)
     const hrefs = await pager.locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('href')))
     expect(hrefs).toEqual([prev, next].filter(Boolean).map((p) => `/projects/${p!.slug}`))
+  })
+}
+
+// Every card shows when its project was built, beside its award or event.
+for (const [where, list] of [
+  ['/projects', [...groups.featured, ...groups.more]],
+  ['/hackathons', hackathonProjects],
+] as const) {
+  test(`${where}: every card shows the month and year`, async ({ page }) => {
+    await page.goto(where, { waitUntil: 'domcontentloaded' })
+    for (const p of list) await expect(page.locator(`main a[href="/projects/${p.slug}"]`).last()).toContainText(dateLabel(p))
   })
 }
 

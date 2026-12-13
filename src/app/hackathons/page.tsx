@@ -44,9 +44,16 @@ export default function HackathonsPage() {
 
         <div className="mb-32 md:mt-4">
           <div className="md:flex md:flex-wrap md:-mx-4">
-            {hackathonProjects.map((project) => (
+            {/* As on /projects, the first row loads straight away. */}
+            {hackathonProjects.map((project, i) => (
               <div key={project.slug} className="mt-12 md:w-1/2 md:px-4">
-                <CardImage project={project} showCategory={false} allAwards />
+                <CardImage
+                  project={project}
+                  showCategory={false}
+                  allAwards
+                  priority={i === 0}
+                  eager={i === 1}
+                />
               </div>
             ))}
           </div>

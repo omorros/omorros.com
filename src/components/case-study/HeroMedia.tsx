@@ -31,7 +31,7 @@ export function HeroMedia({ project }: { project: Project }) {
     )
   }
   if (cs.videoUrl) {
-    return <VideoClip src={cs.videoUrl} className="mt-10" />
+    return <VideoClip src={cs.videoUrl} poster={cs.videoPoster} priority className="mt-10" />
   }
   return null
 }

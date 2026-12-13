@@ -29,7 +29,7 @@ export function MediaSections({ project }: { project: Project }) {
       {cs.videoUrl && hero && (
         <section className="mt-14">
           <SectionHeading>Demo</SectionHeading>
-          <VideoClip src={cs.videoUrl} />
+          <VideoClip src={cs.videoUrl} poster={cs.videoPoster} />
         </section>
       )}
 

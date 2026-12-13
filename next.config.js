@@ -9,6 +9,14 @@ const nextConfig = {
     // No remote hosts: every image lives in public/, so a renamed file or a
     // private repo elsewhere can never break the site.
   },
+  // SupConnect, GASLIT and Atlas were removed in December 2026. They were in
+  // the sitemap, so old links land on the projects list instead of a 404.
+  redirects: async () =>
+    ['supconnect', 'gaslit', 'atlas'].map((slug) => ({
+      source: `/projects/${slug}`,
+      destination: '/projects',
+      permanent: true,
+    })),
   headers: async () => [
     {
       source: '/:path*',

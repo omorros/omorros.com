@@ -244,6 +244,9 @@ export function getProjectJsonLd(project: Project): JsonLdObject {
         description: project.description,
         abstract: story.insight,
         codeRepository: project.link,
+        // When it was built, as precisely as the data knows it (YYYY-MM-DD,
+        // YYYY-MM or YYYY): the start of a build that ran over months.
+        dateCreated: project.date,
         keywords,
         author: personReference,
         ...(contributors.length > 0 ? { contributor: contributors } : {}),

@@ -47,7 +47,7 @@ export function A({
   children: React.ReactNode
 }) {
   const className =
-    'font-medium text-blue-500 border-b border-blue-300 hover:border-blue-400'
+    'font-medium text-accent border-b border-blue-300 hover:border-blue-400'
   if (href.startsWith('/')) {
     return (
       <Link href={href} className={className}>

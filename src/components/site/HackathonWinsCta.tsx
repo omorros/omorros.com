@@ -184,7 +184,7 @@ export function HackathonWinsCta({ prizes }: { prizes: readonly HackathonPrize[]
           <span className="block text-xl font-semibold text-gray-900 text-balance md:text-2xl">
             hackathon wins in 2026.
           </span>
-          <span className="inline-flex items-center mt-2 font-medium text-blue-500">
+          <span className="inline-flex items-center mt-2 font-medium text-accent">
             See them all
             <ChevronRight className="w-4 h-4 ml-1 transition-transform duration-300 group-hover:translate-x-1" />
           </span>
@@ -198,7 +198,7 @@ export function HackathonWinsCta({ prizes }: { prizes: readonly HackathonPrize[]
           {[...prizes, ...prizes].map((p, i) => (
             <span key={i} className="flex items-center whitespace-nowrap text-sm text-gray-600">
               <span className="font-semibold text-gray-900">{p.award}</span>
-              <span className="mx-2 text-gray-500">{p.project}</span>
+              <span className="mx-2 text-gray-600">{p.project}</span>
               <span className="mx-5 h-1 w-1 rounded-full bg-gray-400" />
             </span>
           ))}

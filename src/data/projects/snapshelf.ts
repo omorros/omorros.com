@@ -1,15 +1,20 @@
 import { defineFlow, defineProject } from './schema'
 
+// The 120 kitchen photos of the second experiment, published under CC BY 4.0.
+const TEST_SET = 'https://huggingface.co/datasets/omorros/kitchen-fruit-vegetable-detection'
+
 export default defineProject({
   title: 'SnapShelf',
   description: 'A kitchen inventory app that reads a photo of your shopping, built on my dissertation research into which vision model does that best.',
   tags: ['React Native', 'FastAPI', 'Python', 'Computer Vision'],
   link: 'https://github.com/omorros/SnapShelf',
   slug: 'snapshelf',
-  lastModified: '2026-10-25',
+  lastModified: '2026-12-13',
   category: 'personal',
-  year: '2026',
+  date: '2025-12',
+  endDate: '2026-04',
   caseStudy: {
+    dataset: { label: 'View the test set on Hugging Face', url: TEST_SET },
     thumbnail: { src: '/images/snapshelf/cover.jpg', alt: 'SnapShelf, a food inventory app, showing the pantry list sorted by expiry' },
     cardImage: { src: '/images/snapshelf/cover.jpg', alt: 'SnapShelf, a food inventory app, showing the pantry list sorted by expiry' },
     screenshots: [
@@ -24,7 +29,7 @@ export default defineProject({
         { label: 'Stack', value: 'React Native, FastAPI, PostgreSQL, GPT-5.2, YOLOv8, TensorFlow' },
         { label: 'Research', value: 'BSc dissertation, Anglia Ruskin' },
         { label: 'Training data', value: '120,842 images, three public datasets merged' },
-        { label: 'Test set', value: '120 kitchen photos I took, on Hugging Face' },
+        { label: 'Test set', value: '120 kitchen photos I took, on Hugging Face', url: TEST_SET },
       ],
       context: 'A lot of food waste at home happens because people forget what they have, and inventory apps fail because typing everything in is too much work. SnapShelf swaps the typing for a photo, which only works if the app can read a real photo of real shopping. I started it as a personal project, then took the chance to research that question for my BSc dissertation at Anglia Ruskin. In the first experiment I trained three CNNs on 120,842 images, merged from three public datasets with the duplicates removed. In the second I compared whole pipelines on 120 kitchen photos I took myself. SnapShelf is built on the approach that won.',
       flow: defineFlow({

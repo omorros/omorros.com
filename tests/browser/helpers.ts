@@ -19,7 +19,7 @@ export function sidewaysScroll(page: Page) {
   return page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
 }
 
-// The text of the case study's first line ('Hackathon · Voice AI Hack · London 2026').
+// The text of the case study's first line ('Hackathon · Voice AI Hack · London · Apr 2026').
 export function metaLine(page: Page) {
   return page.locator('main header > p').first().innerText()
 }

@@ -14,16 +14,16 @@ export default function NotFound() {
         <Lead>This page does not exist. These do:</Lead>
 
         <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-lg">
-          <Link href="/" className="text-blue-500 hover:underline">
+          <Link href="/" className="text-accent hover:underline">
             Home
           </Link>
-          <Link href="/projects" className="text-blue-500 hover:underline">
+          <Link href="/projects" className="text-accent hover:underline">
             Projects
           </Link>
-          <Link href="/journal" className="text-blue-500 hover:underline">
+          <Link href="/journal" className="text-accent hover:underline">
             Journal
           </Link>
-          <Link href="/work" className="text-blue-500 hover:underline">
+          <Link href="/work" className="text-accent hover:underline">
             Work
           </Link>
         </div>

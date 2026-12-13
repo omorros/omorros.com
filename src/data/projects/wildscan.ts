@@ -6,10 +6,10 @@ export default defineProject({
   tags: ['Python', 'LangGraph', 'Next.js', 'PostGIS'],
   link: 'https://github.com/omorros/WILDSCAN',
   slug: 'wildscan',
-  lastModified: '2026-10-25',
+  lastModified: '2026-12-13',
   category: 'hackathon',
-  event: 'Unicorn Mafia × Techbible Hack Night · London 2026',
-  year: '2026',
+  event: 'Unicorn Mafia × Techbible Hack Night · London',
+  date: '2026-03-30',
   caseStudy: {
     thumbnail: { src: '/images/wildscan/landing.jpg', alt: 'WILDSCAN landing page for its multi-agent wildlife trafficking detection network' },
     screenshots: [
@@ -73,7 +73,7 @@ export default defineProject({
     },
     awards: [
       {
-        title: 'Overall Winner - Unicorn Mafia \u00d7 Techbible Hack Night 2026',
+        title: 'Overall Winner - Unicorn Mafia \u00d7 Techbible Hack Night',
         prizes: ['Overall Winner'],
         description: 'Entered on the Web MCP Agents track, sponsored by Bright Data, at the hack night in London in March 2026.',
       },

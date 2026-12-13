@@ -6,11 +6,12 @@ export default defineProject({
   tags: ['Arduino', 'C++', 'Android', 'Bluetooth'],
   link: 'https://github.com/omorros/bk-shoot',
   slug: 'bk-shoot',
-  lastModified: '2026-10-25',
+  lastModified: '2026-12-13',
   category: 'personal',
-  year: '2021',
+  date: '2021-04',
   caseStudy: {
     videoUrl: '/images/bk-shoot/testing.mp4',
+    videoPoster: '/images/bk-shoot/testing-poster.jpg',
     cardImage: { src: '/images/bk-shoot/mounted-board.jpg', alt: 'The BK-Shoot electronics fixed to a board: an Arduino, a Bluetooth module, an infrared sensor and a breadboard' },
     cardFocus: 'center 35%',
     cardVideo: '/images/bk-shoot/card.mp4',
@@ -75,7 +76,7 @@ export default defineProject({
         description: 'Menció 4 in the 3rd and 4th ESO category on 28 May 2021, shared with Alejandro Nuñez Navarro, "for combining statistics, Big Data, artificial intelligence and programming with sport".',
       },
       {
-        title: 'Young Photonics Congress - ICFO 2021',
+        title: 'Young Photonics Congress - ICFO',
         description: 'Took part with BK-Shoot on 12 April 2021 and received the congress diploma.',
       },
     ],

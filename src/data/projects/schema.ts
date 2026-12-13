@@ -17,8 +17,16 @@ export interface Project {
   // Last significant content, structured-data, or link update (YYYY-MM-DD).
   lastModified: string
   category: 'personal' | 'hackathon'
+  // Where a hackathon build was made, as 'Name · Place' ('Voice AI Hack ·
+  // London'). The month and year come from date.
   event?: string
-  year?: string
+  // When it was built, as precisely as the verified notes or the git history
+  // say: 'YYYY-MM-DD' for a one-day build, 'YYYY-MM', or 'YYYY' alone when no
+  // month is verified. Never a guess. Pages show the month and year
+  // ('Apr 2026', see dateLabel in derive.ts).
+  date: string
+  // The last month of a build that ran over several months ('YYYY-MM').
+  endDate?: string
   caseStudy: CaseStudy
 }
 
@@ -35,7 +43,12 @@ export interface CaseStudyMedia {
   screenshots?: Img[]
   // Event photos: two, three or four, so the grid stays even.
   photos?: Img[]
+  // A short muted clip that loops in the page: the demo when there is no
+  // YouTube video, or the top of the page when there is no hero image.
   videoUrl?: string
+  // The clip's first frame, 16:9 like the clip. It shows until the clip
+  // loads, which waits until the visitor scrolls near it.
+  videoPoster?: string
   // YouTube demo. Leads the page when there is no thumbnail,
   // otherwise it lands in its own Demo section.
   youtubeId?: string
@@ -54,7 +67,11 @@ export interface CaseStudyMedia {
   // static image. cardImage doubles as its poster frame.
   cardVideo?: string
   reportUrl?: string
+  // A dataset the project published, linked under the description beside
+  // the code. label is the link text ('View the test set on Hugging Face').
+  dataset?: { label: string; url: string }
   awards?: {
+    // Without the year: cards and the header show the date beside it.
     title: string
     description: string
     // Hackathon prizes this award counts as, in the short form the prize
@@ -76,8 +93,9 @@ export interface Story {
   insight: string
   // Facts at a glance beyond the event and result, which come from the
   // project (glanceFacts in derive.ts): 'Stack', and others when they help.
-  // No 'Built in': Oriol asked not to show build time.
-  facts: { label: string; value: string }[]
+  // No 'Built in': Oriol asked not to show build time. A url links the
+  // value, such as a dataset the project published.
+  facts: { label: string; value: string; url?: string }[]
   context: string
   flow: Flow
   // Teammates, credited by name at the top, linked to LinkedIn or their own
