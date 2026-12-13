@@ -62,6 +62,9 @@ export interface CaseStudyMedia {
   // static image. cardImage doubles as its poster frame.
   cardVideo?: string
   reportUrl?: string
+  // A dataset the project published, linked under the description beside
+  // the code. label is the link text ('View the test set on Hugging Face').
+  dataset?: { label: string; url: string }
   awards?: {
     // Without the year: cards and the header show the date beside it.
     title: string
@@ -85,8 +88,9 @@ export interface Story {
   insight: string
   // Facts at a glance beyond the event and result, which come from the
   // project (glanceFacts in derive.ts): 'Stack', and others when they help.
-  // No 'Built in': Oriol asked not to show build time.
-  facts: { label: string; value: string }[]
+  // No 'Built in': Oriol asked not to show build time. A url links the
+  // value, such as a dataset the project published.
+  facts: { label: string; value: string; url?: string }[]
   context: string
   flow: Flow
   // Teammates, credited by name at the top, linked to LinkedIn or their own

@@ -16,7 +16,8 @@ function projectLine(p: Project) {
   const won = prizes(p)
   const description = /[.!?]$/.test(p.description) ? p.description : `${p.description}.`
   const result = won.length > 0 ? ` ${won.join(' and ')} at ${eventName(p)}.` : ''
-  return `- [${p.title}](${siteConfig.url}/projects/${p.slug}): ${description}${result}`
+  const dataset = p.caseStudy.dataset ? ` Published dataset: ${p.caseStudy.dataset.url}` : ''
+  return `- [${p.title}](${siteConfig.url}/projects/${p.slug}): ${description}${result}${dataset}`
 }
 
 function projectList() {

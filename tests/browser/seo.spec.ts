@@ -9,6 +9,7 @@ test('llms.txt lists every project, with its link and description', async ({ req
   const text = await (await request.get('/llms.txt')).text()
   for (const p of projects) {
     expect(text, p.title).toContain(`[${p.title}](https://www.omorros.com/projects/${p.slug}): ${p.description.replace(/\.$/, '')}`)
+    if (p.caseStudy.dataset) expect(text, `${p.title} dataset`).toContain(p.caseStudy.dataset.url)
   }
 })
 

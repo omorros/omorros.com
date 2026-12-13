@@ -66,13 +66,31 @@ export function CaseStudyHeader({ project }: { project: Project }) {
             Read the report
           </a>
         )}
+        {cs.dataset && (
+          <a
+            href={cs.dataset.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-accent hover:underline"
+          >
+            {cs.dataset.label}
+          </a>
+        )}
       </div>
 
       <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-border-soft pt-6 sm:grid-cols-3">
         {glanceFacts(project, story).map((f) => (
           <div key={f.label}>
             <dt className="text-xs text-foreground-faint">{f.label}</dt>
-            <dd className="mt-0.5 text-sm font-medium text-foreground">{f.value}</dd>
+            <dd className="mt-0.5 text-sm font-medium text-foreground">
+              {f.url ? (
+                <a href={f.url} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
+                  {f.value}
+                </a>
+              ) : (
+                f.value
+              )}
+            </dd>
           </div>
         ))}
         {story.team && story.team.length > 0 && (

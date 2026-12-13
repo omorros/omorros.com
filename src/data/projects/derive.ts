@@ -73,7 +73,7 @@ export function eventAndPlace(p: Project) {
 
 // The at a glance strip: the event and what it won come from the project, so
 // they never disagree with the badge; the rest is the story's own facts.
-export function glanceFacts(p: Project, story: Story) {
+export function glanceFacts(p: Project, story: Story): Story['facts'] {
   const won = prizes(p)
   const where = eventAndPlace(p)
   return [
