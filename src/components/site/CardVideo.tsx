@@ -34,7 +34,8 @@ export function CardVideo({
         fill
         quality={90}
         sizes={sizes}
-        priority={priority}
+        preload={priority}
+        fetchPriority={priority ? 'high' : undefined}
         className="object-cover"
         style={{ objectPosition: focus }}
       />

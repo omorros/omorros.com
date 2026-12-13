@@ -15,7 +15,8 @@ export function HeroMedia({ project }: { project: Project }) {
           alt={cs.thumbnail.alt}
           width={0}
           height={0}
-          priority
+          preload
+          fetchPriority="high"
           quality={90}
           sizes="(min-width: 672px) 624px, calc(100vw - 48px)"
           className="w-full h-auto block"

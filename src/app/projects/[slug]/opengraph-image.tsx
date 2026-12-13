@@ -19,9 +19,10 @@ const hostname = new URL(siteConfig.url).hostname
 export default async function Image({
   params,
 }: {
-  params: { slug: string }
+  params: Promise<{ slug: string }>
 }) {
-  const project = projects.find((p) => p.slug === params.slug)
+  const { slug } = await params
+  const project = projects.find((p) => p.slug === slug)
   const title = project?.title ?? 'Projects'
   const description = project?.description ?? ''
   const badge =
@@ -108,7 +109,7 @@ export default async function Image({
               }}
             >
               <span style={{ color: '#9ca3af', display: 'flex' }}>🔒</span>
-              {hostname}/projects/{params.slug}
+              {hostname}/projects/{slug}
             </div>
           </div>
 

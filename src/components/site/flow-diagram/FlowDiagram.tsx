@@ -151,6 +151,9 @@ export function FlowDiagram({ flow }: { flow: Flow }) {
     }
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      // Reduced motion is only known in the browser, so the still scene is
+      // drawn once here, after the first render.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setDrawn(true)
       show(cycle)
       return

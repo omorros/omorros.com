@@ -11,7 +11,7 @@ import { useEffect, useState, type RefObject } from 'react'
 // Returns whether the clip is getting close, a screen or so early, so a
 // poster can load before the clip is seen. `startNear` skips that wait, for
 // a clip at the top of the page.
-export function useAutoplayInView(ref: RefObject<HTMLVideoElement>, startNear = false) {
+export function useAutoplayInView(ref: RefObject<HTMLVideoElement | null>, startNear = false) {
   const [near, setNear] = useState(startNear)
 
   useEffect(() => {

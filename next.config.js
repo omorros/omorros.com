@@ -6,6 +6,9 @@ const nextConfig = {
     // (the browser checks do) can stall and never answer, so local servers
     // serve WebP.
     formats: process.env.VERCEL ? ['image/avif', 'image/webp'] : ['image/webp'],
+    // Next 16 only serves the qualities listed here: 75 is the default, the
+    // photos ask for 90 and the case study clip posters for 80.
+    qualities: [75, 80, 90],
     // No remote hosts: every image lives in public/, so a renamed file or a
     // private repo elsewhere can never break the site.
   },

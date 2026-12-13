@@ -104,15 +104,16 @@ function MarginSticker({ sticker }: { sticker: JournalMarginSticker }) {
 }
 
 interface PageProps {
-  params: { slug: string }
+  params: Promise<{ slug: string }>
 }
 
 export function generateStaticParams() {
   return journal.map((e) => ({ slug: e.slug }))
 }
 
-export function generateMetadata({ params }: PageProps): Metadata {
-  const entry = journal.find((e) => e.slug === params.slug)
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params
+  const entry = journal.find((e) => e.slug === slug)
   if (!entry) notFound()
   return createPageMetadata({
     title: entry.title,
@@ -126,8 +127,9 @@ export function generateMetadata({ params }: PageProps): Metadata {
   })
 }
 
-export default function JournalEntryPage({ params }: PageProps) {
-  const entry = journal.find((e) => e.slug === params.slug)
+export default async function JournalEntryPage({ params }: PageProps) {
+  const { slug } = await params
+  const entry = journal.find((e) => e.slug === slug)
   if (!entry) notFound()
   const entryJsonLd = getJournalEntryJsonLd(entry)
 
@@ -149,7 +151,8 @@ export default function JournalEntryPage({ params }: PageProps) {
                 src={entry.titleSticker.src}
                 alt=""
                 aria-hidden
-                priority
+                preload
+                fetchPriority="high"
                 width={entry.titleSticker.width}
                 height={entry.titleSticker.height}
                 sizes="(min-width: 768px) 128px, 88px"

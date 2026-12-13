@@ -54,7 +54,8 @@ export function CardImage({
             fill
             quality={90}
             sizes={CARD_SIZES}
-            priority={priority}
+            preload={priority}
+            fetchPriority={priority ? 'high' : undefined}
             loading={eager && !priority ? 'eager' : undefined}
             unoptimized={image.src.endsWith('.svg')}
             className="object-cover"

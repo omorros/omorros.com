@@ -164,7 +164,8 @@ function HomepageImage({ className = '' }: { className?: string }) {
         alt="Oriol Morros working at a laptop during EAT HACK"
         width={2400}
         height={1600}
-        priority
+        preload
+        fetchPriority="high"
         quality={90}
         sizes="(min-width: 1024px) 768px, (min-width: 640px) 528px, 100vw"
         className="h-full w-full object-cover"
