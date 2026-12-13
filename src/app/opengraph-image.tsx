@@ -1,7 +1,6 @@
 import { ImageResponse } from 'next/og'
 import { siteConfig } from '@/lib/constants'
-
-export const runtime = 'edge'
+import { ogFonts } from '@/lib/og-fonts'
 
 export const alt = `${siteConfig.name} · ${siteConfig.subtitle}`
 export const size = {
@@ -176,6 +175,7 @@ export default async function Image() {
     ),
     {
       ...size,
+      fonts: await ogFonts(),
     },
   )
 }

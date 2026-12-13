@@ -1,8 +1,7 @@
 import { ImageResponse } from 'next/og'
 import { badge as projectBadge, projects } from '@/data/projects'
 import { siteConfig } from '@/lib/constants'
-
-export const runtime = 'edge'
+import { ogFonts } from '@/lib/og-fonts'
 
 export const size = {
   width: 1200,
@@ -10,6 +9,14 @@ export const size = {
 }
 
 export const contentType = 'image/png'
+
+// Drawn at build time for every project, like the project pages. Any other
+// slug is a 404 rather than a generic card.
+export const dynamicParams = false
+
+export function generateStaticParams() {
+  return projects.map((p) => ({ slug: p.slug }))
+}
 
 const hostname = new URL(siteConfig.url).hostname
 
@@ -181,6 +188,7 @@ export default async function Image({
     ),
     {
       ...size,
+      fonts: await ogFonts(),
     },
   )
 }
