@@ -6,10 +6,10 @@ export default defineProject({
   tags: ['TypeScript', 'Next.js', 'Claude API', 'ElevenLabs'],
   link: 'https://github.com/arvin-shafiei/hamyway-city',
   slug: 'hamyway-city',
-  lastModified: '2026-10-25',
+  lastModified: '2026-12-13',
   category: 'hackathon',
-  event: 'Dwelly Real-World Agents Hackathon · London 2026',
-  year: '2026',
+  event: 'Dwelly Real-World Agents Hackathon · London',
+  date: '2026-10-10',
   caseStudy: {
     thumbnail: { src: '/images/hamyway-city/team.jpg', alt: "The five Hamyway City teammates on stage, each holding a People's Choice certificate" },
     cardImage: { src: '/images/hamyway-city/team.jpg', alt: "The five Hamyway City teammates on stage, each holding a People's Choice certificate" },
@@ -91,7 +91,7 @@ export default defineProject({
     },
     awards: [
       {
-        title: 'People\'s Choice - Real-World Agents Hackathon 2026',
+        title: 'People\'s Choice - Real-World Agents Hackathon',
         prizes: ["People's Choice"],
         description: 'Voted by the participants and the audience after the demos at Dwelly\'s Real-World Agents Hackathon in London on 10 October 2026.',
       },

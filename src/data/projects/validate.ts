@@ -131,9 +131,28 @@ export function storyProblems(where: string, story: Story): string[] {
 
 const prizesOf = (p: Project) => (p.caseStudy.awards ?? []).flatMap((a) => a.prizes ?? [])
 
-// 'Voice AI Hack · London 2026': the header prints it as the meta line and
+// 'Voice AI Hack · London': the header prints it in the meta line and
 // /hackathons counts distinct events, so every build writes it the same way.
-const EVENT = /^[^·]+ · [^·]+ \d{4}$/
+// The month and year come from the date, so the event leaves them out.
+const EVENT = /^[^·]+ · [^·]+$/
+
+// 'YYYY-MM-DD', 'YYYY-MM' or 'YYYY', naming a day and month that exist.
+function isDate(value: string) {
+  const m = /^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/.exec(value)
+  if (!m) return false
+  const [year, month, day] = [Number(m[1]), Number(m[2] ?? 1), Number(m[3] ?? 1)]
+  const d = new Date(Date.UTC(year, month - 1, day))
+  return d.getUTCFullYear() === year && d.getUTCMonth() === month - 1 && d.getUTCDate() === day
+}
+
+function dateProblems(p: Project): string[] {
+  if (!isDate(p.date)) return [`"${p.slug}": date "${p.date}" should be YYYY-MM-DD, YYYY-MM or YYYY`]
+  if (p.endDate === undefined) return []
+  if (!/^\d{4}-\d{2}$/.test(p.endDate) || !isDate(p.endDate)) return [`"${p.slug}": endDate "${p.endDate}" should be YYYY-MM`]
+  if (p.date.length < 7) return [`"${p.slug}": an endDate needs a date with a month, not "${p.date}"`]
+  if (p.endDate <= p.date.slice(0, 7)) return [`"${p.slug}": endDate "${p.endDate}" should be a later month than date "${p.date}"`]
+  return []
+}
 
 // `hackathons` is the derived list /hackathons shows (index.ts).
 export function projectProblems(groups: Record<string, Project[]>, hackathons: Project[]): string[] {
@@ -167,7 +186,10 @@ export function projectProblems(groups: Record<string, Project[]>, hackathons: P
       problems.push(`"${p.slug}" has prizes but is in "${placed.get(p.slug)}"; put wins in featured or hackathons so /hackathons counts them`)
     }
     if (p.category === 'hackathon' && !p.event) problems.push(`"${p.slug}" is a hackathon build with no event`)
-    if (p.event && !EVENT.test(p.event)) problems.push(`"${p.slug}": event "${p.event}" should read "Name · Place Year"`)
+    if (p.event && (!EVENT.test(p.event) || /\d{4}$/.test(p.event))) {
+      problems.push(`"${p.slug}": event "${p.event}" should read "Name · Place"; the month and year come from date`)
+    }
+    problems.push(...dateProblems(p))
     if (!/^\d{4}-\d{2}-\d{2}$/.test(p.lastModified) || Number.isNaN(Date.parse(p.lastModified))) {
       problems.push(`"${p.slug}": lastModified "${p.lastModified}" is not a YYYY-MM-DD date`)
     }

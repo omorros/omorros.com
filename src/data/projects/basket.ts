@@ -6,10 +6,10 @@ export default defineProject({
   tags: ['Python', 'Tavily', 'ClickHouse', 'Next.js'],
   link: 'https://github.com/omorros/Basket',
   slug: 'basket',
-  lastModified: '2026-10-25',
+  lastModified: '2026-12-13',
   category: 'hackathon',
-  event: 'Tokens LDN Multi-Agent Hackathon · London 2026',
-  year: '2026',
+  event: 'Tokens LDN Multi-Agent Hackathon · London',
+  date: '2026-06-26',
   caseStudy: {
     thumbnail: { src: '/images/basket/demo.jpg', alt: 'Presenting Basket with two teammates to a full room at the Tokens LDN Multi-Agent Hackathon' },
     cardImage: { src: '/images/basket/demo.jpg', alt: 'Presenting Basket with two teammates to a full room at the Tokens LDN Multi-Agent Hackathon' },
@@ -70,7 +70,7 @@ export default defineProject({
     },
     awards: [
       {
-        title: 'Best Use of Tavily, 1st place - Tokens LDN Multi-Agent Hackathon 2026',
+        title: 'Best Use of Tavily, 1st place - Tokens LDN Multi-Agent Hackathon',
         prizes: ['Best Use of Tavily, 1st place'],
         description: "First place in the prize for the best use of Tavily's search API.",
       },

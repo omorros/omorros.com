@@ -17,8 +17,16 @@ export interface Project {
   // Last significant content, structured-data, or link update (YYYY-MM-DD).
   lastModified: string
   category: 'personal' | 'hackathon'
+  // Where a hackathon build was made, as 'Name · Place' ('Voice AI Hack ·
+  // London'). The month and year come from date.
   event?: string
-  year?: string
+  // When it was built, as precisely as the verified notes or the git history
+  // say: 'YYYY-MM-DD' for a one-day build, 'YYYY-MM', or 'YYYY' alone when no
+  // month is verified. Never a guess. Pages show the month and year
+  // ('Apr 2026', see dateLabel in derive.ts).
+  date: string
+  // The last month of a build that ran over several months ('YYYY-MM').
+  endDate?: string
   caseStudy: CaseStudy
 }
 
@@ -55,6 +63,7 @@ export interface CaseStudyMedia {
   cardVideo?: string
   reportUrl?: string
   awards?: {
+    // Without the year: cards and the header show the date beside it.
     title: string
     description: string
     // Hackathon prizes this award counts as, in the short form the prize

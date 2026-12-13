@@ -30,6 +30,7 @@ for (const project of projects) {
     const webPage = graph.find((n: { '@type': string }) => n['@type'] === 'WebPage')
     expect(code.abstract).toBe(project.caseStudy.story.insight)
     expect(webPage.dateModified).toBe(project.lastModified)
+    expect(code.dateCreated).toBe(project.date)
     const team = project.caseStudy.story.team ?? []
     expect((code.contributor ?? []).map((c: { name: string }) => c.name)).toEqual(team.map((m) => m.name))
   })

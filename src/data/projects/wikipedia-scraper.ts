@@ -6,9 +6,9 @@ export default defineProject({
   tags: ['Python', 'asyncio', 'aiohttp', 'BeautifulSoup'],
   link: 'https://github.com/omorros/wikipedia_scraper',
   slug: 'wikipedia-scraper',
-  lastModified: '2026-10-25',
+  lastModified: '2026-12-13',
   category: 'personal',
-  year: '2025',
+  date: '2025-12',
   caseStudy: {
     story: {
       insight: 'A crawler mostly waits, so wait on a hundred pages at once.',

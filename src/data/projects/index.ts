@@ -23,6 +23,7 @@ export {
   allAwardsBadge,
   badge,
   cardImage,
+  dateLabel,
   eventName,
   glanceFacts,
   listItem,

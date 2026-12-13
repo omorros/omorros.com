@@ -6,10 +6,10 @@ export default defineProject({
   tags: ['TypeScript', 'Next.js', 'Python', 'Claude API'],
   link: 'https://github.com/omorros/TrueVoice',
   slug: 'truevoice',
-  lastModified: '2026-10-25',
+  lastModified: '2026-12-13',
   category: 'hackathon',
-  event: 'Voice AI Hack · London 2026',
-  year: '2026',
+  event: 'Voice AI Hack · London',
+  date: '2026-04-18',
   caseStudy: {
     thumbnail: { src: '/images/truevoice/team-check.jpg', alt: "The TrueVoice team holding the £1,500 Voice AI Hack winner's cheque" },
     cardImage: { src: '/images/truevoice/team-check.jpg', alt: "The TrueVoice team holding the £1,500 Voice AI Hack winner's cheque" },
@@ -90,7 +90,7 @@ export default defineProject({
     },
     awards: [
       {
-        title: 'Overall Winner - Voice AI Hack London 2026',
+        title: 'Overall Winner - Voice AI Hack London',
         prizes: ['Overall Winner'],
         description: 'First place across the full event in the Voice & Medical track sponsored by Thymia and Speechmatics.'
       }

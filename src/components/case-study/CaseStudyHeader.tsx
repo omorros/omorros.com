@@ -1,16 +1,17 @@
 import { BackLink } from '@/components/site/BackLink'
-import { backHref, glanceFacts, type Project } from '@/data/projects'
+import { backHref, dateLabel, glanceFacts, type Project } from '@/data/projects'
 
 // Back link, meta line, title, the story's insight, awards, links, then the
 // at a glance strip.
 export function CaseStudyHeader({ project }: { project: Project }) {
   const cs = project.caseStudy
   const story = cs.story
-  // The event already carries its place and year ('Voice AI Hack · London
-  // 2026'), so the year only shows on its own when there is no event.
+  // 'Hackathon · Voice AI Hack · London · Apr 2026', or
+  // 'Personal project · Dec 2025 – Apr 2026'.
   const metaLine = [
     project.category === 'hackathon' ? 'Hackathon' : 'Personal project',
-    project.event ?? project.year,
+    project.event,
+    dateLabel(project),
   ]
     .filter(Boolean)
     .join(' · ')

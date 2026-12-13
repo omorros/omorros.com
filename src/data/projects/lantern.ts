@@ -6,10 +6,10 @@ export default defineProject({
   tags: ['Python', 'Next.js', 'FastAPI', 'OpenAI'],
   link: 'https://github.com/omorros/Lantern',
   slug: 'lantern',
-  lastModified: '2026-10-25',
+  lastModified: '2026-12-13',
   category: 'hackathon',
-  event: '{Tech: Europe} × VEED Hackathon · London 2026',
-  year: '2026',
+  event: '{Tech: Europe} × VEED Hackathon · London',
+  date: '2026-08-22',
   caseStudy: {
     thumbnail: { src: '/images/lantern/team-veed.jpg', alt: 'The three Lantern teammates with their arms around each other under the VEED neon sign' },
     cardImage: { src: '/images/lantern/team-veed.jpg', alt: 'The three Lantern teammates with their arms around each other under the VEED neon sign' },
@@ -76,7 +76,7 @@ export default defineProject({
     },
     awards: [
       {
-        title: 'Overall Winner - {Tech: Europe} \u00d7 VEED Hackathon 2026',
+        title: 'Overall Winner - {Tech: Europe} \u00d7 VEED Hackathon',
         prizes: ['Overall Winner'],
         description: 'First place overall at the {Tech: Europe} \u00d7 VEED Summer Lock-In in London.',
       },

@@ -6,9 +6,10 @@ export default defineProject({
   tags: ['React Native', 'FastAPI', 'Python', 'Computer Vision'],
   link: 'https://github.com/omorros/SnapShelf',
   slug: 'snapshelf',
-  lastModified: '2026-10-25',
+  lastModified: '2026-12-13',
   category: 'personal',
-  year: '2026',
+  date: '2025-12',
+  endDate: '2026-04',
   caseStudy: {
     thumbnail: { src: '/images/snapshelf/cover.jpg', alt: 'SnapShelf, a food inventory app, showing the pantry list sorted by expiry' },
     cardImage: { src: '/images/snapshelf/cover.jpg', alt: 'SnapShelf, a food inventory app, showing the pantry list sorted by expiry' },

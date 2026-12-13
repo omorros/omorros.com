@@ -6,9 +6,9 @@ export default defineProject({
   tags: ['Arduino', 'C++', 'Android', 'Bluetooth'],
   link: 'https://github.com/omorros/bk-shoot',
   slug: 'bk-shoot',
-  lastModified: '2026-10-25',
+  lastModified: '2026-12-13',
   category: 'personal',
-  year: '2021',
+  date: '2021-04',
   caseStudy: {
     videoUrl: '/images/bk-shoot/testing.mp4',
     cardImage: { src: '/images/bk-shoot/mounted-board.jpg', alt: 'The BK-Shoot electronics fixed to a board: an Arduino, a Bluetooth module, an infrared sensor and a breadboard' },

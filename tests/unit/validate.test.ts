@@ -23,7 +23,8 @@ const project = (slug: string, caseStudy: object = {}) =>
     link: '',
     lastModified: '2026-10-25',
     category: 'hackathon',
-    event: 'Hack · London 2026',
+    event: 'Hack · London',
+    date: '2026-04-18',
     caseStudy: { story, awards: [{ title: 'Win', description: '', prizes: ['Win'] }], ...caseStudy },
   }) as unknown as Project
 
@@ -198,12 +199,40 @@ describe('projects', () => {
     assertProblem(projectProblems({ featured: withSixth(x) }, withSixth(x)), /"x" is a hackathon build with no event/)
   })
 
-  test('an event not written as Name · Place Year', () => {
-    const x = { ...project('x'), event: 'Hack, London 2026' } as Project
-    assertProblem(projectProblems({ featured: withSixth(x) }, withSixth(x)), /event "Hack, London 2026" should read "Name · Place Year"/)
+  test('an event not written as Name · Place', () => {
+    const x = { ...project('x'), event: 'Hack, London' } as Project
+    assertProblem(projectProblems({ featured: withSixth(x) }, withSixth(x)), /event "Hack, London" should read "Name · Place"/)
   })
 
-  test('a date that is not YYYY-MM-DD', () => {
+  test('an event that carries its year, which comes from the date', () => {
+    const x = { ...project('x'), event: 'Hack · London 2026' } as Project
+    assertProblem(projectProblems({ featured: withSixth(x) }, withSixth(x)), /event "Hack · London 2026" should read "Name · Place"; the month and year come from date/)
+  })
+
+  test('a build date that is not a real day, month or year', () => {
+    for (const date of ['18 Apr 2026', '2026-4', '2026-13', '2026-02-30', undefined]) {
+      const x = { ...project('x'), date } as Project
+      assertProblem(projectProblems({ featured: withSixth(x) }, withSixth(x)), /date ".*" should be YYYY-MM-DD, YYYY-MM or YYYY/)
+    }
+  })
+
+  test('a build date at any verified precision', () => {
+    for (const [date, endDate] of [['2026-04-18'], ['2025-12'], ['2021'], ['2025-12', '2026-04'], ['2025-11-01', '2025-12']]) {
+      const ok = withSixth({ ...project('x'), date, endDate } as Project)
+      assert.deepEqual(projectProblems({ featured: ok }, ok), [])
+    }
+  })
+
+  test('a range that ends before it starts, or from a year alone', () => {
+    const backwards = { ...project('x'), date: '2026-04', endDate: '2026-01' } as Project
+    assertProblem(projectProblems({ featured: withSixth(backwards) }, withSixth(backwards)), /endDate "2026-01" should be a later month than date "2026-04"/)
+    const vague = { ...project('x'), date: '2021', endDate: '2021-06' } as Project
+    assertProblem(projectProblems({ featured: withSixth(vague) }, withSixth(vague)), /an endDate needs a date with a month, not "2021"/)
+    const daily = { ...project('x'), date: '2026-01', endDate: '2026-04-02' } as Project
+    assertProblem(projectProblems({ featured: withSixth(daily) }, withSixth(daily)), /endDate "2026-04-02" should be YYYY-MM/)
+  })
+
+  test('a lastModified that is not YYYY-MM-DD', () => {
     const late = { ...project('late'), lastModified: '25/10/2026' }
     assertProblem(projectProblems({ featured: withSixth(late) }, withSixth(late)), /not a YYYY-MM-DD date/)
   })
