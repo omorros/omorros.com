@@ -15,7 +15,8 @@ rollout.
 
 Order on the page:
 
-1. Meta line, title, then the **insight** as a big line under the title.
+1. Meta line (category, event, month and year), title, then the
+   **insight** as a big line under the title.
    One sentence that carries the whole idea ("Patients minimise. Voices
    don't."). Then the one-line description and the award.
 2. **At a glance** strip: event and result (derived from the project's
@@ -66,6 +67,18 @@ Left out by default (see the rules).
   rejected). Keep Oriol's own wording whenever it is given.
 - **Copy style**: plain English, short sentences, no em dashes, no AI
   buzzwords, British spelling.
+- **Every project has a card.** No pages without one: a project Oriol no
+  longer wants shown is dropped fully (file, images, every link), not kept
+  as an orphan page.
+- **Month and year, verified.** Every project shows when it was built as
+  month and year ("Apr 2026", or "Dec 2025 – Apr 2026" for one that ran
+  over months), on its page, its card and its share image. The date comes
+  from the verified notes or the git history, never a guess; with no
+  verified month, the year stands alone (BK-Shoot, 2021).
+- **Link every public dataset** a project published, where the page talks
+  about it and beside the code link (SnapShelf's test set on Hugging Face).
+- **Names as they are.** "Oriol Morros Vilaseca" stays in page titles, and
+  "RGC" and "Really Good Culture" stay as the copy has them.
 
 ## The diagram archetype (rated 10/10 by Oriol)
 
@@ -175,3 +188,18 @@ errors and sideways scroll.
   frame it as running inside EXO; only the tutor and its second check run on
   EXO, so the diagram shades those two as an EXO zone and the copy says
   everything else runs beside it on the same Mac.
+- 2026-12-13: Dropped the three unlisted projects fully instead of keeping
+  orphan pages: their files, images, the unlisted group and every link to
+  them. Every project now has a card.
+- 2026-12-13: Every project shows month and year, not only the year: on the
+  case study, the cards on /projects and /hackathons and the share image.
+  `year` became `date` (and `endDate` for builds that ran over months),
+  taken from the verified notes or the git history, never guessed. BK-Shoot
+  keeps "2021": its only verified dates are when it was shown and awarded.
+  The event and award titles lost their year, which now comes from the date.
+- 2026-12-13: Link every public dataset a project published. SnapShelf's
+  kitchen photo test set is on Hugging Face (CC BY 4.0): linked from the
+  Test set fact, beside the code link and in llms.txt.
+- 2026-12-13: Oriol reaffirmed no "My part" sections: projects are team
+  work, and GitHub shows who contributed what. He keeps "Oriol Morros
+  Vilaseca" in page titles and "RGC" / "Really Good Culture" as they are.
