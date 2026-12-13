@@ -1,5 +1,5 @@
 import { HACKATHON_COUNT, HACKATHON_WINS } from '@/data/hackathons'
-import { eventName, groups, hackathonProjects, prizes, type Project } from '@/data/projects'
+import { eventName, hackathonProjects, prizes, projects, type Project } from '@/data/projects'
 import { siteConfig } from '@/lib/constants'
 
 // The site summary for AI assistants, served at /llms.txt by
@@ -11,7 +11,7 @@ function hackathonRecord() {
   return `- Hackathon record (London, 2026), ${HACKATHON_WINS} prizes at ${HACKATHON_COUNT} hackathons: ${wins.join('; ')}.`
 }
 
-// One line per project with a card, in page order: featured, wins, then more.
+// One line per project, in page order: featured, wins, then more.
 function projectLine(p: Project) {
   const won = prizes(p)
   const description = /[.!?]$/.test(p.description) ? p.description : `${p.description}.`
@@ -20,7 +20,7 @@ function projectLine(p: Project) {
 }
 
 function projectList() {
-  return [...groups.featured, ...groups.hackathons, ...groups.more].map(projectLine).join('\n')
+  return projects.map(projectLine).join('\n')
 }
 
 export function llmsTxt() {

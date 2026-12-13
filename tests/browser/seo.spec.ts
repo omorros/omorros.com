@@ -5,11 +5,9 @@ import { groups, projects } from '@/data/projects'
 // project's structured data. All of it comes from the project files, so a
 // new or edited project shows up without anyone touching these.
 
-const listed = [...groups.featured, ...groups.hackathons, ...groups.more]
-
-test('llms.txt lists every project with a card, with its link and description', async ({ request }) => {
+test('llms.txt lists every project, with its link and description', async ({ request }) => {
   const text = await (await request.get('/llms.txt')).text()
-  for (const p of listed) {
+  for (const p of projects) {
     expect(text, p.title).toContain(`[${p.title}](https://www.omorros.com/projects/${p.slug}): ${p.description.replace(/\.$/, '')}`)
   }
 })

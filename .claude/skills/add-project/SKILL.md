@@ -1,6 +1,6 @@
 ---
 name: add-project
-description: Use when Oriol built or won something new and wants it on omorros.com, or when a project should be removed, renamed, or moved between /projects, /hackathons and the unlisted pages.
+description: Use when Oriol built or won something new and wants it on omorros.com, or when a project should be removed, renamed, or moved between /projects and /hackathons.
 ---
 
 # Adding a project
@@ -10,7 +10,7 @@ slug. `src/data/projects/index.ts` puts it in a group, and the group decides
 where it shows. Everything else is derived from the files and groups: the
 card lists, the prize ticker and win count on /projects, the hackathon count,
 /hackathons, the previous and next links, the sitemap entries and dates,
-llms.txt (one line per project with a card), the structured data search
+llms.txt (one line per project), the structured data search
 engines read (insight, team, prizes) and the share image. Mistakes fail the build with a message that says what to fix.
 
 ## Where things live
@@ -32,10 +32,11 @@ engines read (insight, team, prizes) and the share image. Mistakes fail the buil
 | `featured` | Big cards on /projects | Exactly six. Adding one means moving one to `more` or `hackathons`: Oriol's call. |
 | `hackathons` | Cards on /hackathons only | Wins: category `hackathon` with prizes. |
 | `more` | Small cards on /projects | No prizes. |
-| `unlisted` | A page with no card | No prizes. |
 
 /hackathons lists every win from `featured` then `hackathons`, in that order.
 Every win must be in one of those two groups, so the counts include it.
+Every project has a card: a project Oriol no longer wants shown is removed
+(below), not kept as a page with no card.
 
 ## Steps
 

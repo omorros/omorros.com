@@ -153,9 +153,9 @@ errors and sideways scroll.
   following the skill. Their findings: old pages overstated facts (WILDSCAN's
   500 words in 8 languages were 100 in 5; the CNN page's numbers came from an
   earlier run; Basket has no LLM, so not "five AI agents"), team builds were
-  written as "I" (GASLIT, Atlas), and on phones long words spilled out of
-  diagram boxes. The diagram now runs edge to edge on phones, the browser
-  checks fail on spilled text, and the build fails on unused image files.
+  written as "I", and on phones long words spilled out of diagram boxes. The
+  diagram now runs edge to edge on phones, the browser checks fail on spilled
+  text, and the build fails on unused image files.
 - 2026-10-25: WILDSCAN: Oriol wants the landing page screenshot back as the
   cover, as before the rollout. Keep a cover Oriol chose unless he asks to
   change it.
