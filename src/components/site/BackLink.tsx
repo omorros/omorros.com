@@ -40,7 +40,7 @@ export function BackLink({ fallback }: { fallback: string }) {
           router.back()
         }
       }}
-      className="inline-block text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors"
+      className="inline-block text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors"
     >
       <span aria-hidden="true">&larr; </span>Back
     </Link>

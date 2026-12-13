@@ -10,7 +10,7 @@ const CARD_SIZES = '(min-width: 1024px) 368px, (min-width: 768px) 248px, calc(10
 
 function CategoryBadge({ category }: { category: 'personal' | 'hackathon' }) {
   return (
-    <span className="inline-block rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-gray-500">
+    <span className="inline-block rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-gray-600">
       {category === 'hackathon' ? 'Hackathon' : 'Personal'}
     </span>
   )
@@ -71,7 +71,7 @@ export function CardImage({
           />
         </p>
         <p className="mt-1 text-sm text-gray-700">{p.description}</p>
-        <p className="mt-2 flex items-center gap-2 text-sm text-gray-500">
+        <p className="mt-2 flex items-center gap-2 text-sm text-gray-600">
           {showCategory && <CategoryBadge category={p.category} />}
           {subtitle && <span>{subtitle}</span>}
         </p>
@@ -91,7 +91,7 @@ export function SmallCard({ project: p }: { project: Project }) {
         {p.title}
       </p>
       {subtitle && (
-        <p className="mt-1 text-xs text-gray-500 line-clamp-2">{subtitle}</p>
+        <p className="mt-1 text-xs text-gray-600 line-clamp-2">{subtitle}</p>
       )}
     </Link>
   )

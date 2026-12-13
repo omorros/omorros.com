@@ -9,6 +9,7 @@ import {
   StoryBody,
 } from '@/components/case-study'
 import { JsonLd } from '@/components/site/JsonLd'
+import { A } from '@/components/site/ui'
 import { getProjectBySlug, pagerFor, projects } from '@/data/projects'
 import { fileProblems } from '@/data/projects/check-files'
 import { createPageMetadata } from '@/lib/metadata'
@@ -54,16 +55,7 @@ export default function ProjectDetailPage({ params }: PageProps) {
       {project.link && (
         <section className="mt-14">
           <p className="max-w-measure text-foreground-muted">
-            The full engineering is on{' '}
-            <a
-              href={project.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-accent hover:underline"
-            >
-              GitHub
-            </a>
-            .
+            The full engineering is on <A href={project.link}>GitHub</A>.
           </p>
         </section>
       )}

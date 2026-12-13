@@ -4,7 +4,7 @@ import { siteConfig } from '@/lib/constants'
 export function Footer() {
   return (
     <footer className="border-t border-gray-200">
-      <div className="max-w-xl px-6 mx-auto lg:max-w-3xl lg:px-0 py-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-sm text-gray-500">
+      <div className="max-w-xl px-6 mx-auto lg:max-w-3xl lg:px-0 py-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-sm text-gray-600">
         <p>© {new Date().getFullYear()} Oriol Morros</p>
         <div className="flex items-center gap-5">
           <a

@@ -61,7 +61,7 @@ function CountryPopup({
               {flagEmoji(country.alpha2)} {country.name}
             </p>
             {country.years && (
-              <p className="mt-1 text-sm font-medium text-blue-500">
+              <p className="mt-1 text-sm font-medium text-accent">
                 {country.years}
               </p>
             )}
@@ -216,7 +216,7 @@ export function TravelMap() {
         </div>
       </div>
 
-      <p className="mt-3 text-sm text-gray-500">
+      <p className="mt-3 text-sm text-gray-600">
         <span className="font-medium text-gray-900">{countries.length}</span>{' '}
         countries
       </p>

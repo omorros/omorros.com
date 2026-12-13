@@ -84,7 +84,7 @@ function Entry({
 }) {
   return (
     <section className="mt-12 md:mt-16">
-      <p className="text-sm text-gray-500">
+      <p className="text-sm text-gray-600">
         {when}
         {role && ` · ${role}`}
         {duration && ` · ${duration}`}

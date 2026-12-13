@@ -1,4 +1,5 @@
 import { BackLink } from '@/components/site/BackLink'
+import { A } from '@/components/site/ui'
 import { backHref, dateLabel, glanceFacts, type Project } from '@/data/projects'
 
 // Back link, meta line, title, the story's insight, awards, links, then the
@@ -84,9 +85,7 @@ export function CaseStudyHeader({ project }: { project: Project }) {
             <dt className="text-xs text-foreground-faint">{f.label}</dt>
             <dd className="mt-0.5 text-sm font-medium text-foreground">
               {f.url ? (
-                <a href={f.url} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
-                  {f.value}
-                </a>
+                <A href={f.url}>{f.value}</A>
               ) : (
                 f.value
               )}
@@ -100,10 +99,10 @@ export function CaseStudyHeader({ project }: { project: Project }) {
               {story.team.map((m, i) => (
                 <span key={m.name}>
                   {i > 0 && (i === story.team!.length - 1 ? ' and ' : ', ')}
+                  {/* Underlined like links in running text, since the names
+                      sit in a sentence with the plain ones. */}
                   {m.url ? (
-                    <a href={m.url} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
-                      {m.name}
-                    </a>
+                    <A href={m.url}>{m.name}</A>
                   ) : (
                     m.name
                   )}
