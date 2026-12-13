@@ -10,7 +10,7 @@ function newest(pageDate: string, list: Project[]) {
 }
 
 const staticPages = [
-  { path: '/', lastModified: '2026-10-25' },
+  { path: '/', lastModified: '2026-12-13' },
   { path: '/projects', lastModified: newest('2026-10-25', [...groups.featured, ...groups.more]) },
   { path: '/hackathons', lastModified: newest('2026-10-25', hackathonProjects) },
   { path: '/work', lastModified: '2026-10-11' },

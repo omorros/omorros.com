@@ -7,7 +7,6 @@ import { getHomeJsonLd } from '@/lib/structured-data'
 import { JsonLd } from '@/components/site/JsonLd'
 import { GitHub, LinkedIn, Mail } from '@/components/site/logos'
 import { A, Container, Lead, Spacer, Title } from '@/components/site/ui'
-import { projectHref } from '@/data/projects'
 
 // Layout, spacing and type classes follow the samselikoff.com homepage.
 
@@ -76,10 +75,8 @@ export default function Page() {
               <SectionTitle link="/projects">Projects</SectionTitle>
               <SectionBody>
                 <p>
-                  Things I build on my own time, and{' '}
-                  <A href="/hackathons">hackathon winners</A> like{' '}
-                  <A href={projectHref('truevoice')}>TrueVoice</A> and{' '}
-                  <A href={projectHref('offbabel')}>OffBabel</A>.
+                  The building side: what I make in my own time and at{' '}
+                  <A href="/hackathons">hackathons</A>, and how it works.
                 </p>
               </SectionBody>
             </Section>
@@ -90,8 +87,7 @@ export default function Page() {
               <SectionTitle link="/journal">Journal</SectionTitle>
               <SectionBody>
                 <p>
-                  Life away from the keyboard: basketball, hosting a
-                  hackathon, moving from Manresa to London, and more.
+                  The personal side: stories from life away from the keyboard.
                 </p>
               </SectionBody>
             </Section>
