@@ -87,7 +87,10 @@ test.describe('on a phone', () => {
     await page.goto('/', { waitUntil: 'networkidle' })
     expect(await isNight(page)).toBe(false)
     await page.evaluate((key) => sessionStorage.setItem(key, '1'), NIGHT_KEY)
-    await page.reload({ waitUntil: 'networkidle' })
+    // Load, not network idle: next start sends the /work prefetch with
+    // stale-while-revalidate, and Chrome never reports the background
+    // refresh it starts on a reload as finished. Vercel strips the header.
+    await page.reload({ waitUntil: 'load' })
     expect(await isNight(page)).toBe(true)
     expect(await sidewaysScroll(page)).toBe(0)
   })

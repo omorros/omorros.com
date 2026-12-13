@@ -128,55 +128,45 @@ export function TravelMap() {
             zoom={position.zoom}
             minZoom={1}
             maxZoom={12}
-            onMoveEnd={({ coordinates, zoom }) =>
-              setPosition({ coordinates, zoom })
-            }
-            // The published types say this receives an SVGElement, but the
-            // library actually passes the d3 zoom event, hence the cast.
-            filterZoomEvent={
-              ((evt: Event) => {
-                // A plain scroll or a one-finger swipe over the map should
-                // keep scrolling the page; pinch and two-finger pan zoom it.
-                if (evt.type === 'wheel') return (evt as WheelEvent).ctrlKey
-                if (evt.type.startsWith('touch'))
-                  return (evt as TouchEvent).touches.length >= 2
-                return true
-              }) as unknown as (element: SVGElement) => boolean
-            }
+            onMoveEnd={({ coordinates, zoom }) => {
+              if (coordinates && zoom !== undefined)
+                setPosition({ coordinates, zoom })
+            }}
+            filterZoomEvent={(evt) => {
+              // A plain scroll or a one-finger swipe over the map should
+              // keep scrolling the page; pinch and two-finger pan zoom it.
+              if (evt.type === 'wheel') return (evt as WheelEvent).ctrlKey
+              if (evt.type.startsWith('touch'))
+                return (evt as TouchEvent).touches.length >= 2
+              return true
+            }}
           >
             <Geographies geography={GEO_URL}>
               {({ geographies }) =>
                 geographies
-                  .filter((geo) => geo.properties.name !== 'Antarctica')
+                  .filter((geo) => geo.properties?.name !== 'Antarctica')
                   .map((geo) => {
-                    const visit = byName.get(geo.properties.name)
+                    const name: string = geo.properties?.name
+                    const visit = byName.get(name)
+                    // Geography takes a plain style, with no hover or focus
+                    // states, so the highlight follows `hovered`. Focus sets
+                    // it too, so a country reached with Tab lights up.
+                    const lit = visit !== undefined && hovered === name
                     return (
                       <Geography
                         key={geo.rsmKey}
                         geography={geo}
                         onClick={visit ? () => setSelected(visit) : undefined}
-                        onMouseEnter={() =>
-                          visit && setHovered(geo.properties.name)
-                        }
+                        onMouseEnter={() => visit && setHovered(name)}
                         onMouseLeave={() => setHovered(null)}
+                        onFocus={() => visit && setHovered(name)}
+                        onBlur={() => setHovered(null)}
                         style={{
-                          default: {
-                            fill: visit ? FILL : FILL_NONE,
-                            stroke: 'rgb(var(--gray-200))',
-                            strokeWidth: 0.4 / position.zoom,
-                            outline: 'none',
-                          },
-                          hover: {
-                            fill: visit ? FILL_HOVER : FILL_NONE,
-                            stroke: 'rgb(var(--gray-200))',
-                            strokeWidth: 0.4 / position.zoom,
-                            outline: 'none',
-                            cursor: visit ? 'pointer' : 'default',
-                          },
-                          pressed: {
-                            fill: visit ? FILL_HOVER : FILL_NONE,
-                            outline: 'none',
-                          },
+                          fill: visit ? (lit ? FILL_HOVER : FILL) : FILL_NONE,
+                          stroke: 'rgb(var(--gray-200))',
+                          strokeWidth: 0.4 / position.zoom,
+                          outline: 'none',
+                          cursor: visit ? 'pointer' : 'default',
                         }}
                       />
                     )

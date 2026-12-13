@@ -16,7 +16,7 @@ import { createPageMetadata } from '@/lib/metadata'
 import { getProjectJsonLd } from '@/lib/structured-data'
 
 interface PageProps {
-  params: { slug: string }
+  params: Promise<{ slug: string }>
 }
 
 export function generateStaticParams() {
@@ -25,8 +25,9 @@ export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }))
 }
 
-export function generateMetadata({ params }: PageProps): Metadata {
-  const project = getProjectBySlug(params.slug)
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params
+  const project = getProjectBySlug(slug)
   if (!project) notFound()
   return createPageMetadata({
     title: project.title,
@@ -37,8 +38,9 @@ export function generateMetadata({ params }: PageProps): Metadata {
   })
 }
 
-export default function ProjectDetailPage({ params }: PageProps) {
-  const project = getProjectBySlug(params.slug)
+export default async function ProjectDetailPage({ params }: PageProps) {
+  const { slug } = await params
+  const project = getProjectBySlug(slug)
   if (!project) notFound()
   const cs = project.caseStudy
   const { prev, next } = pagerFor(project.slug)
