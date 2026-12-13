@@ -14,6 +14,7 @@ export default defineProject({
     thumbnail: { src: '/images/offbabel/presenting.jpg', alt: 'Presenting OffBabel with a microphone while Bill runs the demo on a laptop, the Reachy Mini robot on a stool beside the projected home screen' },
     cardImage: { src: '/images/offbabel/robot.jpg', alt: 'The Reachy Mini robot between two laptops on a table in the hackathon room' },
     videoUrl: '/images/offbabel/bsl-test.mp4',
+    videoPoster: '/images/offbabel/bsl-test-poster.jpg',
     screenshots: [
       { src: '/images/offbabel/home.jpg', alt: 'OffBabel home screen with the line One tool, two communities, a language picker and the Speak and Sign modes' },
       { src: '/images/offbabel/speak.jpg', alt: 'Speak mode in a Spanish greetings lesson, with Reachy thinking of its reply' },

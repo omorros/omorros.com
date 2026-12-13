@@ -11,6 +11,7 @@ export default defineProject({
   date: '2021-04',
   caseStudy: {
     videoUrl: '/images/bk-shoot/testing.mp4',
+    videoPoster: '/images/bk-shoot/testing-poster.jpg',
     cardImage: { src: '/images/bk-shoot/mounted-board.jpg', alt: 'The BK-Shoot electronics fixed to a board: an Arduino, a Bluetooth module, an infrared sensor and a breadboard' },
     cardFocus: 'center 35%',
     cardVideo: '/images/bk-shoot/card.mp4',

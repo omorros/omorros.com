@@ -18,6 +18,7 @@ function localFiles(p: Project): string[] {
     cs.cardImage?.src,
     cs.cardVideo,
     cs.videoUrl,
+    cs.videoPoster,
     cs.youtubePoster,
     cs.reportUrl,
     ...(cs.screenshots ?? []).map((s) => s.src),

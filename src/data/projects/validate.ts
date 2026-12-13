@@ -197,6 +197,9 @@ export function projectProblems(groups: Record<string, Project[]>, hackathons: P
     for (const image of [cs.thumbnail, cs.cardImage, ...(cs.screenshots ?? []), ...(cs.photos ?? [])]) {
       if (image && !image.alt.trim()) problems.push(`"${p.slug}": ${image.src} has no description (alt)`)
     }
+    if (cs.videoUrl && !cs.videoPoster) {
+      problems.push(`"${p.slug}": videoUrl has no videoPoster; add the clip's first frame so the page shows it until the clip loads`)
+    }
     const photos = cs.photos?.length ?? 0
     if (photos !== 0 && (photos < 2 || photos > 4)) {
       problems.push(`"${p.slug}": ${photos} photos; use two, three or four so the grid stays even`)

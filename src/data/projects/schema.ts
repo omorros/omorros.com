@@ -43,7 +43,12 @@ export interface CaseStudyMedia {
   screenshots?: Img[]
   // Event photos: two, three or four, so the grid stays even.
   photos?: Img[]
+  // A short muted clip that loops in the page: the demo when there is no
+  // YouTube video, or the top of the page when there is no hero image.
   videoUrl?: string
+  // The clip's first frame, 16:9 like the clip. It shows until the clip
+  // loads, which waits until the visitor scrolls near it.
+  videoPoster?: string
   // YouTube demo. Leads the page when there is no thumbnail,
   // otherwise it lands in its own Demo section.
   youtubeId?: string
