@@ -4,7 +4,7 @@ const CANONICAL_ORIGIN = 'https://www.omorros.com'
 // The top-level pages. Every other public page is found by following links
 // from these (see discoverPaths), so adding or removing a project or journal
 // entry needs no change here.
-const STATIC_PATHS = ['/', '/projects', '/work', '/open-source', '/journal', '/hackathons']
+const STATIC_PATHS = ['/', '/about', '/projects', '/work', '/open-source', '/journal', '/hackathons']
 const HIDDEN_PATHS = ['/journal/travel']
 // Pages that list items for search engines, and the links that count as items.
 const COLLECTIONS = { '/projects': /^\/projects\//, '/hackathons': /^\/projects\//, '/journal': /^\/journal\// }

@@ -33,6 +33,10 @@ export const places: Place[] = [
     from: '2005',
     to: '2023',
     img: { src: '/images/life/manresa.jpg', alt: 'Manresa' },
+    // A centred square cuts the old bridge's arches at the right edge and
+    // leaves the cathedral off to one side. This crop, the one Home used,
+    // centres the cathedral and keeps the whole bridge.
+    focus: '90% center',
   },
 ]
 

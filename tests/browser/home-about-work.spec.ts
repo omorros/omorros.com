@@ -1,0 +1,241 @@
+import { expect, test, type Locator, type Page } from '@playwright/test'
+import { homeCounts } from '@/data/counts'
+import { roles } from '@/data/work'
+import { siteConfig } from '@/lib/constants'
+import { sidewaysScroll } from './helpers'
+
+// Home, About, Work, Open source and the 404: the contents rows and their
+// counts, the places on About, the roles on Work, and the layouts that must
+// hold on small and short screens.
+
+const counts = homeCounts()
+const ROWS = [
+  { name: 'Projects', href: '/projects', count: counts.projects },
+  { name: 'Work', href: '/work', count: counts.work },
+  { name: 'Journal', href: '/journal', count: counts.journal },
+  { name: 'About', href: '/about', count: counts.about },
+]
+
+const contents = (page: Page) => page.getByRole('navigation', { name: 'Contents' }).getByRole('link')
+const footer = (page: Page) => page.getByRole('contentinfo')
+
+// The four rows, in order, each a link with its count on the right.
+async function expectContents(page: Page) {
+  const rows = contents(page)
+  await expect(rows).toHaveCount(ROWS.length)
+  for (const [i, row] of ROWS.entries()) {
+    await expect(rows.nth(i)).toHaveAttribute('href', row.href)
+    await expect(rows.nth(i).locator('.dot-value')).toHaveText(String(row.count))
+    await expect(rows.nth(i)).toContainText(row.name)
+  }
+}
+
+const box = (el: Locator) =>
+  el.evaluate((node) => {
+    const r = node.getBoundingClientRect()
+    return { top: r.top + scrollY, bottom: r.bottom + scrollY, left: r.left, right: r.right, width: r.width, height: r.height }
+  })
+
+test.describe('Home', () => {
+  test('says hola, introduces Oriol with a link to About, and lists the four counted rows', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hola!')
+    await expect(page.locator('main p').first()).toHaveText(
+      'I’m Oriol Morros, an AI engineer in London, building retail intelligence tools at RGC.',
+    )
+    await expect(page.locator('main').getByRole('link', { name: 'Oriol Morros' })).toHaveAttribute('href', '/about')
+    await expectContents(page)
+    // The photo, the icon row and the section cards are gone.
+    await expect(page.locator('main img, main svg')).toHaveCount(0)
+  })
+
+  test('the counts on Home are the ones the data gives today', () => {
+    expect(counts).toEqual({ projects: 12, work: 6, journal: 3, about: 3 })
+  })
+
+  // One screen with the footer at the bottom of the window, on a laptop and
+  // on a phone held upright.
+  for (const viewport of [
+    { width: 1280, height: 800 },
+    { width: 375, height: 812 },
+  ]) {
+    test.describe(`at ${viewport.width} by ${viewport.height}`, () => {
+      test.use({ viewport })
+
+      test('fits one screen with the footer at its bottom', async ({ page }) => {
+        await page.goto('/')
+        const overflow = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)
+        expect(overflow).toBeLessThanOrEqual(0)
+        const foot = await box(footer(page))
+        expect(viewport.height - foot.bottom).toBeGreaterThanOrEqual(0)
+        expect(viewport.height - foot.bottom).toBeLessThanOrEqual(4)
+      })
+    })
+  }
+
+  // Review Focus 3: on short screens the page scrolls, and the footer stays
+  // under the rows instead of covering them.
+  for (const viewport of [
+    { width: 375, height: 640 },
+    { width: 812, height: 375 },
+  ]) {
+    test.describe(`on a short ${viewport.width} by ${viewport.height} screen`, () => {
+      test.use({ viewport, isMobile: true, hasTouch: true })
+
+      test('every row sits above the footer, and nothing scrolls sideways', async ({ page }) => {
+        await page.goto('/')
+        const footTop = (await box(footer(page))).top
+        const linksTop = (await box(footer(page).getByRole('link').first())).top
+        const rows = contents(page)
+        await expect(rows).toHaveCount(ROWS.length)
+        for (let i = 0; i < ROWS.length; i++) {
+          const row = await box(rows.nth(i))
+          expect(row.bottom, ROWS[i].name).toBeLessThanOrEqual(footTop)
+          expect(row.bottom, ROWS[i].name).toBeLessThan(linksTop)
+        }
+        expect(await sidewaysScroll(page)).toBe(0)
+      })
+    })
+  }
+})
+
+test.describe('About', () => {
+  const PLACES = [
+    { name: 'London', years: 'since 2026' },
+    { name: 'Cambridge', years: '2023 to 2026' },
+    { name: 'Manresa', years: '2005 to 2023' },
+  ]
+
+  test('shows both paragraphs and the three places with their years', async ({ page }) => {
+    await page.goto('/about')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('About')
+    await expect(page.locator('main p').nth(0)).toHaveText(
+      'I grew up in Manresa, a small city near Barcelona, and moved to England in 2023 for university.',
+    )
+    await expect(page.locator('main p').nth(1)).toHaveText('Now I live in London and absolutely love it here!')
+
+    const figures = page.locator('main figure')
+    await expect(figures).toHaveCount(PLACES.length)
+    for (const [i, place] of PLACES.entries()) {
+      await expect(figures.nth(i).getByRole('img', { name: place.name })).toBeVisible()
+      await expect(figures.nth(i).locator('figcaption')).toContainText(place.name)
+      await expect(figures.nth(i).locator('.dot-value')).toHaveText(place.years)
+    }
+  })
+
+  test('London runs wide, with Cambridge and Manresa side by side as squares under it', async ({ page }) => {
+    await page.goto('/about')
+    const [london, cambridge, manresa] = await Promise.all(
+      PLACES.map((p) => box(page.getByRole('img', { name: p.name }))),
+    )
+    expect(london.width).toBeCloseTo(860, 0)
+    expect(Math.abs(cambridge.top - manresa.top)).toBeLessThan(1)
+    expect(cambridge.top).toBeGreaterThan(london.bottom)
+    expect(Math.abs(cambridge.width - cambridge.height)).toBeLessThan(1)
+    expect(Math.abs(manresa.width - manresa.height)).toBeLessThan(1)
+  })
+
+  test.describe('on a phone', () => {
+    test.use({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true })
+
+    test('the photos stack, and nothing scrolls sideways', async ({ page }) => {
+      await page.goto('/about')
+      const [london, cambridge, manresa] = await Promise.all(
+        PLACES.map((p) => box(page.getByRole('img', { name: p.name }))),
+      )
+      expect(cambridge.top).toBeGreaterThan(london.bottom)
+      expect(manresa.top).toBeGreaterThan(cambridge.bottom)
+      expect(await sidewaysScroll(page)).toBe(0)
+    })
+  })
+
+  test('has its own title, canonical link, structured data and sitemap entry', async ({ page, request }) => {
+    await page.goto('/about')
+    await expect(page).toHaveTitle(`About | ${siteConfig.name}`)
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${siteConfig.url}/about`)
+    const jsonLd = await page.locator('script[type="application/ld+json"]').allTextContents()
+    expect(jsonLd.some((text) => text.includes('"WebPage"') && text.includes(`${siteConfig.url}/about`))).toBe(true)
+    const sitemap = await (await request.get('/sitemap.xml')).text()
+    expect(sitemap).toContain(`<loc>${siteConfig.url}/about</loc>`)
+  })
+})
+
+test.describe('Work', () => {
+  test('lists the six roles in order, with dates in words and no middots', async ({ page }) => {
+    await page.goto('/work')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Work')
+    await expect(page.locator('main h2')).toHaveText(roles.map((r) => r.company))
+    expect(roles).toHaveLength(6)
+    await expect(page.locator('main h2').first()).toHaveText('Really Good Culture')
+
+    const first = page.locator('main section').first()
+    await expect(first.locator('.dot-value')).toHaveText('since July 2026')
+    const role = first.getByText(/^AI Engineer, \d/)
+    await expect(role).toBeVisible()
+    const [roleColour, muted] = await role.evaluate((el) => [
+      getComputedStyle(el).color,
+      `rgb(${getComputedStyle(document.documentElement).getPropertyValue('--muted').trim().split(/\s+/).join(', ')})`,
+    ])
+    expect(roleColour).toBe(muted)
+
+    expect(await page.locator('main').innerText()).not.toContain('·')
+  })
+
+  test('the work from before software has no role line, and IBM links its case studies', async ({ page }) => {
+    await page.goto('/work')
+    const last = page.locator('main section').last()
+    await expect(last.locator('h2')).toHaveText('Social media and e-commerce')
+    await expect(last.locator('.dot-value')).toHaveText('2020 to 2023')
+    await expect(last.locator('p')).toHaveCount(1)
+
+    const ibm = page.locator('main section').filter({ hasText: 'IBM MCP Context Forge' })
+    await expect(ibm.getByRole('link', { name: 'Case studies' })).toHaveAttribute('href', '/open-source')
+    await expect(ibm.locator('p').last()).toHaveText('Case studies')
+
+    const end = page.locator('main > div').last()
+    await expect(end).toHaveText('More detail on LinkedIn.')
+    await expect(end.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', siteConfig.links.linkedin)
+  })
+
+  // Review Focus 2: a long name and a long date on a phone. The dots and the
+  // date wrap together, so the date is never alone on its line.
+  test.describe('on a 375px phone', () => {
+    test.use({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true })
+
+    test('the University of Cambridge date stays on the line of its dots, with no sideways scroll', async ({ page }) => {
+      await page.goto('/work')
+      const row = page.locator('main section').filter({ hasText: 'University of Cambridge' }).locator('.dot-row')
+      await expect(row.locator('.dot-value')).toHaveText('April 2025 to June 2026')
+      const leader = await box(row.locator('.dot-leader'))
+      const value = await box(row.locator('.dot-value'))
+      expect(leader.width).toBeGreaterThanOrEqual(24)
+      expect(leader.bottom).toBeGreaterThan(value.top)
+      expect(leader.top).toBeLessThan(value.bottom)
+      expect(value.right).toBeLessThanOrEqual(375)
+      expect(await sidewaysScroll(page)).toBe(0)
+    })
+  })
+})
+
+test('Open source keeps its title and both paragraphs', async ({ page }) => {
+  await page.goto('/open-source')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Open Source')
+  const paragraphs = page.locator('main p')
+  await expect(paragraphs).toHaveCount(2)
+  await expect(paragraphs.nth(0)).toHaveText(
+    'I have 18 merged pull requests in MCP Context Forge, IBM\'s open source gateway for the Model Context Protocol, with over 4,000 stars on GitHub.',
+  )
+  await expect(paragraphs.nth(1)).toHaveText(
+    "I'm writing up the case studies for this page. Until then, they live on GitHub.",
+  )
+  await expect(page).toHaveTitle(`Open Source | ${siteConfig.name}`)
+})
+
+test('the 404 says nothing is here and lists the four rows', async ({ page }) => {
+  const response = await page.goto('/no-such-page')
+  expect(response?.status()).toBe(404)
+  await expect(page.getByRole('banner')).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Nothing here')
+  await expect(page.locator('main p').first()).toHaveText('This page does not exist. These do:')
+  await expectContents(page)
+})
