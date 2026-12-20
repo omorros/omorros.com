@@ -38,9 +38,9 @@ export default defineProject({
           barcode: { label: 'Barcode', note: 'Scan one product, and Open Food Facts names it.' },
         },
         tones: {
-          input: { swatch: 'grey' },
-          draft: { swatch: 'amber', label: 'Unconfirmed' },
-          confirmed: { swatch: 'green', label: 'Confirmed' },
+          input: { mark: 'dot' },
+          draft: { mark: 'dot' },
+          confirmed: { mark: 'dot' },
         },
         nodes: [
           { id: 'photo', label: 'Photo', note: 'Your shopping, in one picture', detail: 'Expo · sent at 1024\u00a0px', tone: 'input', col: 0, row: 0, modes: ['photo'] },
@@ -64,7 +64,6 @@ export default defineProject({
           ['review', 'inventory'],
           ['inventory', 'recipes'],
         ],
-        caption: 'Solid boxes are what I built. Dashed ones are outside services.',
       }),
       decisions: [
         {

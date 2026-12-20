@@ -25,10 +25,10 @@ export default defineProject({
       context: 'Elephant ivory and tiger parts are protected by CITES, the treaty that controls the international wildlife trade, yet listings for them still turn up on ordinary online marketplaces. When we searched Facebook Marketplace in Thailand for ivory, tiger fang and turtle shell, in Thai and English, it returned 98 listings, one of them titled, in Thai, "genuine ivory". The listings are written in local languages and the words that matter are not always the obvious ones, so reading them one by one does not scale. WILDSCAN reads each listing and its photos, checks the species against the treaty and past seizures, and shows where every point of its score came from.',
       flow: defineFlow({
         tones: {
-          listing: { swatch: 'grey', label: 'Listing' },
-          words: { swatch: 'blue', label: 'Words' },
-          photo: { swatch: 'violet', label: 'Photo' },
-          risk: { swatch: 'amber', label: 'Risk' },
+          listing: { mark: 'dot' },
+          words: { mark: 'bar' },
+          photo: { mark: 'dot' },
+          risk: { mark: 'dot' },
         },
         nodes: [
           { id: 'scrape', label: 'Bright Data', note: 'Fetches the marketplace pages', detail: 'Web MCP · scrape_as_html', tone: 'listing', col: 0, row: 0, service: true },
@@ -48,7 +48,6 @@ export default defineProject({
           ['species', 'score'],
           ['score', 'brief'],
         ],
-        caption: 'Solid boxes are what we built. Dashed ones are outside services.',
       }),
       team: [
         { name: 'Joan Torres Gordo', url: 'https://www.linkedin.com/in/joan-torres-gordo-274887272/' },

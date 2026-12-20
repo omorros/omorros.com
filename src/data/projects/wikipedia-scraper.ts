@@ -18,10 +18,10 @@ export default defineProject({
       context: 'Most of a crawler\'s time goes on waiting: a request goes out, and nothing happens until the server answers. Fetch one page at a time and the program sits idle between answers. Python\'s asyncio lets a single thread keep many requests open and deal with whichever answers first. This crawler gets 20 seconds to collect as many unique Wikipedia links as it can, starting from the language portal at www.wikipedia.org.',
       flow: defineFlow({
         tones: {
-          url: { swatch: 'grey', label: 'URLs' },
-          page: { swatch: 'blue', label: 'Pages' },
-          links: { swatch: 'violet' },
-          count: { swatch: 'green', label: 'Count' },
+          url: { mark: 'dot' },
+          page: { mark: 'dot' },
+          links: { mark: 'dot' },
+          count: { mark: 'dot' },
         },
         nodes: [
           { id: 'start', label: 'Start page', note: 'The Wikipedia language portal', detail: 'www.wikipedia.org', tone: 'url', col: 0, row: 0 },
@@ -40,7 +40,6 @@ export default defineProject({
           ['workers', 'seen'],
           ['seen', 'result'],
         ],
-        caption: 'Solid boxes are what I built. Dashed ones are outside services.',
       }),
       decisions: [
         {

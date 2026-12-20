@@ -36,10 +36,10 @@ export default defineProject({
           ask: { label: 'Ask', note: 'Type a question on the dashboard, and it answers from past meetings, with sources.' },
         },
         tones: {
-          audio: { swatch: 'grey', label: 'Audio' },
-          words: { swatch: 'blue', label: 'Words' },
-          notes: { swatch: 'violet', label: 'Notes' },
-          answer: { swatch: 'amber', label: 'Question' },
+          audio: { mark: 'dot' },
+          words: { mark: 'bar' },
+          notes: { mark: 'bar' },
+          answer: { mark: 'bar' },
         },
         nodes: [
           { id: 'device', label: 'Recorder', note: 'A button to record, a dial for the agent', detail: 'ESP32-S3 · 16 kHz mono', live: 'REC 00:42', tone: 'audio', col: 0, row: 0, modes: ['record'] },
@@ -60,7 +60,6 @@ export default defineProject({
           ['backend', 'search', 'answer'],
           ['search', 'answer'],
         ],
-        caption: 'Solid boxes are what we built. Dashed ones are outside services.',
       }),
       team: [
         { name: 'Mykyta Yakivets', url: 'https://www.linkedin.com/in/mykyta-yakivets/' },

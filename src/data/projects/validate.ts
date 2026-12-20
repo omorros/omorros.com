@@ -8,6 +8,7 @@ import type { Project, Story } from './schema'
 const FEATURED_COUNT = 6
 const MAX_COLS = 5
 const MAX_ROWS = 3
+const MARKS = ['bar', 'dot']
 
 export function flowProblems(where: string, flow: Story['flow']): string[] {
   const problems: string[] = []
@@ -47,7 +48,60 @@ export function flowProblems(where: string, flow: Story['flow']): string[] {
   for (const n of nodes) {
     if (!linked.has(n.id)) problems.push(`${where}: "${n.id}" is not connected to anything`)
   }
-  problems.push(...modeProblems(where, flow, byId), ...zoneProblems(where, flow, byId))
+  // Every tone that travels a line needs the mark it travels as.
+  const used = new Set([...nodes.flatMap((n) => (n.tone ? [n.tone] : [])), ...edges.flatMap(([, , tone]) => (tone ? [tone] : []))])
+  for (const tone of used) {
+    const mark = (flow.tones as Record<string, { mark?: string } | undefined>)[tone]?.mark
+    if (tones.has(tone) && !MARKS.includes(mark ?? '')) {
+      problems.push(`${where}: the tone "${tone}" has no mark; give it mark: 'bar' for words or 'dot' for anything else`)
+    }
+  }
+  problems.push(...modeProblems(where, flow, byId), ...zoneProblems(where, flow, byId), ...phoneProblems(where, flow, byId))
+  problems.push(...requestProblems(where, flow))
+  return problems
+}
+
+// Autoplay stops before the one step that waits for the reader, so each
+// mode may have one at most.
+function requestProblems(where: string, flow: Story['flow']): string[] {
+  const modes = flow.modes ? Object.keys(flow.modes) : [null]
+  const problems: string[] = []
+  for (const m of modes) {
+    const asking = flow.nodes.filter((n) => n.onRequest && (!m || !n.modes?.length || n.modes.includes(m)))
+    if (asking.length > 1) {
+      const name = m && flow.modes ? ` in the "${flow.modes[m].label}" mode` : ''
+      problems.push(`${where}: ${asking.map((n) => `"${n.id}"`).join(' and ')} both wait for the reader${name}; only one step can`)
+    }
+  }
+  return problems
+}
+
+// Phone positions name real boxes, inside the grid, and two boxes may only
+// share a phone cell when they never show at the same time.
+function phoneProblems(where: string, flow: Story['flow'], byId: Map<string, FlowNode>): string[] {
+  const problems: string[] = []
+  const cells = new Map<string, FlowNode[]>()
+  for (const [id, cell] of Object.entries(flow.phone ?? {})) {
+    const n = byId.get(id)
+    if (!n) {
+      problems.push(`${where}: the phone layout places "${id}", which is not a box`)
+      continue
+    }
+    if (!cell || cell.col < 0 || cell.row < 0) {
+      problems.push(`${where}: the phone layout places "${id}" outside the grid; use a column and row from 0`)
+      continue
+    }
+    const key = `${cell.col},${cell.row}`
+    cells.set(key, [...(cells.get(key) ?? []), n])
+  }
+  const together = (a: FlowNode, b: FlowNode) => !a.modes?.length || !b.modes?.length || a.modes.some((m) => b.modes!.includes(m))
+  for (const [key, list] of cells) {
+    for (let i = 0; i < list.length; i++) {
+      for (let j = i + 1; j < list.length; j++) {
+        if (together(list[i], list[j])) problems.push(`${where}: on phones "${list[i].id}" and "${list[j].id}" share the cell ${key}`)
+      }
+    }
+  }
   return problems
 }
 
@@ -63,8 +117,10 @@ function modeProblems(where: string, flow: Story['flow'], byId: Map<string, Flow
     for (const m of n.modes ?? []) {
       if (!modes.includes(m)) problems.push(`${where}: "${n.id}" is in the mode "${m}", which is not declared`)
     }
-    for (const m of typeof n.live === 'object' ? Object.keys(n.live) : []) {
-      if (!inMode(n, m)) problems.push(`${where}: "${n.id}" has text for the mode "${m}", which it is not in`)
+    for (const text of [n.live, n.note, n.say]) {
+      for (const m of typeof text === 'object' ? Object.keys(text) : []) {
+        if (!inMode(n, m)) problems.push(`${where}: "${n.id}" has text for the mode "${m}", which it is not in`)
+      }
     }
   }
   for (const m of modes) {

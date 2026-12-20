@@ -21,9 +21,9 @@ export default defineProject({
       context: 'Bigger image models usually score higher, but they cost more to store and run, and on a phone that matters. This was the first of two experiments in my BSc dissertation at Anglia Ruskin, the research behind SnapShelf. Its job was to choose the classifier for the second, where a detector finds each item in a kitchen photo and the classifier names it.',
       flow: defineFlow({
         tones: {
-          images: { swatch: 'violet', label: 'Images' },
-          splits: { swatch: 'blue', label: 'Splits' },
-          scores: { swatch: 'amber', label: 'Test scores' },
+          images: { mark: 'dot' },
+          splits: { mark: 'dot' },
+          scores: { mark: 'dot' },
         },
         nodes: [
           { id: 'kaggle', label: 'Kaggle datasets', note: 'Three sources, merged', detail: 'fruit and vegetables', live: '163,316 images', tone: 'images', col: 0, row: 1, service: true },

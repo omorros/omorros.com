@@ -36,10 +36,10 @@ export default defineProject({
           call: { label: 'Live call', note: 'In demo mode the plan can phone someone, and what they say goes back into the case.' },
         },
         tones: {
-          case: { swatch: 'grey', label: 'The case' },
-          voice: { swatch: 'violet', label: 'Voice' },
-          message: { swatch: 'green', label: 'Message' },
-          handover: { swatch: 'amber', label: 'Handover' },
+          case: { mark: 'bar' },
+          voice: { mark: 'dot' },
+          message: { mark: 'bar' },
+          handover: { mark: 'dot' },
         },
         nodes: [
           { id: 'case', label: 'Case folder', note: 'Emails, portal messages, call notes', detail: 'text · PDFs · images · audio', tone: 'case', col: 0, row: 1 },
@@ -63,7 +63,6 @@ export default defineProject({
           ['plan', 'call', 'voice'],
           ['call', 'promise'],
         ],
-        caption: 'Solid boxes are what we built. Dashed ones are outside services.',
       }),
       team: [
         { name: 'Anson' },

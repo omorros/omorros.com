@@ -27,9 +27,9 @@ export default defineProject({
       context: 'Firefighters often go into a burning building blind: no floor plan, no idea where the fire started or which room the person they are looking for is in. Yet the outside of almost every UK building is on Street View, and the inside of many homes was photographed for an old property listing. Lantern joins the two during the 999 call. Size-up is the fire service word for the quick read of a building on arrival; we moved it to before the truck leaves.',
       flow: defineFlow({
         tones: {
-          call: { swatch: 'blue', label: 'The call' },
-          building: { swatch: 'violet', label: 'The building' },
-          brief: { swatch: 'amber', label: 'The brief' },
+          call: { mark: 'bar' },
+          building: { mark: 'dot' },
+          brief: { mark: 'dot' },
         },
         nodes: [
           { id: 'stt', label: 'Speech to text', note: 'The caller, as it happens', detail: 'OpenAI · gpt-4o-mini-transcribe', live: '"The kitchen\'s on fire."', tone: 'call', col: 0, row: 1, service: true },
@@ -50,7 +50,6 @@ export default defineProject({
           ['rooms', 'route'],
           ['route', 'brief'],
         ],
-        caption: 'Solid boxes are what we built. Dashed ones are outside services.',
       }),
       team: [
         { name: 'Mykyta Yakivets', url: 'https://www.linkedin.com/in/mykyta-yakivets/' },

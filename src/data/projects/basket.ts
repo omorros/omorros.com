@@ -25,11 +25,11 @@ export default defineProject({
       context: 'When a brand quietly changes a recipe, the people who notice say so quickly, in news stories, forums and reviews. Inside the company the usual signal is sales, and a dip there can take a quarter to show up and be traced back to the change. Basket watches the public side instead. Give it a product name and it finds when the recipe changed, collects the complaints, counts them week by week and publishes a sourced alert when they spike.',
       flow: defineFlow({
         tones: {
-          query: { swatch: 'grey' },
-          mentions: { swatch: 'blue', label: 'Mentions' },
-          date: { swatch: 'green', label: 'Date' },
-          complaints: { swatch: 'violet', label: 'Complaints' },
-          alert: { swatch: 'amber', label: 'Alert' },
+          query: { mark: 'bar' },
+          mentions: { mark: 'bar' },
+          date: { mark: 'dot' },
+          complaints: { mark: 'bar' },
+          alert: { mark: 'dot' },
         },
         nodes: [
           { id: 'orch', label: 'Orchestrator', note: 'Takes a product name, runs the agents', detail: 'FastAPI · GET /run', tone: 'query', col: 0, row: 0 },
@@ -50,7 +50,6 @@ export default defineProject({
           ['classify', 'detect'],
           ['detect', 'publish', 'alert'],
         ],
-        caption: 'Solid boxes are what we built. Dashed ones are outside services.',
       }),
       team: [
         { name: 'Nicole' },

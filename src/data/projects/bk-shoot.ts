@@ -32,9 +32,9 @@ export default defineProject({
       context: 'Shooting practice runs on two numbers: how many shots you took and how many went in. On your own, or with one friend, nobody keeps that count for long. I built BK-Shoot at 15, during the pandemic, as my secondary school research project: a box on the hoop that tells a make from a miss and sends every shot to a phone, so the numbers are there while you are still shooting.',
       flow: defineFlow({
         tones: {
-          signal: { swatch: 'grey', label: 'Sensor signal' },
-          shot: { swatch: 'blue', label: 'Make or miss' },
-          session: { swatch: 'green', label: 'Session' },
+          signal: { mark: 'dot' },
+          shot: { mark: 'dot' },
+          session: { mark: 'dot' },
         },
         nodes: [
           { id: 'prox', label: 'Proximity sensor', note: 'Watches the ball at the hoop', detail: 'infrared', tone: 'signal', col: 0, row: 0 },

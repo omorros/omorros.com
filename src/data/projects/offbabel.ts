@@ -34,10 +34,10 @@ export default defineProject({
           sign: { label: 'Sign', note: "Fingerspell British Sign Language letters to Reachy's camera." },
         },
         tones: {
-          audio: { swatch: 'grey' },
-          words: { swatch: 'blue', label: 'Words' },
-          hands: { swatch: 'violet', label: 'Hands' },
-          progress: { swatch: 'amber', label: 'Progress' },
+          audio: { mark: 'dot' },
+          words: { mark: 'bar' },
+          hands: { mark: 'dot' },
+          progress: { mark: 'dot' },
         },
         nodes: [
           { id: 'mic', label: 'Laptop mic', note: 'Hands-free, no button to hold', detail: '16 kHz · 30 ms blocks', tone: 'audio', col: 0, row: 0, modes: ['speak'] },

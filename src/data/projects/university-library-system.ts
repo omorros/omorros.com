@@ -28,10 +28,10 @@ export default defineProject({
       context: 'Coursework for my object-oriented programming module: a console library where adults, students and children borrow books, CDs, DVDs and audiobooks under different limits and loan lengths. There is no database and no graphical interface, in line with the brief, so the work is in the design. The real question is where the rules live. Keep them at the front desk, in one controller that checks who is asking, and every new kind of user means editing it; give each kind of borrower its own class, and the desk never has to ask.',
       flow: defineFlow({
         tones: {
-          catalogue: { swatch: 'grey', label: 'Catalogue' },
-          request: { swatch: 'blue', label: 'Request' },
-          rules: { swatch: 'violet', label: 'Rules' },
-          loan: { swatch: 'green', label: 'Loan' },
+          catalogue: { mark: 'dot' },
+          request: { mark: 'dot' },
+          rules: { mark: 'dot' },
+          loan: { mark: 'dot' },
         },
         nodes: [
           { id: 'csv', label: 'CSV files', note: 'The catalogue, one file per media type', detail: 'books · cds · dvds · audiobooks', tone: 'catalogue', col: 0, row: 0 },
