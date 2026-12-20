@@ -73,7 +73,7 @@ test.describe('the TrueVoice diagram', () => {
     await listen(page)
     await grid(page).scrollIntoViewIfNeeded()
     await expect.poll(async () => (await heard(page)).length, { timeout: 10_000 }).toBeGreaterThanOrEqual(3)
-    await page.getByRole('button', { name: 'Pause' }).click()
+    await page.getByRole('button', { name: 'Pause', exact: true }).click()
     await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
     // A hop in flight finishes, and then nothing moves.
     await page.waitForTimeout(1200)
@@ -111,8 +111,8 @@ test.describe('the TrueVoice diagram', () => {
     expect(await step(page)).toBe(0)
     await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
     // Next swaps the step at once, with nothing travelling.
-    await page.getByRole('button', { name: 'Next' }).click()
-    await page.getByRole('button', { name: 'Next' }).click()
+    await page.getByRole('button', { name: 'Next', exact: true }).click()
+    await page.getByRole('button', { name: 'Next', exact: true }).click()
     expect(await step(page)).toBe(2)
     expect(await marksPerLine(page)).toEqual({})
     await context.close()
@@ -174,7 +174,7 @@ test.describe('the TrueVoice diagram', () => {
     expect(await step(page)).toBe(away)
     expect(await marksPerLine(page)).toEqual({})
     // It still counts as playing, so it offers Pause, and it picks up again.
-    await expect(page.getByRole('button', { name: 'Pause' })).toHaveCount(1)
+    await expect(page.getByRole('button', { name: 'Pause', exact: true })).toHaveCount(1)
     await grid(page).scrollIntoViewIfNeeded()
     await expect.poll(() => step(page), { timeout: 6000 }).toBeGreaterThan(away)
   })
@@ -198,7 +198,7 @@ test.describe('the TrueVoice diagram', () => {
     await open(page)
     await press(page, 'Pause')
     await grid(page).scrollIntoViewIfNeeded()
-    const next = page.getByRole('button', { name: 'Next' })
+    const next = page.getByRole('button', { name: 'Next', exact: true })
     for (let i = 0; i < 5; i++) {
       await next.click()
       for (const n of Object.values(await marksPerLine(page))) expect(n).toBeLessThanOrEqual(1)

@@ -2,7 +2,7 @@ import { narrate } from '@/components/site/flow-diagram/narration'
 import { journal, type JournalEntry, type JournalPhoto } from '@/data/journal'
 import { contact, summary } from '@/data/llms'
 import { placeYears, places } from '@/data/places'
-import { factsCells, projects, type FactCell, type Project } from '@/data/projects'
+import { awardLines, factsCells, projects, type FactCell, type Project } from '@/data/projects'
 import { roles, type Role } from '@/data/work'
 import { siteConfig } from '@/lib/constants'
 import { capitalise, rangeLabel, sinceLabel } from '@/lib/format'
@@ -100,7 +100,9 @@ function caseStudy(p: Project) {
     ...factsCells(p).map(fact),
     ...(cs.youtubeId ? [`- Demo: [YouTube](https://www.youtube.com/watch?v=${cs.youtubeId})`] : []),
   ]
-  const awards = (cs.awards ?? []).flatMap((a) => (a.description ? [a.description] : []))
+  // The same lines as under the page's facts grid, so an award the Result
+  // fact does not name is named on its own line.
+  const awards = awardLines(p)
   return [
     `### [${p.title}](${absolute(`/projects/${p.slug}`)})`,
     sentence(p.description),

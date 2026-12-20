@@ -61,6 +61,13 @@ body {
 
 a { color: inherit; text-decoration: none; }
 
+/* Paragraphs, titles and grid values avoid leaving one word alone on their
+   last line ('2026.' under a long award line). Zero specificity, so any
+   wrapping a component sets for itself, such as text-balance, still wins. */
+:where(p, h1, h2, h3, dd, figcaption) {
+  text-wrap: pretty;
+}
+
 :focus-visible {
   outline: 2px solid rgb(var(--ink));
   outline-offset: 3px;

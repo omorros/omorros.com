@@ -74,7 +74,7 @@ export default defineProject({
       decisions: [
         {
           title: 'Our own call, not a video app',
-          why: 'For telehealth, each browser captures its microphone once and uses it twice: one copy goes into a peer-to-peer video call, the other goes straight to the voice analysis as clean 16 kHz audio from the speaker’s own device.',
+          why: 'For telehealth, each browser captures its microphone once and uses it twice: one copy goes into a peer-to-peer video call, the other goes straight to the voice analysis as clean 16\u00a0kHz audio from the speaker’s own device.',
           tradeoff: 'We had to build the call ourselves, including the signalling and a relay server so it connects through home routers. It cost us a lot of time, and very nearly the submission.',
         },
         {

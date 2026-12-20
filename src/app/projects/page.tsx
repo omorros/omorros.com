@@ -78,7 +78,7 @@ export default function ProjectsPage() {
     <main>
       <JsonLd data={projectsJsonLd} />
 
-      <Column className="mt-[70px] sm:mt-[110px]">
+      <Column className="mt-16 sm:mt-[110px]">
         <PageTitle>Projects</PageTitle>
         <p className="mt-[.8em]">
           I never really stop building. Most of these start as problems from

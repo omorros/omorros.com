@@ -5,7 +5,7 @@ import { defineFlow } from '../../src/components/site/flow-diagram/types.ts'
 import { journal } from '../../src/data/journal.ts'
 import { llmsTxt, summary } from '../../src/data/llms.ts'
 import { llmsFullTxt } from '../../src/data/llms-full.ts'
-import { projects } from '../../src/data/projects/index.ts'
+import { awardLines, projects } from '../../src/data/projects/index.ts'
 import { roles } from '../../src/data/work.ts'
 
 // The two files for AI assistants: /llms.txt, the index, and /llms-full.txt,
@@ -61,16 +61,20 @@ test('llms.txt lists every journal story with its line', () => {
 })
 
 test('llms-full.txt holds every case study in full, diagram included', () => {
+  // The file prints a non-breaking space as a plain one, so the page copy is
+  // compared the same way.
+  const has = (s: string) => full.includes(s.replaceAll('\u00a0', ' '))
   for (const p of projects) {
     const story = p.caseStudy.story
     assert.ok(full.includes(`### [${p.title}](${SITE}/projects/${p.slug})`), p.title)
-    assert.ok(full.includes(p.description), `${p.title} description`)
-    assert.ok(full.includes(story.context), `${p.title} context`)
+    assert.ok(has(p.description), `${p.title} description`)
+    assert.ok(has(story.context), `${p.title} context`)
+    for (const line of awardLines(p)) assert.ok(has(line), `${p.title}: ${line}`)
     for (const d of story.decisions) {
-      assert.ok(full.includes(`**${d.title}**\n\n${d.why}\n\nTrade-off: ${d.tradeoff}`), `${p.title}: ${d.title}`)
+      assert.ok(has(`**${d.title}**\n\n${d.why}\n\nTrade-off: ${d.tradeoff}`), `${p.title}: ${d.title}`)
     }
-    if (story.moment) assert.ok(full.includes(story.moment.text), `${p.title} moment`)
-    if (story.limits) assert.ok(full.includes(story.limits), `${p.title} limits`)
+    if (story.moment) assert.ok(has(story.moment.text), `${p.title} moment`)
+    if (story.limits) assert.ok(has(story.limits), `${p.title} limits`)
     if (p.link) assert.ok(full.includes(`[GitHub](${p.link})`), `${p.title} code`)
     const modes = story.flow.modes ? Object.keys(story.flow.modes) : [null]
     for (const mode of modes) {
@@ -78,6 +82,15 @@ test('llms-full.txt holds every case study in full, diagram included', () => {
         assert.ok(full.includes(said.sentence.replaceAll(' ', ' ')), `${p.title}: ${said.sentence}`)
       }
     }
+  }
+})
+
+test('llms-full.txt gives a result as the page does, the first award only, and names a further award on its line', () => {
+  const bk = full.slice(full.indexOf('### [BK-Shoot]'), full.indexOf('#### Why it matters', full.indexOf('### [BK-Shoot]')))
+  assert.ok(bk.includes('- Result: Honourable Mention, 12th Planter de Sondeigs i Experiments\n'), bk)
+  assert.ok(bk.includes('\n\nYoung Photonics Congress, ICFO: Took part with BK-Shoot on 12 April 2021 and received the congress diploma.'), bk)
+  for (const line of full.split('\n').filter((l) => l.startsWith('- Result: '))) {
+    assert.doesNotMatch(line, / - /, line)
   }
 })
 
