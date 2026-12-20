@@ -15,21 +15,23 @@ rollout.
 
 Order on the page:
 
-1. Meta line (category, event, month and year), title, then the
-   **insight** as a big line under the title.
-   One sentence that carries the whole idea ("Patients minimise. Voices
-   don't."). Then the one-line description and the award.
-2. **At a glance** strip: event and result (derived from the project's
-   `event` and award prizes), then the story's own facts (stack),
-   and **Team** with each teammate's name linked (LinkedIn or their own site).
+1. Title, then the one-line description. The **insight** ("Patients
+   minimise. Voices don't.") stays in the data for search engines but is
+   not shown, since the rebrand.
+2. **Facts grid**: event, when, result (derived from the project's `event`,
+   dates and award prizes, or the award titles when there are no prizes),
+   **Team** with each teammate's name linked (LinkedIn or their own site),
+   the story's own facts (stack), then code, report and data. Each award's
+   description is a grey line under the grid.
 3. Hero image: a real photo, ideally the team with the prize.
 4. **Why it matters**: the human or scientific context, plainly.
 5. **How it works**: the animated flow diagram (see below).
 6. **Decisions we made**: two or three decisions, each with why and an
-   honest **Trade-off.** line.
+   honest trade-off in grey under it.
 7. **A story moment** from the build, in its own section, when there is a
    real one (TrueVoice: "The last ten minutes").
 8. Photos, then product screenshots in the gallery at the bottom.
+9. "Next project:" with the next project's name.
 
 Optional: **What it isn't**, only for a limit a reader would not assume.
 Left out by default (see the rules).
@@ -39,9 +41,11 @@ Left out by default (see the rules).
 - **Team project, not a solo one.** Write "we" throughout. No "My part"
   section, no individual roles, no commit or line counts. Commits are not a
   measure of contribution. Individual parts are for interviews, not the
-  page. Teammates are credited by name, linked, in the at a glance strip.
+  page. Teammates are credited by name, linked, in the facts grid.
 - **Lead with the insight**, not with "The problem". The old Devpost-style
-  problem / what I built / what it does reads like a form.
+  problem / what I built / what it does reads like a form. Since the
+  rebrand the insight line is not printed, but it still frames the story
+  and goes to search engines.
 - **Show thinking**: decisions with trade-offs are what hiring managers want.
 - **Real stories are welcome.** Dramatic, true moments from the build (the
   call breaking minutes before the deadline, fixed with five minutes left,
@@ -67,12 +71,12 @@ Left out by default (see the rules).
   rejected). Keep Oriol's own wording whenever it is given.
 - **Copy style**: plain English, short sentences, no em dashes, no AI
   buzzwords, British spelling.
-- **Every project has a card.** No pages without one: a project Oriol no
-  longer wants shown is dropped fully (file, images, every link), not kept
-  as an orphan page.
+- **Every project has a card**, now a plate or a row. No pages without
+  one: a project Oriol no longer wants shown is dropped fully (file,
+  images, every link), not kept as an orphan page.
 - **Month and year, verified.** Every project shows when it was built as
-  month and year ("Apr 2026", or "Dec 2025 – Apr 2026" for one that ran
-  over months), on its page, its card and its share image. The date comes
+  month and year ("April 2026", or "December 2025 to April 2026" for one
+  that ran over months), on its page and its plate or row. The date comes
   from the verified notes or the git history, never a guess; with no
   verified month, the year stands alone, unless Oriol picks the month
   (BK-Shoot shows Apr 2021, when it was first shown, by his call).
@@ -86,26 +90,38 @@ Left out by default (see the rules).
 Built as our own component, not Mermaid: Mermaid brings a library and a
 foreign style. Inspired by a reference video Oriol sent (dark neon pipeline
 with colour-coded packets, boxes with inner steps, live state), but kept in
-the site's own style: light, greys, rounded boxes, site fonts, night mode.
+the site's own style. Since the rebrand (2026-12-20) that style is ink on
+the page: no panel, no colours and no legend, with red only where the
+moment is.
 
 - **Data driven**: `story.flow.nodes` and `story.flow.edges`.
-  - Node: `label`, `note`, optional `detail` (small mono technical label:
-    formats, models, limits), `steps` (tick on in turn), `live` (what the box
-    shows when the scene reaches it), `tone`, grid `col` and `row`,
-    `service` for third-party services.
+  - Node: `label`, `note` (shown in the box), optional `steps` (appear in
+    turn), `live` (what the box shows when the moment reaches it), `say`
+    (the narration sentence for its step), `detail` (formats, models,
+    limits, printed in mono after the sentence unless the sentence already
+    says it), `tone`, grid `col` and `row`, `service` for third-party
+    services, `focal` for the box the story turns on, and `onRequest` for a
+    step that waits for the reader. `note`, `say` and `live` can differ by
+    mode.
   - Edge: `[from, to, tone?]`, tone defaults to the source box's tone.
-- **Tones carry meaning** and are chosen per project. TrueVoice: grey audio,
-  blue words (the link colour), violet voice (the night mode colour), amber
-  flag. The legend shows them.
-- **Solid boxes are what we built, dashed are outside services.**
-- **The scene**: one clock loops the story. Packets with short trails travel
-  each hop in their tone; a box lights up in its tone when the scene reaches
-  it, steps tick on, live text fades in, then the finished scene holds and
-  restarts. Written straight to the DOM, paused off screen.
-- **Layout**: a grid read left to right on desktop and top to bottom on
-  phones; lines are measured from the real boxes and follow the reading
-  direction. On large screens the figure runs wider than the text column.
-- **Accessibility**: reduced motion shows the finished scene still.
+  - `phone` sets a box's place on phones when the derived one reads badly.
+- **Tones** say what travels, as a mark: a short bar for words, a dot for
+  everything else.
+- **Solid boxes are what we built, dashed are outside services.** The
+  diagram prints that key itself, and only when it has a dashed box.
+- **The moment**: it plays once when it comes into view. A small red mark
+  travels each line and draws a red stroke behind it; the box it reaches
+  turns red, its steps and live text appear and stay, and a sentence under
+  the diagram says what is happening. It stops before a step on request, or
+  at the end, and rests with the path traced. Plain word controls: Pause,
+  Back, Next, Replay. Written straight to the DOM.
+- **Layout**: a grid read left to right from 768px and top to bottom below
+  it; lines are measured from the real boxes and follow the reading
+  direction, with right-angle bends. The figure runs wider than the text
+  column.
+- **Accessibility**: reduced motion means no autoplay, and Back and Next
+  swap steps at once. The arrow keys step and space pauses. Screen readers
+  hear the narration and get every step as a list.
 
 ## Images (from feedback on project cards)
 
@@ -120,12 +136,14 @@ the site's own style: light, greys, rounded boxes, site fonts, night mode.
 
 The pilot's Playwright scripts now live in the repo (`tests/browser/`) and
 read the project data, so every project in the story format gets them:
-insight, facts at a glance, teammates linked, section names in the right
-voice, no "My part", no commit counts, and the diagram (box and line counts,
-no overlaps, fits its frame on laptop and phone, the scene lights every box,
-packets move, pauses off screen, still under reduced motion). Every page in
-the sitemap is also checked for broken images, missing alt text, console
-errors and sideways scroll.
+the facts grid, teammates linked, award lines, section names in the right
+voice, trade-offs, no "My part", no commit counts, the next project, and
+the diagram (every box, no overlaps, fits its frame on laptop and phone,
+every box of each mode reached, the key only with a dashed box, no detail
+repeating its sentence). TrueVoice's diagram is also checked for how it
+plays and copes with interruptions. Every page in the sitemap is also
+checked for broken images, missing alt text, console errors and sideways
+scroll.
 
 ## Log
 
@@ -205,3 +223,10 @@ errors and sideways scroll.
 - 2026-12-13: Oriol reaffirmed no "My part" sections: projects are team
   work, and GitHub shows who contributed what. He keeps "Oriol Morros
   Vilaseca" in page titles and "RGC" / "Really Good Culture" as they are.
+- 2026-12-20: The rebrand, approved by Oriol, redrew the page and the
+  diagram. The insight line and the meta line are no longer printed, the
+  facts grid replaces the at a glance strip, the trade-off shows in grey
+  without a label, and Back and the pager became one "Next project:" line.
+  The diagram is drawn in ink with one red mark per hop, plays once and
+  rests, and prints its own key. Tones lost their colours and legend and
+  gained a bar or dot mark; boxes gained `say`, `onRequest` and `focal`.
