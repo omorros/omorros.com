@@ -7,9 +7,10 @@ export const SECTION = 'mt-16 sm:mt-24'
 
 // The story: why it matters, how it works, the decisions, a moment from the
 // build, and limits only when a reader would not assume them. Team builds
-// speak as "we", solo builds as "I". The insight line stays in the data but
-// is not shown.
+// speak as "we", solo builds as "I", in the headings and in the diagram's key.
+// The insight line stays in the data but is not shown.
 export function StoryBody({ story }: { story: Story }) {
+  const team = Boolean(story.team?.length)
   return (
     <Column>
       <section className={SECTION}>
@@ -20,17 +21,18 @@ export function StoryBody({ story }: { story: Story }) {
       {/* The diagram breaks out of the text column to its own width. */}
       <section className={SECTION}>
         <SectionTitle>How it works</SectionTitle>
-        <FlowDiagram flow={story.flow} />
+        <FlowDiagram flow={story.flow} team={team} />
       </section>
 
       <section className={SECTION}>
-        <SectionTitle>{story.team ? 'Decisions we made' : 'Decisions I made'}</SectionTitle>
+        <SectionTitle>{team ? 'Decisions we made' : 'Decisions I made'}</SectionTitle>
         <ol className="mt-[.7em] space-y-[1.6em]">
           {story.decisions.map((d) => (
             <li key={d.title}>
               <h3 className="font-medium">{d.title}</h3>
               <p className="mt-[.35em]">{d.why}</p>
-              <p className="mt-[.35em] text-muted">Trade-off. {d.tradeoff}</p>
+              {/* The muted colour marks the trade-off, so it needs no label. */}
+              <p className="mt-[.35em] text-muted">{d.tradeoff}</p>
             </li>
           ))}
         </ol>

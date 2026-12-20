@@ -52,7 +52,7 @@ export function MediaSections({ project }: { project: Project }) {
 
       {galleryScreens.length > 0 && (
         <MediaSection title="Gallery">
-          <PhotoRows rows={pairUp(galleryScreens)} gap={32} />
+          <PhotoRows rows={pairUp(galleryScreens)} gap={32} framed />
         </MediaSection>
       )}
     </>

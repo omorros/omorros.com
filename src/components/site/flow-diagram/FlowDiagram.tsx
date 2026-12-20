@@ -46,7 +46,9 @@ type Geometry = { w: number; h: number; vertical: boolean; lines: Line[]; zones:
 
 // What the narration says when a step arrives: the box's own sentence when
 // it has one (one sentence covers every box arriving with it), otherwise each
-// box's label and note. Technical details follow.
+// box's label and note. Technical details follow, except one the sentence
+// already says ("Claude Sonnet writes the summary." needs no "Claude Sonnet"
+// under it).
 function said(step: Step, byId: Map<string, FlowNode>, mode: string | null): Said {
   const nodes = step.arrive.flatMap((id) => byId.get(id) ?? [])
   const own = nodes.flatMap((n) => forMode(n.say, mode) ?? [])
@@ -58,7 +60,10 @@ function said(step: Step, byId: Map<string, FlowNode>, mode: string | null): Sai
           return note ? `${n.label}: ${sentence(plain(note))}` : sentence(n.label)
         })
         .join(' ')
-  const details = nodes.flatMap((n) => (n.detail ? [plain(n.detail)] : []))
+  const spoken = text.toLowerCase()
+  const details = nodes
+    .flatMap((n) => (n.detail ? [plain(n.detail)] : []))
+    .filter((d) => !spoken.includes(d.toLowerCase()))
   return { sentence: text, detail: details.length ? details.join('; ') : undefined }
 }
 
@@ -176,6 +181,8 @@ export function FlowDiagram({ flow, team = true }: { flow: Flow; team?: boolean 
     [edges, active],
   )
   const phone = useMemo(() => phoneLayout(flow), [flow])
+  // The key explains dashed boxes, so a diagram with none leaves it out.
+  const hasService = nodes.some((n) => n.service)
   const cols = Math.max(...nodes.map((n) => n.col)) + 1
 
   // Each line's mark: the line's own tone, or its source box's.
@@ -481,9 +488,11 @@ export function FlowDiagram({ flow, team = true }: { flow: Flow; team?: boolean 
         )}
       </div>
 
-      <p className="mt-[18px] text-caption text-muted">
-        Solid boxes <Sample /> are what {team ? 'we' : 'I'} built, dashed ones <Sample dashed /> are outside services.
-      </p>
+      {hasService && (
+        <p className="mt-[18px] text-caption text-muted">
+          Solid boxes <Sample /> are what {team ? 'we' : 'I'} built, dashed ones <Sample dashed /> are outside services.
+        </p>
+      )}
     </div>
   )
 }

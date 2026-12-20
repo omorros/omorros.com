@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description: project.description,
     path: `/projects/${project.slug}`,
     image: `/projects/${project.slug}/opengraph-image`,
-    imageAlt: `Browser-style project preview for ${project.title} by Oriol Morros`,
+    imageAlt: `${project.title}, with its one-line description, on a white card`,
   })
 }
 

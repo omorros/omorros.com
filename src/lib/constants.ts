@@ -1,6 +1,5 @@
 export const siteConfig = {
   name: 'Oriol Morros Vilaseca',
-  subtitle: 'AI Engineer · London, UK',
   title: 'Oriol Morros Vilaseca | AI Engineer',
   description:
     'I’m Oriol Morros, an AI engineer in London, building retail intelligence tools at Really Good Culture. Projects, open source, and writing.',

@@ -1,9 +1,9 @@
 import { ImageResponse } from 'next/og'
-import { siteConfig } from '@/lib/constants'
+import { siteCardAlt } from '@/lib/metadata'
 import { ogFonts } from '@/lib/og-fonts'
 import { ShareCard } from '@/lib/share-card'
 
-export const alt = `${siteConfig.name} · ${siteConfig.subtitle}`
+export const alt = siteCardAlt
 export const size = {
   width: 1200,
   height: 630,

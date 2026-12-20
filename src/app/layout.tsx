@@ -36,14 +36,17 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   // The theme script adds the dark class to <html> before React hydrates,
-  // hence suppressHydrationWarning.
+  // hence suppressHydrationWarning. The body is a column at least as tall as
+  // the window, and each page's one <main> takes the space left over, so the
+  // footer sits at the bottom of the window on a short page and simply
+  // follows the content on a long one.
   return (
     <html lang="en-GB" className={garamond.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <link rel="describedby" href={`${siteConfig.url}/llms.txt`} />
       </head>
-      <body className="bg-bg font-serif text-body leading-[1.45] text-ink antialiased">
+      <body className="flex min-h-svh flex-col bg-bg font-serif text-body leading-[1.45] text-ink antialiased [&>main]:flex-1">
         <JsonLd data={siteJsonLd} />
         <RunningHead />
         {children}
