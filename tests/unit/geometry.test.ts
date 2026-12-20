@@ -66,6 +66,15 @@ describe('routing', () => {
     const ends = ls.map((l) => l.head.split(' ')[0])
     assert.notEqual(ends[0], ends[1])
   })
+
+  test('a line a few pixels off level runs straight instead of stepping', () => {
+    const boxes = new Map<string, Box>([
+      ['a', { left: 0, top: 0, width: 100, height: 60 }],
+      ['b', { left: 200, top: 6, width: 100, height: 40 }],
+    ])
+    const [line] = lines([['a', 'b']], boxes, false, { x: 50, y: 40 }, 6)
+    assert.doesNotMatch(line.d, /Q/)
+  })
 })
 
 describe('playing order', () => {
@@ -148,6 +157,14 @@ describe('diagram checks', () => {
 
   test('a phone position for a box that does not exist', () => {
     assert.ok(flowProblems('f', base({ phone: { nope: { col: 0, row: 0 } } })).some((p) => /places "nope", which is not a box/.test(p)))
+  })
+
+  test('boxes that never show together may share a cell, others may not', () => {
+    const modes = { one: { label: 'One' }, two: { label: 'Two' } }
+    const nodes = (second: string[]) => [box('a', 0, 0, { modes: ['one'] }), box('b', 0, 0, { modes: second }), box('c', 1, 0)]
+    const f = (second: string[]) => base({ modes, nodes: nodes(second), edges: [['a', 'c'], ['b', 'c']] })
+    assert.deepEqual(flowProblems('f', f(['two'])), [])
+    assert.ok(flowProblems('f', f(['one', 'two'])).some((p) => /share column 0, row 0/.test(p)))
   })
 
   test('a tone that travels with no mark', () => {

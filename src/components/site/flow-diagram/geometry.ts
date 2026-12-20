@@ -192,6 +192,24 @@ export function lines(
   spread((p) => `${p.from}:${p.out}`, (p) => p.out, (p) => p.a, (p) => p.b, (p, v) => (p.offOut = v))
   spread((p) => `${p.to}:${p.in}`, (p) => p.in, (p) => p.b, (p) => p.a, (p, v) => (p.offIn = v))
 
+  // A line that would meet its target a few pixels off level runs straight
+  // instead, a tiny step reading as a mistake. One end moves along its side,
+  // as long as it stays clear of the side's corners and its other lines.
+  const SNAP = 12
+  const CLEAR = 8
+  for (const p of plans) {
+    const level = p.out === 'left' || p.out === 'right'
+    if (level !== (p.in === 'left' || p.in === 'right')) continue
+    const diff = (level ? p.a.top - p.b.top : p.a.left - p.b.left) + p.offOut - p.offIn
+    if (diff === 0 || Math.abs(diff) > SNAP) continue
+    const fits = (offset: number, box: Box, side: Side, others: number[]) =>
+      offset >= CLEAR && offset <= sideLength(box, side) - CLEAR && others.every((o) => Math.abs(o - offset) >= CLEAR)
+    const intoSide = plans.filter((q) => q !== p && q.to === p.to && q.in === p.in).map((q) => q.offIn)
+    const outOfSide = plans.filter((q) => q !== p && q.from === p.from && q.out === p.out).map((q) => q.offOut)
+    if (fits(p.offIn + diff, p.b, p.in, intoSide)) p.offIn += diff
+    else if (fits(p.offOut - diff, p.a, p.out, outOfSide)) p.offOut -= diff
+  }
+
   // The bend for each line: half a gap before its target, staggered for
   // lines that come into one side from the same direction.
   const STAGGER = 6

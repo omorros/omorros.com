@@ -49,8 +49,8 @@ export default defineProject({
           { id: 'gate', label: 'Safety gate', note: 'Judges each message on its own', detail: 'send < 0.3 · hold · stop ≥ 0.8', steps: ['hard rules in code', 'risk scored by Claude'], live: 'Safety check passed (risk: low)', tone: 'message', col: 3, row: 1, modes: ['case'] },
           { id: 'outbox', label: 'Sandbox outbox', note: 'Recorded, never called delivered', detail: 'one retry · other channels', live: 'Sent a message to Dispatch', tone: 'message', col: 4, row: 0, modes: ['case'] },
           { id: 'card', label: 'Decision card', note: 'A person decides in one read', detail: 'why it stopped · options', live: 'A person needs to decide', tone: 'handover', col: 4, row: 1, modes: ['case'] },
-          { id: 'call', label: 'Desk Caller', note: 'Phones the person the plan named', detail: 'ElevenLabs · WebRTC · their language', live: '[spoken in Spanish]', tone: 'voice', col: 3, row: 2, service: true, modes: ['call'] },
-          { id: 'promise', label: 'Promise check', note: 'Every promise, before it is made', detail: 'gate rules, then Jev · 2.5 s', live: "I can't promise that.", tone: 'voice', col: 4, row: 2, modes: ['call'] },
+          { id: 'call', label: 'Desk Caller', note: 'Phones the person the plan named', detail: 'ElevenLabs · WebRTC · their language', live: '[spoken in Spanish]', tone: 'voice', col: 3, row: 0, service: true, modes: ['call'] },
+          { id: 'promise', label: 'Promise check', note: 'Every promise, before it is made', detail: 'gate rules, then Jev · 2.5 s', live: "I can't promise that.", tone: 'voice', col: 4, row: 0, modes: ['call'] },
         ],
         edges: [
           ['case', 'understand'],

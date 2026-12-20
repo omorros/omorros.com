@@ -22,8 +22,10 @@ const HOP_MIN = 600
 const HOP_MAX = 1000
 // Slow in, slow out.
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
-// Space around the boxes inside a zone, and above them for its label.
+// Space around the boxes inside a zone (less at the sides on a phone, where
+// the zone already runs nearly edge to edge), and above them for its label.
 const ZONE_PAD = 10
+const ZONE_PAD_PHONE = 6
 const ZONE_LABEL = 24
 const SVG = 'http://www.w3.org/2000/svg'
 
@@ -248,7 +250,7 @@ export function FlowDiagram({ flow, team = true }: { flow: Flow; team?: boolean 
     const grid = gridRef.current
     if (!grid) return
     const measure = () => {
-      const isVertical = !window.matchMedia('(min-width: 640px)').matches
+      const isVertical = !window.matchMedia('(min-width: 768px)').matches
       vertical.current = isVertical
       const boxes = new Map<string, Box>()
       grid.querySelectorAll<HTMLElement>('[data-node]').forEach((el) => {
@@ -259,9 +261,10 @@ export function FlowDiagram({ flow, team = true }: { flow: Flow; team?: boolean 
       const zones = (flow.zones ?? []).flatMap((z) => {
         const rs = z.nodes.flatMap((id) => boxes.get(id) ?? [])
         if (rs.length === 0) return []
-        const left = Math.min(...rs.map((r) => r.left)) - ZONE_PAD
+        const side = isVertical ? ZONE_PAD_PHONE : ZONE_PAD
+        const left = Math.min(...rs.map((r) => r.left)) - side
         const top = Math.min(...rs.map((r) => r.top)) - ZONE_PAD - ZONE_LABEL
-        const right = Math.max(...rs.map((r) => r.left + r.width)) + ZONE_PAD
+        const right = Math.max(...rs.map((r) => r.left + r.width)) + side
         const bottom = Math.max(...rs.map((r) => r.top + r.height)) + ZONE_PAD
         return [{ label: z.label, on: z.nodes.some((id) => active.has(id)), left, top, width: right - left, height: bottom - top }]
       })
@@ -397,7 +400,7 @@ export function FlowDiagram({ flow, team = true }: { flow: Flow; team?: boolean 
                 data-on={lit.has(n.id) ? '' : undefined}
                 data-seen={arrived.has(n.id) ? '' : undefined}
                 data-off={active.has(n.id) ? undefined : ''}
-                className="flow-box flex min-h-[48px] flex-col justify-center self-center rounded-[3px] border border-ink bg-bg px-[10px] py-[7px] [grid-column:var(--ps)/var(--pe)] [grid-row:var(--pr)] sm:[grid-column:var(--c)] sm:[grid-row:var(--r)] lg:min-h-[52px] lg:px-3 lg:py-2"
+                className="flow-box relative flex min-h-[48px] flex-col justify-center self-center rounded-[3px] border border-ink bg-bg px-[10px] py-[7px] [grid-column:var(--ps)/var(--pe)] [grid-row:var(--pr)] md:[grid-column:var(--c)] md:[grid-row:var(--r)] lg:min-h-[52px] lg:px-3 lg:py-2"
                 style={
                   {
                     '--c': n.col + 1,

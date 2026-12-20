@@ -44,10 +44,10 @@ export default defineProject({
         },
         nodes: [
           { id: 'photo', label: 'Photo', note: 'Your shopping, in one picture', detail: 'Expo · sent at 1024\u00a0px', tone: 'input', col: 0, row: 0, modes: ['photo'] },
-          { id: 'barcode', label: 'Barcode', note: 'The phone reads it itself', detail: 'EAN and UPC', tone: 'input', col: 0, row: 2, modes: ['barcode'] },
+          { id: 'barcode', label: 'Barcode', note: 'The phone reads it itself', detail: 'EAN and UPC', tone: 'input', col: 0, row: 0, modes: ['barcode'] },
           { id: 'api', label: 'Backend', note: 'Asks the right service', detail: 'FastAPI', tone: 'input', col: 1, row: 1 },
           { id: 'vlm', label: 'GPT-5.2', note: 'Names each item and its amount', detail: 'OpenAI · JSON · the research pick', live: 'chicken breast · 500 g', tone: 'draft', col: 2, row: 0, service: true, modes: ['photo'] },
-          { id: 'off', label: 'Open Food Facts', note: 'Looks up the barcode', detail: 'one item · 100 g unless changed', tone: 'draft', col: 2, row: 2, service: true, modes: ['barcode'] },
+          { id: 'off', label: 'Open Food Facts', note: 'Looks up the barcode', detail: 'one item · 100 g unless changed', tone: 'draft', col: 2, row: 0, service: true, modes: ['barcode'] },
           { id: 'expiry', label: 'Expiry', note: 'Tidies each item, then dates it', detail: 'shelf\u2011life table', steps: ['category and unit fixed', 'expiry predicted'], live: 'Expires: 2026\u201111\u201101', tone: 'draft', col: 3, row: 1 },
           { id: 'review', label: 'Review', note: 'Nothing counts until you confirm', detail: 'drafts · one confirm route', steps: ['edit if wrong', 'confirm or skip'], live: 'Item added to inventory!', tone: 'confirmed', col: 4, row: 0 },
           { id: 'inventory', label: 'Inventory', note: 'What goes off first, on top', detail: 'PostgreSQL · confirmed only', live: '4 expiring soon', tone: 'confirmed', col: 4, row: 1 },
@@ -64,6 +64,7 @@ export default defineProject({
           ['review', 'inventory'],
           ['inventory', 'recipes'],
         ],
+        phone: { review: { col: 0, row: 4 }, inventory: { col: 0, row: 5 }, recipes: { col: 0, row: 6 } },
       }),
       decisions: [
         {

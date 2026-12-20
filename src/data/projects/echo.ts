@@ -43,13 +43,13 @@ export default defineProject({
         },
         nodes: [
           { id: 'device', label: 'Recorder', note: 'A button to record, a dial for the agent', detail: 'ESP32-S3 · 16 kHz mono', live: 'REC 00:42', tone: 'audio', col: 0, row: 0, modes: ['record'] },
-          { id: 'question', label: 'Question', note: 'Typed on the dashboard', detail: 'Search or ask anything', tone: 'answer', col: 0, row: 1, modes: ['ask'] },
+          { id: 'question', label: 'Question', note: 'Typed on the dashboard', detail: 'Search or ask anything', tone: 'answer', col: 0, row: 0, modes: ['ask'] },
           { id: 'backend', label: 'Backend', note: 'Stores each meeting and its embedding', detail: 'FastAPI · WebSocket · SQLite', tone: 'audio', col: 1, row: 0 },
           { id: 'asr', label: 'Qwen Omni', note: 'Transcribes and splits the speakers', detail: 'Alibaba Cloud · qwen3.5-omni-flash', live: 'Speaker 1: Both bugs are fixed and deployed.', tone: 'words', col: 2, row: 0, service: true, modes: ['record'] },
           { id: 'sie', label: 'Superlinked SIE', note: 'Writes the notes, finds the action items', detail: 'Qwen3.6-27B or Qwen3.5-4B, by agent', steps: ['notes', 'action items', 'embedding'], tone: 'notes', col: 3, row: 0, service: true, modes: ['record'] },
           { id: 'page', label: 'Meeting page', note: 'Summary, decisions and owners', detail: 'React dashboard', live: 'Own the announcement · Speaker 1', tone: 'notes', col: 4, row: 0, modes: ['record'] },
-          { id: 'search', label: 'Search', note: 'Meaning, recency and topics', detail: 'Qwen3 reranker · weights 60/25/15', live: '99% match', tone: 'answer', col: 2, row: 1, modes: ['ask'] },
-          { id: 'answer', label: 'Qwen Max', note: 'Answers from the top five meetings', detail: 'Alibaba Cloud · qwen3.8-max', live: 'Sources: Sprint planning, Payments update', tone: 'answer', col: 3, row: 1, service: true, modes: ['ask'] },
+          { id: 'search', label: 'Search', note: 'Meaning, recency and topics', detail: 'Qwen3 reranker · weights 60/25/15', live: '99% match', tone: 'answer', col: 2, row: 0, modes: ['ask'] },
+          { id: 'answer', label: 'Qwen Max', note: 'Answers from the top five meetings', detail: 'Alibaba Cloud · qwen3.8-max', live: 'Sources: Sprint planning, Payments update', tone: 'answer', col: 3, row: 0, service: true, modes: ['ask'] },
         ],
         edges: [
           ['device', 'backend'],

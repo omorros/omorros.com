@@ -16,13 +16,15 @@ export function flowProblems(where: string, flow: Story['flow']): string[] {
   const edges: readonly FlowEdge[] = flow.edges
   const tones = new Set(Object.keys(flow.tones))
   const byId = new Map<string, FlowNode>()
-  const cells = new Set<string>()
+  const cells = new Map<string, FlowNode[]>()
   for (const n of nodes) {
     if (byId.has(n.id)) problems.push(`${where}: two boxes have the id "${n.id}"`)
     byId.set(n.id, n)
+    // Boxes in modes that never meet may take turns in one cell, so a mode
+    // does not leave a row of empty cells behind.
     const cell = `${n.col},${n.row}`
-    if (cells.has(cell)) problems.push(`${where}: two boxes share column ${n.col}, row ${n.row}`)
-    cells.add(cell)
+    if ((cells.get(cell) ?? []).some((other) => together(other, n))) problems.push(`${where}: two boxes share column ${n.col}, row ${n.row}`)
+    cells.set(cell, [...(cells.get(cell) ?? []), n])
     if (n.tone && !tones.has(n.tone)) problems.push(`${where}: "${n.id}" uses the tone "${n.tone}", which is not declared`)
     if (n.col < 0 || n.col >= MAX_COLS) problems.push(`${where}: "${n.id}" is in column ${n.col}; use 0 to ${MAX_COLS - 1}`)
     if (n.row < 0 || n.row >= MAX_ROWS) problems.push(`${where}: "${n.id}" is in row ${n.row}; use 0 to ${MAX_ROWS - 1}`)
@@ -94,7 +96,6 @@ function phoneProblems(where: string, flow: Story['flow'], byId: Map<string, Flo
     const key = `${cell.col},${cell.row}`
     cells.set(key, [...(cells.get(key) ?? []), n])
   }
-  const together = (a: FlowNode, b: FlowNode) => !a.modes?.length || !b.modes?.length || a.modes.some((m) => b.modes!.includes(m))
   for (const [key, list] of cells) {
     for (let i = 0; i < list.length; i++) {
       for (let j = i + 1; j < list.length; j++) {
@@ -104,6 +105,10 @@ function phoneProblems(where: string, flow: Story['flow'], byId: Map<string, Flo
   }
   return problems
 }
+
+// Whether two boxes can be on screen at once: they share a mode, or one is
+// in every mode.
+const together = (a: FlowNode, b: FlowNode) => !a.modes?.length || !b.modes?.length || a.modes.some((m) => b.modes!.includes(m))
 
 // Each mode is a whole diagram of its own: every box in it has a line in it,
 // and every line belongs to at least one mode.

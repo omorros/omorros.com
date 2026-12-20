@@ -179,47 +179,62 @@ test.describe('the TrueVoice diagram', () => {
   })
 })
 
-test.describe('the diagram between 640 and 1024 wide', () => {
-  test.use({ viewport: { width: 800, height: 900 } })
+// 700 is a small phone on its side, still drawn top to bottom; 800 is the
+// grid at its narrowest with its longest names.
+for (const width of [700, 800]) {
+  test.describe(`the diagram at ${width} wide`, () => {
+    test.use({ viewport: { width, height: 900 } })
 
-  for (const slug of ['truevoice', 'basket', 'hamyway-city', 'snapshelf', 'university-library-system', 'deep-learning-cnn-comparison']) {
-    test(`${slug}: no box text spills out, and lines follow a resize`, async ({ page }) => {
-      await open(page, `/projects/${slug}`)
-      await page.evaluate(() => document.fonts.ready)
-      await grid(page).scrollIntoViewIfNeeded()
-      const spills = await page.evaluate(() =>
-        [...document.querySelectorAll<HTMLElement>('[data-node]')].flatMap((box) =>
-          [box, ...box.querySelectorAll<HTMLElement>('span')].filter((el) => el.scrollWidth > el.clientWidth + 0.5).map(() => box.dataset.node),
-        ),
-      )
-      expect(spills).toEqual([])
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
-
-      await page.setViewportSize({ width: 1280, height: 800 })
-      // Every arrow tip ends on its target box, within 2px.
-      await expect
-        .poll(
-          () =>
-            page.evaluate(() => {
-              const off: string[] = []
-              document.querySelectorAll('[data-edge]').forEach((g) => {
-                const to = g.getAttribute('data-edge')!.split('>')[1]
-                const box = document.querySelector<HTMLElement>(`[data-node="${to}"]`)!
-                const [x, y] = g.querySelector('.flow-head')!.getAttribute('d')!.slice(1).split(' ')[0].split(',').map(Number)
-                const l = box.offsetLeft
-                const t = box.offsetTop
-                const r = l + box.offsetWidth
-                const b = t + box.offsetHeight
-                const onEdge =
-                  (Math.abs(x - l) <= 2 || Math.abs(x - r) <= 2 ? y >= t - 2 && y <= b + 2 : false) ||
-                  (Math.abs(y - t) <= 2 || Math.abs(y - b) <= 2 ? x >= l - 2 && x <= r + 2 : false)
-                if (!onEdge) off.push(g.getAttribute('data-edge')!)
-              })
-              return off
-            }),
-          { timeout: 3000 },
+    for (const slug of ['truevoice', 'basket', 'hamyway-city', 'snapshelf', 'university-library-system', 'deep-learning-cnn-comparison']) {
+      test(`${slug}: no box text spills out or loses a letter to the next line, and lines follow a resize`, async ({ page }) => {
+        await open(page, `/projects/${slug}`)
+        await page.evaluate(() => document.fonts.ready)
+        await grid(page).scrollIntoViewIfNeeded()
+        const spills = await page.evaluate(() =>
+          [...document.querySelectorAll<HTMLElement>('[data-node]')].flatMap((box) =>
+            [box, ...box.querySelectorAll<HTMLElement>('span')].filter((el) => el.scrollWidth > el.clientWidth + 0.5).map(() => box.dataset.node),
+          ),
         )
-        .toEqual([])
-    })
-  }
-})
+        expect(spills).toEqual([])
+        // A box may break a word only with a hyphen. With breaking anywhere
+        // turned off, a word that needed it shows as a line wider than its box.
+        const cut = await page.evaluate(() =>
+          [...document.querySelectorAll<HTMLElement>('[data-node]')].flatMap((box) => {
+            box.style.overflowWrap = 'normal'
+            const wide = [...box.querySelectorAll<HTMLElement>('span')].filter((el) => !el.children.length && el.scrollWidth > el.clientWidth + 0.5)
+            box.style.overflowWrap = ''
+            return wide.map((el) => el.textContent)
+          }),
+        )
+        expect(cut).toEqual([])
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
+
+        await page.setViewportSize({ width: 1280, height: 800 })
+        // Every arrow tip ends on its target box, within 2px.
+        await expect
+          .poll(
+            () =>
+              page.evaluate(() => {
+                const off: string[] = []
+                document.querySelectorAll('[data-edge]').forEach((g) => {
+                  const to = g.getAttribute('data-edge')!.split('>')[1]
+                  const box = document.querySelector<HTMLElement>(`[data-node="${to}"]`)!
+                  const [x, y] = g.querySelector('.flow-head')!.getAttribute('d')!.slice(1).split(' ')[0].split(',').map(Number)
+                  const l = box.offsetLeft
+                  const t = box.offsetTop
+                  const r = l + box.offsetWidth
+                  const b = t + box.offsetHeight
+                  const onEdge =
+                    (Math.abs(x - l) <= 2 || Math.abs(x - r) <= 2 ? y >= t - 2 && y <= b + 2 : false) ||
+                    (Math.abs(y - t) <= 2 || Math.abs(y - b) <= 2 ? x >= l - 2 && x <= r + 2 : false)
+                  if (!onEdge) off.push(g.getAttribute('data-edge')!)
+                })
+                return off
+              }),
+            { timeout: 3000 },
+          )
+          .toEqual([])
+      })
+    }
+  })
+}
