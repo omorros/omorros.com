@@ -11,13 +11,23 @@ import { useEffect, useState, type RefObject } from 'react'
 // Returns whether the clip is getting close, a screen or so early, so a
 // poster can load before the clip is seen. `startNear` skips that wait, for
 // a clip at the top of the page.
-export function useAutoplayInView(ref: RefObject<HTMLVideoElement | null>, startNear = false) {
+//
+// With `once`, the clip plays through a single time when `threshold` of it is
+// on screen and then rests on its last frame: nothing on the site loops. The
+// video must not have the loop attribute. Visitors on Save-Data get the
+// poster, like reduced motion, since the clip is decoration.
+export function useAutoplayInView(
+  ref: RefObject<HTMLVideoElement | null>,
+  startNear = false,
+  { once = false, threshold = 0 }: { once?: boolean; threshold?: number } = {},
+) {
   const [near, setNear] = useState(startNear)
 
   useEffect(() => {
     const video = ref.current
     if (!video) return
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches || (once && saveData === true)
 
     const approach = new IntersectionObserver(
       ([entry]) => {
@@ -41,20 +51,26 @@ export function useAutoplayInView(ref: RefObject<HTMLVideoElement | null>, start
     const onPlay = () => {
       stoppedByVisitor = false
     }
+    // Once a play-once clip has finished it stays on its last frame.
+    let finished = false
+    const onEnded = () => {
+      finished = true
+    }
     video.addEventListener('pause', onPause)
     video.addEventListener('play', onPlay)
+    video.addEventListener('ended', onEnded)
 
     const onScreen = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        if (!video.paused || stoppedByVisitor) return
+      if (entry.isIntersecting && entry.intersectionRatio >= threshold) {
+        if (!video.paused || stoppedByVisitor || (once && finished)) return
         // React sets muted as a property, so make sure before autoplaying.
         video.muted = true
         video.play().catch(() => {})
-      } else if (!video.paused) {
+      } else if (!entry.isIntersecting && !video.paused) {
         pausingOffScreen = true
         video.pause()
       }
-    })
+    }, { threshold: threshold > 0 ? [0, threshold] : 0 })
     onScreen.observe(video)
 
     return () => {
@@ -62,8 +78,9 @@ export function useAutoplayInView(ref: RefObject<HTMLVideoElement | null>, start
       onScreen.disconnect()
       video.removeEventListener('pause', onPause)
       video.removeEventListener('play', onPlay)
+      video.removeEventListener('ended', onEnded)
     }
-  }, [ref])
+  }, [ref, once, threshold])
 
   return near
 }
