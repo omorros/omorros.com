@@ -1,8 +1,10 @@
-import { Container, Lead, Spacer, Title } from '@/components/site/ui'
+import { Column, Muted, PageTitle, Wide } from '@/components/site/ui'
+import { DotRow } from '@/components/site/DotRow'
 import { JsonLd } from '@/components/site/JsonLd'
-import { CardImage } from '@/components/site/ProjectCards'
-import { HACKATHON_COUNT, HACKATHON_WINS } from '@/data/hackathons'
-import { hackathonProjects, listItem } from '@/data/projects'
+import { Plate, PlateImage } from '@/components/site/Plate'
+import { HACKATHON_COUNT, HACKATHON_WINS, hackathonsLead } from '@/data/hackathons'
+import { cardImage, eventName, hackathonProjects, listItem, prizeLine, winsRanking } from '@/data/projects'
+import { rangeLabel } from '@/lib/format'
 import { createPageMetadata } from '@/lib/metadata'
 import { getCollectionJsonLd } from '@/lib/structured-data'
 
@@ -22,38 +24,51 @@ const hackathonsJsonLd = getCollectionJsonLd({
   items: hackathonProjects.map(listItem),
 })
 
+// Two plates across the 960px column from 640px up, one full width below.
+const PLATE_SIZES = '(min-width: 1024px) 460px, (min-width: 640px) calc(50vw - 44px), calc(100vw - 48px)'
+
+// Every winning build, all the same size and in the same order as the wins on
+// /projects. Seven do not split into pairs, so the last one sits alone.
 export default function HackathonsPage() {
   return (
-    <main className="pb-8">
+    <main>
       <JsonLd data={hackathonsJsonLd} />
-      <Container>
-        <Spacer size="xl" />
 
-        <Title>Hackathons</Title>
+      <Column className="mt-16 sm:mt-[110px]">
+        <PageTitle>Hackathons</PageTitle>
+        <p className="mt-[.5em]">{hackathonsLead()}</p>
+      </Column>
 
-        <Spacer size="lg" />
-
-        <Lead>
-          {`${HACKATHON_WINS} wins at ${HACKATHON_COUNT} hackathons in London, 2026.`}
-        </Lead>
-
-        <div className="mb-32 md:mt-4">
-          <div className="md:flex md:flex-wrap md:-mx-4">
-            {/* As on /projects, the first row loads straight away. */}
-            {hackathonProjects.map((project, i) => (
-              <div key={project.slug} className="mt-12 md:w-1/2 md:px-4">
-                <CardImage
-                  project={project}
-                  showCategory={false}
-                  allAwards
-                  priority={i === 0}
-                  eager={i === 1}
+      {/* As on /projects, the first row loads straight away. */}
+      <Wide className="mt-11 grid grid-cols-1 gap-y-11 sm:mt-16 sm:grid-cols-2 sm:gap-x-10 sm:gap-y-14">
+        {winsRanking(hackathonProjects).map((p, i) => {
+          const image = cardImage(p)
+          return (
+            <Plate
+              key={p.slug}
+              href={`/projects/${p.slug}`}
+              media={
+                <PlateImage
+                  src={image.src}
+                  alt={image.alt}
+                  aspect="3/2"
+                  sizes={PLATE_SIZES}
+                  focus={p.caseStudy.cardFocus}
+                  priority={i < 2}
                 />
-              </div>
-            ))}
-          </div>
-        </div>
-      </Container>
+              }
+            >
+              <DotRow
+                name={<span className="plate-name">{p.title}</span>}
+                value={rangeLabel(p.date, p.endDate)}
+                className="py-[.22em]"
+              />
+              <p>{prizeLine(p)}</p>
+              <Muted>{eventName(p)}</Muted>
+            </Plate>
+          )
+        })}
+      </Wide>
     </main>
   )
 }
