@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from 'react'
 import { cn } from '@/lib/utils'
 import { forMode, inMode, lines as routeLines, phoneLayout, steps as stepsOf, type Box, type Line, type Step } from './geometry'
+import { intro, plain, said } from './narration'
 import { Player, type Stage, type View } from './player'
 import type { Flow, FlowNode, Mark } from './types'
 
@@ -29,43 +30,14 @@ const ZONE_PAD_PHONE = 6
 const ZONE_LABEL = 24
 const SVG = 'http://www.w3.org/2000/svg'
 
-// The site never prints a middle dot, so the separators the data keeps
-// read as commas.
-const plain = (s: string) => s.replaceAll(' · ', ', ')
 // Live text that is a literal machine value ("distress: high") is set in mono.
 const MACHINE = /^[a-z_]+: /
-// A note is a fragment; in the narration it ends like a sentence.
-const sentence = (s: string) => (/[.!?…]$/.test(s) ? s : `${s}.`)
 
 // The controls are plain words: muted, ink on hover, faint when they cannot act.
 const control = 'text-muted enabled:hover:text-ink disabled:cursor-default disabled:opacity-35'
 
-type Said = { sentence: string; detail?: string }
 type Zone = Box & { label: string; on: boolean }
 type Geometry = { w: number; h: number; vertical: boolean; lines: Line[]; zones: Zone[] }
-
-// What the narration says when a step arrives: the box's own sentence when
-// it has one (one sentence covers every box arriving with it), otherwise each
-// box's label and note. Technical details follow, except one the sentence
-// already says ("Claude Sonnet writes the summary." needs no "Claude Sonnet"
-// under it).
-function said(step: Step, byId: Map<string, FlowNode>, mode: string | null): Said {
-  const nodes = step.arrive.flatMap((id) => byId.get(id) ?? [])
-  const own = nodes.flatMap((n) => forMode(n.say, mode) ?? [])
-  const text = own.length
-    ? own.join(' ')
-    : nodes
-        .map((n) => {
-          const note = forMode(n.note, mode)
-          return note ? `${n.label}: ${sentence(plain(note))}` : sentence(n.label)
-        })
-        .join(' ')
-  const spoken = text.toLowerCase()
-  const details = nodes
-    .flatMap((n) => (n.detail ? [plain(n.detail)] : []))
-    .filter((d) => !spoken.includes(d.toLowerCase()))
-  return { sentence: text, detail: details.length ? details.join('; ') : undefined }
-}
 
 // The step that waits for the reader, if the mode has one.
 function gateOf(sequence: Step[], byId: Map<string, FlowNode>) {
@@ -312,9 +284,7 @@ export function FlowDiagram({ flow, team = true }: { flow: Flow; team?: boolean 
   const arrived = new Set(sequence.slice(0, k).flatMap((s) => s.arrive))
   const lit = new Set(k > 0 ? sequence[k - 1].arrive : [])
   const traced = new Set(sequence.slice(0, k).flatMap((s) => s.travel.map(([a, b]) => `${a}>${b}`)))
-  const modeNote = modes.find(([id]) => id === mode)?.[1].note
-  const intro: Said = { sentence: [modeNote, flow.caption].filter(Boolean).join(' ') }
-  const narration = [intro, ...sequence.map((s) => said(s, byId, mode))]
+  const narration = [intro(flow, mode), ...sequence.map((s) => said(s, byId, mode))]
   const now = narration[Math.min(at, narration.length - 1)]
   const asking = gate && k === stop && hop === null
 

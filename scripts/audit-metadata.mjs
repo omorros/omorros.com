@@ -596,9 +596,10 @@ function siteUrls(text) {
 }
 
 async function auditRobotsAndLlms() {
-  const [robotsResponse, llmsResponse] = await Promise.all([
+  const [robotsResponse, llmsResponse, llmsFullResponse] = await Promise.all([
     get(auditUrl('/robots.txt'), 'robots.txt', { accept: 'text/plain,*/*;q=0.8' }),
     get(auditUrl('/llms.txt'), 'llms.txt', { accept: 'text/plain,*/*;q=0.8' }),
+    get(auditUrl('/llms-full.txt'), 'llms-full.txt', { accept: 'text/plain,*/*;q=0.8' }),
   ])
 
   if (robotsResponse) {
@@ -628,6 +629,7 @@ async function auditRobotsAndLlms() {
 
   if (llmsResponse) {
     expect((llmsResponse.headers.get('content-type') || '').startsWith('text/plain'), 'llms.txt: not text/plain')
+    expect(/\bnoindex\b/.test(llmsResponse.headers.get('x-robots-tag') || ''), 'llms.txt: must be noindex')
     const text = await llmsResponse.text()
     expect(text.trim() !== '', 'llms.txt: empty')
     const urls = siteUrls(text)
@@ -651,6 +653,26 @@ async function auditRobotsAndLlms() {
         `llms.txt: ${line} must contain only Markdown link entries`,
       )
     })
+    expect(text.includes(`](${canonicalUrl('/llms-full.txt')})`), 'llms.txt: does not link to llms-full.txt')
+  }
+
+  // The full text: plain text kept out of search results, holding every
+  // project and journal page the crawl found, with the site's own rules.
+  if (llmsFullResponse) {
+    const label = 'llms-full.txt'
+    expect((llmsFullResponse.headers.get('content-type') || '').startsWith('text/plain'), `${label}: not text/plain`)
+    expect(/\bnoindex\b/.test(llmsFullResponse.headers.get('x-robots-tag') || ''), `${label}: must be noindex`)
+    const text = await llmsFullResponse.text()
+    expect(text.split(/\r?\n/).find((line) => line.trim())?.startsWith('# '), `${label}: missing H1`)
+    const urls = siteUrls(text)
+    urls.forEach((url) => productionUrl(url, `${label} internal URL`))
+    expect(!/https:\/\/omorros\.com(?:[\/#"']|$)/i.test(text), `${label}: uses apex host`)
+    expect(!/\]\(\//.test(text), `${label}: a link is left as a bare path`)
+    expect(!/[\u2013\u2014\u00b7]/.test(text), `${label}: prints an en dash, an em dash or a middle dot`)
+    const linked = new Set(urls.map((url) => new URL(url).pathname))
+    for (const path of EXPECTED_PATHS.filter((p) => /^\/(projects|journal)\/./.test(p))) {
+      expect(linked.has(path), `${label}: missing ${canonicalUrl(path)}`)
+    }
   }
 }
 

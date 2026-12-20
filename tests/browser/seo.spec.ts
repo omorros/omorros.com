@@ -218,7 +218,7 @@ test('robots.txt lets every crawler in, names each AI crawler, and points at the
   expect(text).toContain(`Sitemap: ${SITE}/sitemap.xml`)
 })
 
-test('llms.txt lists the core pages, About included, and every project with its link and description', async ({ request }) => {
+test('llms.txt lists the core pages, About included, every project and every story, and links the full text', async ({ request }) => {
   const text = await (await request.get('/llms.txt')).text()
   for (const path of ['/', '/about', '/projects', '/hackathons', '/work', '/open-source', '/journal']) {
     expect(text, path).toContain(`](${SITE}${path === '/' ? '/' : path})`)
@@ -228,4 +228,30 @@ test('llms.txt lists the core pages, About included, and every project with its 
     expect(text, p.title).toContain(`[${p.title}](${SITE}/projects/${p.slug}): ${p.description.replace(/\.$/, '')}`)
     if (p.caseStudy.dataset) expect(text, `${p.title} dataset`).toContain(p.caseStudy.dataset.url)
   }
+  for (const e of journal) expect(text, e.title).toContain(`[${e.title}](${SITE}/journal/${e.slug})`)
+  expect(text).toContain(`](${SITE}/llms-full.txt)`)
 })
+
+test('llms-full.txt holds every case study and story, and links each page', async ({ request }) => {
+  const text = await (await request.get('/llms-full.txt')).text()
+  for (const p of projects) {
+    expect(text, p.title).toContain(`### [${p.title}](${SITE}/projects/${p.slug})`)
+    expect(text, `${p.title} context`).toContain(p.caseStudy.story.context)
+  }
+  for (const e of journal) {
+    expect(text, e.title).toContain(`### [${e.title}](${SITE}/journal/${e.slug})`)
+    expect(text, `${e.title} opening`).toContain(e.body[0].slice(0, 60))
+  }
+  expect(text).not.toContain('/journal/travel')
+})
+
+// A search result should be the page, not a machine copy of it, so both files
+// tell search engines not to index them while assistants can still read them.
+for (const path of ['/llms.txt', '/llms-full.txt']) {
+  test(`${path} is plain text kept out of search results`, async ({ request }) => {
+    const res = await request.get(path)
+    expect(res.status()).toBe(200)
+    expect(res.headers()['content-type']).toBe('text/plain; charset=UTF-8')
+    expect(res.headers()['x-robots-tag']).toBe('noindex')
+  })
+}
