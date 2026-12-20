@@ -162,6 +162,38 @@ test.describe('the TrueVoice diagram', () => {
     await expect(page.locator('[data-node="room"][data-seen]')).toBeVisible()
   })
 
+  test('it waits while scrolled away and carries on when it is back', async ({ page }) => {
+    await open(page)
+    await grid(page).scrollIntoViewIfNeeded()
+    await expect.poll(() => step(page), { timeout: 10_000 }).toBeGreaterThanOrEqual(1)
+    await page.evaluate(() => window.scrollTo(0, 0))
+    // A hop already on its way may land; after that nothing moves.
+    await page.waitForTimeout(1500)
+    const away = await step(page)
+    await page.waitForTimeout(4000)
+    expect(await step(page)).toBe(away)
+    expect(await marksPerLine(page)).toEqual({})
+    // It still counts as playing, so it offers Pause, and it picks up again.
+    await expect(page.getByRole('button', { name: 'Pause' })).toHaveCount(1)
+    await grid(page).scrollIntoViewIfNeeded()
+    await expect.poll(() => step(page), { timeout: 6000 }).toBeGreaterThan(away)
+  })
+
+  test("the reader's Pause still wins after scrolling away and back", async ({ page }) => {
+    await open(page)
+    await grid(page).scrollIntoViewIfNeeded()
+    await expect.poll(() => step(page), { timeout: 10_000 }).toBeGreaterThanOrEqual(1)
+    await press(page, 'Pause')
+    await page.waitForTimeout(1200)
+    const at = await step(page)
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await page.waitForTimeout(500)
+    await grid(page).scrollIntoViewIfNeeded()
+    await page.waitForTimeout(3000)
+    expect(await step(page)).toBe(at)
+    await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
+  })
+
   test('pressing Next rapidly never leaves two marks or a half drawn stroke', async ({ page }) => {
     await open(page)
     await press(page, 'Pause')

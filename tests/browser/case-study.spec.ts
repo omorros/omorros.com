@@ -112,9 +112,10 @@ for (const project of projects) {
       expect(text, 'no middot').not.toContain('·')
     })
 
-    test('the diagram fits on a laptop', async ({ page }) => {
+    test('the diagram fits on a laptop, no wider than the rest of the wide media', async ({ page }) => {
       await openDiagram(page, path)
       await expectDiagramFits(page, story)
+      expect((await page.locator('.flow-figure').boundingBox())!.width).toBeLessThanOrEqual(960)
     })
 
     test('boxes in one row line up by their tops on a laptop', async ({ page }) => {
@@ -174,6 +175,13 @@ for (const project of projects) {
 
       for (const mode of modesOf(story)) {
         const name = mode.label ? ` in the "${mode.label}" mode` : ''
+
+        test(`before it plays${name}, the line under the diagram already says something`, async ({ page }) => {
+          await openDiagram(page, path)
+          if (mode.label) await page.getByRole('group', { name: 'Mode', exact: true }).getByRole('button', { name: mode.label }).click()
+          await expect(grid(page)).toHaveAttribute('data-step', '0')
+          expect((await page.locator('p[aria-live="polite"]').innerText()).trim()).not.toBe('')
+        })
 
         test(`stepping through${name} reaches every box it uses, shows what each puts out, and nothing outside it`, async ({
           page,

@@ -51,3 +51,12 @@ export function narrate(flow: Flow, mode: string | null): Said[] {
   const byId = new Map(flow.nodes.map((n) => [n.id, n]))
   return [intro(flow, mode), ...steps(flow.nodes, flow.edges, mode).map((s) => said(s, byId, mode))]
 }
+
+// What the page shows before the diagram plays, which is never a blank line:
+// the intro, or the first step's sentence when the diagram has neither a
+// mode note nor a caption. The plain text version keeps the bare intro, as
+// it lists the first step anyway.
+export function opening(narration: readonly Said[]): Said {
+  const [first, next] = narration
+  return first?.sentence || !next ? first ?? { sentence: '' } : next
+}

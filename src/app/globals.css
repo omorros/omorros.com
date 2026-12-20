@@ -136,10 +136,10 @@ html:not(.dark) .theme-to-light {
    wait, unseen but taking their space, until the moment reaches it, then
    appear one after another and stay. */
 .flow-figure {
-  /* 1000px on desktop, wider than the text column and centred on it, and
-     the viewport less 24px a side below that. */
-  width: min(1000px, calc(100vw - 48px));
-  margin-left: calc(50% - min(500px, calc(50vw - 24px)));
+  /* 960px on desktop like the rest of the wide media, wider than the text
+     column and centred on it, and the viewport less 24px a side below that. */
+  width: min(960px, calc(100vw - 48px));
+  margin-left: calc(50% - min(480px, calc(50vw - 24px)));
 }
 [data-flow] {
   /* Phones: the grid on its side, its rows shared out over even tracks. A
@@ -183,6 +183,11 @@ html:not(.dark) .theme-to-light {
    mode is laid out on its own (gridLayout and phoneLayout). */
 [data-flow] [data-off] {
   display: none;
+}
+/* The page and the well are too close in dark to show a zone, so in dark a
+   zone takes a slightly lighter grey than the well. */
+html.dark [data-flow] [data-zone] {
+  background-color: #242424;
 }
 [data-flow] [data-reveal] {
   opacity: 0;

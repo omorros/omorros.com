@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from 'react'
 import { cn } from '@/lib/utils'
 import { forMode, gridLayout, inMode, loopLines, lines as routeLines, phoneLayout, steps as stepsOf, type Box, type Line, type Step } from './geometry'
-import { intro, plain, said } from './narration'
+import { intro, opening, plain, said } from './narration'
 import { Player, type Stage, type View } from './player'
 import type { Flow, FlowNode, Mark } from './types'
 
@@ -29,6 +29,8 @@ const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 
 // zone around a full row ends at the figure's edge, not in the page margin.
 const ZONE_PAD = 10
 const ZONE_LABEL = 24
+// Below this share of the figure on screen, playing waits for it to return.
+const AWAY = 0.2
 const SVG = 'http://www.w3.org/2000/svg'
 
 // Live text that is a literal machine value ("distress: high") is set in mono.
@@ -214,16 +216,20 @@ export function FlowDiagram({ flow, team = true }: { flow: Flow; team?: boolean 
   }, [])
 
   // Plays once when 60% of the drawing is on screen, or most of the screen
-  // when the drawing is taller than that allows.
+  // when the drawing is taller than that allows. Once less than a fifth of
+  // it shows, playing waits for it to come back.
   useEffect(() => {
     const grid = gridRef.current
     if (!grid) return
     const need = Math.min(0.6, (window.innerHeight * 0.85) / Math.max(1, grid.offsetHeight))
+    const away = Math.min(AWAY, need / 2)
     const io = new IntersectionObserver(
       (entries) => {
-        if (entries.some((e) => e.intersectionRatio >= need - 0.001)) player.current?.autoplay()
+        const ratio = Math.max(...entries.map((e) => e.intersectionRatio))
+        player.current?.seen(ratio >= away - 0.001)
+        if (ratio >= need - 0.001) player.current?.autoplay()
       },
-      { threshold: [0, need, 1] },
+      { threshold: [0, away, need, 1] },
     )
     io.observe(grid)
     return () => io.disconnect()
@@ -303,7 +309,8 @@ export function FlowDiagram({ flow, team = true }: { flow: Flow; team?: boolean 
     ...sequence.slice(0, k).flatMap((s) => s.travel.map(([a, b]) => `${a}>${b}`)),
     ...activeLoops.filter(([from]) => arrived.has(from)).map(([from, to]) => `${from}>${to}`),
   ])
-  const narration = [intro(flow, mode), ...sequence.map((s) => said(s, byId, mode))]
+  const steps = sequence.map((s) => said(s, byId, mode))
+  const narration = [opening([intro(flow, mode), ...steps]), ...steps]
   const now = narration[Math.min(at, narration.length - 1)]
   const asking = gate && k === stop && hop === null
 
@@ -437,27 +444,9 @@ export function FlowDiagram({ flow, team = true }: { flow: Flow; team?: boolean 
         </div>
       </div>
 
-      {/* Every sentence sits in the same cell, unseen, so the space under
-          the diagram is as tall as the longest and nothing below it moves. */}
-      <div className="mt-7 grid">
-        <p aria-live="polite" className="[grid-area:1/1]">
-          {now.sentence}
-          {now.detail && <span className="mt-1 block font-mono text-[14px] text-muted sm:text-[15px]">{now.detail}</span>}
-        </p>
-        {narration.map((s, i) => (
-          <p key={i} aria-hidden="true" className="invisible [grid-area:1/1]">
-            {s.sentence}
-            {s.detail && <span className="mt-1 block font-mono text-[14px] sm:text-[15px]">{s.detail}</span>}
-          </p>
-        ))}
-      </div>
-      <ol className="sr-only">
-        {narration.slice(1).map((s, i) => (
-          <li key={i}>{s.detail ? `${s.sentence} ${s.detail}` : s.sentence}</li>
-        ))}
-      </ol>
-
-      <div className="mt-3 flex flex-wrap gap-x-[22px] gap-y-1.5 text-caption">
+      {/* The controls sit straight under the drawing, so they never drift
+          away from a short sentence; the narration comes after them. */}
+      <div className="mt-5 flex flex-wrap gap-x-[22px] gap-y-1.5 text-caption">
         <button type="button" onClick={() => player.current?.play()} className={control}>
           {view.playing || view.armed ? 'Pause' : 'Play'}
         </button>
@@ -481,11 +470,35 @@ export function FlowDiagram({ flow, team = true }: { flow: Flow; team?: boolean 
         )}
       </div>
 
+      {/* The key to the two kinds of box. Each sample stays with its words,
+          so it never ends a line on its own. */}
       {hasService && (
-        <p className="mt-[18px] text-caption text-muted">
-          Solid boxes <Sample /> are what {team ? 'we' : 'I'} built, dashed ones <Sample dashed /> are outside services.
+        <p className="mt-2 text-caption text-muted [text-wrap:pretty]">
+          Solid <span className="whitespace-nowrap">boxes <Sample /></span> are what {team ? 'we' : 'I'} built, dashed{' '}
+          <span className="whitespace-nowrap">ones <Sample dashed /> are</span> outside services.
         </p>
       )}
+      {/* Every sentence sits in the same cell, unseen, so the space is as
+          tall as the longest and nothing below it moves while it plays. It
+          comes last, so whatever a short sentence leaves empty joins the
+          space before the next section. */}
+      <div className="mt-4 grid">
+        <p aria-live="polite" className="[grid-area:1/1]">
+          {now.sentence}
+          {now.detail && <span className="mt-1 block font-mono text-[14px] text-muted sm:text-[15px]">{now.detail}</span>}
+        </p>
+        {narration.map((s, i) => (
+          <p key={i} aria-hidden="true" className="invisible [grid-area:1/1]">
+            {s.sentence}
+            {s.detail && <span className="mt-1 block font-mono text-[14px] sm:text-[15px]">{s.detail}</span>}
+          </p>
+        ))}
+      </div>
+      <ol className="sr-only">
+        {steps.map((s, i) => (
+          <li key={i}>{s.detail ? `${s.sentence} ${s.detail}` : s.sentence}</li>
+        ))}
+      </ol>
     </div>
   )
 }

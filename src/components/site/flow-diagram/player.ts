@@ -11,6 +11,10 @@ import type { Step } from './geometry'
 // new state, so one line never carries two marks and no stroke is left half
 // drawn. A separate run counter stops an older play loop from waking up
 // after a newer one has started.
+//
+// Playing waits while the figure is scrolled away and carries on when it is
+// back, so nobody misses the steps; a hop already on its way lands first.
+// It still counts as playing, so the reader's Pause wins as before.
 
 export type View = {
   // The state the boxes and lines show.
@@ -36,6 +40,8 @@ export interface Stage {
 
 // How long each step holds, long enough to read its sentence.
 export const DWELL = 1700
+// How often a waiting play loop looks again to see if the figure is back.
+const LOOK = 150
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -47,6 +53,7 @@ export class Player {
   private playing = false
   private armed = true
   private played = false
+  private away = false
 
   constructor(
     private stage: Stage,
@@ -99,6 +106,8 @@ export class Player {
     if (k === 0) this.apply(0)
     else this.sync()
     while (k < this.stop && this.playing && run === this.runs) {
+      while (this.away && this.playing && run === this.runs) await sleep(LOOK)
+      if (!this.playing || run !== this.runs) break
       const token = await this.step(k + 1, true)
       if (!token || run !== this.runs) return
       k++
@@ -180,6 +189,11 @@ export class Player {
   // The figure has come into view.
   autoplay() {
     if (this.armed && !this.stage.reduced()) void this.run(0)
+  }
+
+  // Whether enough of the figure is on screen to watch it play.
+  seen(on: boolean) {
+    this.away = !on
   }
 
   // Reduced motion means autoplay never comes.
