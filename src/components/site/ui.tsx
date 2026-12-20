@@ -126,31 +126,3 @@ export function PlainLink({
     </AnyLink>
   )
 }
-
-// legacy: removed in Task 8. The old page primitives, restyled to the new
-// tokens so the pages not yet rebuilt still compile and read well.
-
-export function Container({ children }: { children: React.ReactNode }) {
-  return <div className="max-w-xl px-6 mx-auto lg:max-w-3xl lg:px-0">{children}</div>
-}
-
-export function Spacer({ size = 'md' }: { size?: 'md' | 'lg' | 'xl' }) {
-  const styles = {
-    md: 'mt-8',
-    lg: 'mt-8 md:mt-10 xl:mt-16',
-    xl: 'mt-8 md:mt-16 xl:mt-24',
-  }
-  return <div className={styles[size]} />
-}
-
-export function Title({ size = 'md', children }: { size?: 'sm' | 'md'; children: React.ReactNode }) {
-  const styles = {
-    sm: 'text-display font-normal',
-    md: 'text-display font-normal',
-  }
-  return <h1 className={styles[size]}>{children}</h1>
-}
-
-export function Lead({ children }: { children: React.ReactNode }) {
-  return <p className="mt-[.5em] text-body">{children}</p>
-}

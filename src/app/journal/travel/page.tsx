@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Container, Lead, Spacer, Title } from '@/components/site/ui'
+import { Column, PageTitle, Wide } from '@/components/site/ui'
 import { TravelMap } from '@/components/site/TravelMap'
 
 const description =
@@ -18,25 +18,21 @@ export const metadata: Metadata = {
   },
 }
 
+// Hidden and unlinked until it gets its own design, so it only takes the
+// site's column, title and colours for now.
 export default function TravelPage() {
   return (
-    <main className="pb-32">
-      <Container>
-        <Spacer size="xl" />
-
-        <Title>Traveling</Title>
-
-        <Spacer size="lg" />
-
-        <Lead>
+    <main>
+      <Column className="pt-16 sm:pt-[110px]">
+        <PageTitle>Traveling</PageTitle>
+        <p className="mt-[.5em]">
           A small checklist of the countries I have been to so far. Click one
           for photos and the story.
-        </Lead>
-
-        <div className="mt-10">
-          <TravelMap />
-        </div>
-      </Container>
+        </p>
+      </Column>
+      <Wide className="mt-10">
+        <TravelMap />
+      </Wide>
     </main>
   )
 }

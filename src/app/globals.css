@@ -23,29 +23,6 @@
   /* The running head and footer sit 160px in at 1280px wide and come down
      to 24px on a 375px phone, in line with the text column there. */
   --side: clamp(24px, calc(15vw - 32px), 160px);
-
-  /* legacy: removed in Task 8. Old names that a few components still read
-     straight from CSS (the flow diagram palette, the travel map and the
-     wins ticker), pointed at the new tokens. */
-  --gray-50: var(--well);
-  --gray-100: var(--well);
-  --gray-200: var(--under);
-  --gray-300: var(--under);
-  --gray-400: var(--line);
-  --gray-500: var(--line);
-  --gray-600: var(--muted);
-  --gray-700: var(--muted);
-  --gray-800: var(--ink);
-  --gray-900: var(--ink);
-  --surface: var(--bg);
-  --background: var(--bg);
-  --background-soft: var(--well);
-  --foreground: var(--ink);
-  --foreground-muted: var(--muted);
-  --foreground-faint: var(--muted);
-  --border: var(--under);
-  --border-soft: var(--well);
-  --accent: var(--ink);
 }
 
 @media (min-width: 640px) {
