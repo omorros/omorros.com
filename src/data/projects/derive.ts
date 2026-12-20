@@ -120,11 +120,14 @@ function nameList(people: { name: string }[]) {
 
 // The facts grid under a case study's title, in order, each only when the
 // project has it: the event, when it was built, what it won, the team, the
-// story's own facts, then the code, the report and the dataset.
+// story's own facts, then the code, the report and the dataset. The dataset
+// is left out when one of the story's facts already links to it, as
+// SnapShelf's test set does, so the grid never shows the same link twice.
 export function factsCells(p: Project): FactCell[] {
   const cs = p.caseStudy
   const where = eventAndPlace(p)
   const team = cs.story.team
+  const dataset = cs.dataset && !cs.story.facts.some((f) => f.url === cs.dataset?.url) ? cs.dataset : undefined
   return [
     ...(where ? [{ label: 'Event', value: where }] : []),
     { label: 'When', value: rangeLabel(p.date, p.endDate) },
@@ -133,7 +136,7 @@ export function factsCells(p: Project): FactCell[] {
     ...cs.story.facts,
     ...(p.link ? [{ label: 'Code', value: 'GitHub', url: p.link }] : []),
     ...(cs.reportUrl ? [{ label: 'Report', value: 'Read the report', url: cs.reportUrl }] : []),
-    ...(cs.dataset ? [{ label: 'Data', value: cs.dataset.label, url: cs.dataset.url }] : []),
+    ...(dataset ? [{ label: 'Data', value: dataset.label, url: dataset.url }] : []),
   ]
 }
 

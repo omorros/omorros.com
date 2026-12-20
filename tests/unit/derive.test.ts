@@ -86,7 +86,7 @@ test('the facts grid runs event, when, result, team, the story facts, then code'
 })
 
 test('the facts grid ends with the report and the dataset, when a project has them', () => {
-  assert.deepEqual(factsCells(snapshelf).map((c) => c.label), ['When', 'Stack', 'Research', 'Training data', 'Test set', 'Code', 'Data'])
+  assert.deepEqual(factsCells(snapshelf).map((c) => c.label), ['When', 'Stack', 'Research', 'Training data', 'Test set', 'Code'])
   assert.deepEqual(factsCells(universityLibrarySystem).map((c) => c.label), ['When', 'Stack', 'Module', 'Tests', 'Code', 'Report'])
   const solo = project(
     {
@@ -103,6 +103,28 @@ test('the facts grid ends with the report and the dataset, when a project has th
     { label: 'Report', value: 'Read the report', url: '/r.pdf' },
     { label: 'Data', value: 'View the test set on Hugging Face', url: 'https://huggingface.co/x' },
   ])
+})
+
+test('the facts grid leaves out the dataset when a story fact already links to it', () => {
+  const url = 'https://huggingface.co/x'
+  const linked = project(
+    {
+      story: { facts: [{ label: 'Test set', value: '120 photos, on Hugging Face', url }] },
+      dataset: { label: 'View the test set on Hugging Face', url },
+    },
+    { date: '2025-12' },
+  )
+  assert.deepEqual(factsCells(linked).map((c) => c.label), ['When', 'Test set'])
+  assert.equal(factsCells(linked).filter((c) => c.url === url).length, 1)
+  const elsewhere = project(
+    {
+      story: { facts: [{ label: 'Test set', value: '120 photos', url: 'https://example.com/other' }] },
+      dataset: { label: 'View the test set on Hugging Face', url },
+    },
+    { date: '2025-12' },
+  )
+  assert.deepEqual(factsCells(elsewhere).map((c) => c.label), ['When', 'Test set', 'Data'])
+  assert.equal(factsCells(snapshelf).filter((c) => c.url === snapshelf.caseStudy.dataset?.url).length, 1)
 })
 
 test('the team cell names everyone, with "and" before the last, and keeps each link', () => {

@@ -1,113 +1,66 @@
-import { A } from '@/components/site/ui'
-import { dateLabel, glanceFacts, type Project } from '@/data/projects'
+import { A, DisplayTitle } from '@/components/site/ui'
+import { factsCells, type FactCell, type Project } from '@/data/projects'
 
-// Meta line, title, the story's insight, awards, links, then the
-// at a glance strip.
+// The same underline as A, for links that always open in a new tab, such as
+// a report kept on this site.
+const LINK =
+  'underline decoration-under decoration-1 underline-offset-[.2em] transition-[text-decoration-color] duration-150 hover:decoration-ink'
+
+// A cell's value: plain text, the team with each name linked where it has a
+// link, or one link that opens in a new tab, marked with an arrow.
+function FactValue({ cell }: { cell: FactCell }) {
+  if (cell.team) {
+    const last = cell.team.length - 1
+    return cell.team.map((m, i) => (
+      <span key={m.name}>
+        {i > 0 && (i === last ? ' and ' : ', ')}
+        {m.url ? <A href={m.url}>{m.name}</A> : m.name}
+      </span>
+    ))
+  }
+  if (cell.url) {
+    return (
+      <a href={cell.url} target="_blank" rel="noopener noreferrer" className={LINK}>
+        {cell.value}
+        {/* Inline-block keeps the underline off the arrow. */}
+        <span aria-hidden="true" className="ml-[.25em] inline-block">
+          ↗
+        </span>
+      </a>
+    )
+  }
+  return cell.value
+}
+
+// The title, the description, then the facts in a grid: three across from
+// 640px and two on phones, each a muted label over its value. Under the grid,
+// a muted line for each award that describes itself.
 export function CaseStudyHeader({ project }: { project: Project }) {
-  const cs = project.caseStudy
-  const story = cs.story
-  // 'Hackathon · Voice AI Hack · London · Apr 2026', or
-  // 'Personal project · Dec 2025 – Apr 2026'.
-  const metaLine = [
-    project.category === 'hackathon' ? 'Hackathon' : 'Personal project',
-    project.event,
-    dateLabel(project),
-  ]
-    .filter(Boolean)
-    .join(' · ')
+  const awards = (project.caseStudy.awards ?? []).filter((a) => a.description)
 
   return (
     <header>
-      <p className="text-sm text-foreground-faint">{metaLine}</p>
-      <h1 className="mt-2 text-3xl md:text-4xl font-bold tracking-tight text-foreground">
-        {project.title}
-      </h1>
-      <p className="mt-3 text-2xl font-semibold tracking-tight text-foreground text-balance md:text-3xl">
-        {story.insight}
-      </p>
-      <p className="mt-4 max-w-measure text-foreground-muted text-lg">
-        {project.description}
-      </p>
+      <DisplayTitle>{project.title}</DisplayTitle>
+      <p className="mt-[.5em]">{project.description}</p>
 
-      {cs.awards && cs.awards.length > 0 && (
-        <ul className="mt-4 space-y-2">
-          {cs.awards.map((a) => (
-            <li key={a.title} className="max-w-measure">
-              <p className="text-sm text-accent">{a.title}</p>
-              {a.description && (
-                <p className="text-sm text-foreground-muted">{a.description}</p>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-
-      <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-        {project.link && (
-          <a
-            href={project.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-accent hover:underline"
-          >
-            View code on GitHub
-          </a>
-        )}
-        {cs.reportUrl && (
-          <a
-            href={cs.reportUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-accent hover:underline"
-          >
-            Read the report
-          </a>
-        )}
-        {cs.dataset && (
-          <a
-            href={cs.dataset.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-accent hover:underline"
-          >
-            {cs.dataset.label}
-          </a>
-        )}
-      </div>
-
-      <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-border-soft pt-6 sm:grid-cols-3">
-        {glanceFacts(project, story).map((f) => (
-          <div key={f.label}>
-            <dt className="text-xs text-foreground-faint">{f.label}</dt>
-            <dd className="mt-0.5 text-sm font-medium text-foreground">
-              {f.url ? (
-                <A href={f.url}>{f.value}</A>
-              ) : (
-                f.value
-              )}
+      <dl className="mt-[1.5em] grid grid-cols-2 gap-x-5 gap-y-3 text-caption sm:grid-cols-3 sm:gap-x-7 sm:gap-y-3.5">
+        {factsCells(project).map((cell) => (
+          <div key={cell.label}>
+            <dt className="text-muted">{cell.label}</dt>
+            <dd>
+              <FactValue cell={cell} />
             </dd>
           </div>
         ))}
-        {story.team && story.team.length > 0 && (
-          <div>
-            <dt className="text-xs text-foreground-faint">Team</dt>
-            <dd className="mt-0.5 text-sm font-medium text-foreground">
-              {story.team.map((m, i) => (
-                <span key={m.name}>
-                  {i > 0 && (i === story.team!.length - 1 ? ' and ' : ', ')}
-                  {/* Underlined like links in running text, since the names
-                      sit in a sentence with the plain ones. */}
-                  {m.url ? (
-                    <A href={m.url}>{m.name}</A>
-                  ) : (
-                    m.name
-                  )}
-                </span>
-              ))}
-            </dd>
-          </div>
-        )}
       </dl>
+
+      {awards.length > 0 && (
+        <div className="mt-5 space-y-1 text-caption text-muted">
+          {awards.map((a) => (
+            <p key={a.title}>{a.description}</p>
+          ))}
+        </div>
+      )}
     </header>
   )
 }

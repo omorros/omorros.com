@@ -3,8 +3,9 @@
 import { useEffect, useState } from 'react'
 import Image from 'next/image'
 
-// Image that opens full screen when clicked. Click anywhere or press
-// Escape to close. Both views go through next/image, so the page gets a
+// Image that opens full screen when clicked, over the page's own colour,
+// with no shadow and no zoom on hover. Click anywhere or press Escape to
+// close. Both views go through next/image, so the page gets a
 // resized AVIF/WebP that fits `sizes` and the full-resolution file is
 // only fetched when someone zooms in. Pass the real width and height when
 // known so the space is reserved before the image loads.
@@ -54,7 +55,7 @@ export function ZoomImage({
       />
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black-85 p-4 sm:p-8 cursor-zoom-out"
+          className="fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center bg-bg/95 p-4 sm:p-8"
           onClick={() => setOpen(false)}
           role="dialog"
           aria-modal="true"
@@ -67,7 +68,7 @@ export function ZoomImage({
             sizes="100vw"
             quality={90}
             unoptimized={unoptimized}
-            className="w-auto h-auto max-w-full max-h-full rounded-lg shadow-2xl"
+            className="h-auto max-h-full w-auto max-w-full rounded-[2px]"
           />
         </div>
       )}
