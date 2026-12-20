@@ -66,6 +66,7 @@ function PlateMedia({ project: p, priority }: { project: Project; priority: bool
       sizes={PLATE_SIZES}
       focus={p.caseStudy.cardFocus}
       priority={priority}
+      screen={image.screen}
     />
   )
 }

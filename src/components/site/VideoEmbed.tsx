@@ -4,10 +4,23 @@ import { useEffect, useRef, useState } from 'react'
 import { PlayPoster } from '@/components/site/PlayPoster'
 
 // Click-to-play self-hosted video, styled like YouTubeEmbed: a still with a
-// round play button, and nothing plays until it is pressed. Nothing is
-// downloaded on page load. Hovering or touching the poster starts buffering,
-// so by the time the click lands the first seconds are usually ready.
-export function VideoEmbed({ src, poster, title }: { src: string; poster: string; title: string }) {
+// round play button, and nothing plays until it is pressed. The native
+// controls only appear once it plays, so nothing sits over the picture at
+// rest. Nothing is downloaded on page load. Hovering or touching the poster
+// starts buffering, so by the time the click lands the first seconds are
+// usually ready. `priority` is for a video at the top of the page, whose
+// poster should load at once.
+export function VideoEmbed({
+  src,
+  poster,
+  title,
+  priority = false,
+}: {
+  src: string
+  poster: string
+  title: string
+  priority?: boolean
+}) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [warm, setWarm] = useState(false)
   const [playing, setPlaying] = useState(false)
@@ -42,6 +55,7 @@ export function VideoEmbed({ src, poster, title }: { src: string; poster: string
           title={title}
           onPlay={play}
           onWarm={() => setWarm(true)}
+          priority={priority}
         />
       )}
     </div>

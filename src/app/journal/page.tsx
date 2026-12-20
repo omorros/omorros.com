@@ -53,6 +53,7 @@ export default function JournalPage() {
                 sizes="(min-width: 1008px) 296px, (min-width: 640px) calc((100vw - 120px) / 3), calc(100vw - 48px)"
                 focus={e.cardFocus}
                 priority={i === 0}
+                screen={e.cardScreen}
               />
             }
           >

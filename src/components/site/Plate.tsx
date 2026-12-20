@@ -1,5 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import { SCREEN_BOX, SCREEN_IMAGE } from '@/components/site/screen'
+import { cn } from '@/lib/utils'
 
 // A photo on the page with its caption under it, the whole of it one link. No
 // card, no shadow and no zoom: hovering only underlines the element with the
@@ -28,7 +30,7 @@ const ASPECTS = {
 }
 
 // The image of a plate, cropped to its frame. The well colour shows while it
-// loads.
+// loads. A screen capture (`screen`) gets the screens' hairline frame.
 export function PlateImage({
   src,
   alt,
@@ -36,6 +38,7 @@ export function PlateImage({
   sizes,
   focus,
   priority = false,
+  screen = false,
 }: {
   src: string
   alt: string
@@ -43,9 +46,10 @@ export function PlateImage({
   sizes: string
   focus?: string
   priority?: boolean
+  screen?: boolean
 }) {
   return (
-    <div className={`relative overflow-hidden rounded-[2px] bg-well ${ASPECTS[aspect]}`}>
+    <div className={cn('relative overflow-hidden rounded-[2px] bg-well', ASPECTS[aspect], screen && SCREEN_BOX)}>
       <Image
         src={src}
         alt={alt}
@@ -54,7 +58,7 @@ export function PlateImage({
         sizes={sizes}
         preload={priority}
         fetchPriority={priority ? 'high' : undefined}
-        className="object-cover"
+        className={cn('object-cover', screen && SCREEN_IMAGE)}
         style={focus ? { objectPosition: focus } : undefined}
       />
     </div>

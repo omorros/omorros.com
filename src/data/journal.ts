@@ -14,6 +14,9 @@ export interface JournalPhoto {
   caption?: string
   // Takes a row on its own. Use for wide group shots.
   wide?: boolean
+  // A screen capture rather than a photo, so it gets a hairline frame
+  // (components/site/screen.ts).
+  screen?: boolean
 }
 
 // A decorative sticker, placed loosely like a sticker on a laptop.
@@ -43,6 +46,8 @@ export interface JournalEntry {
   tagline?: string
   // Square photo for the index card.
   cardImage: string
+  // The card image is a screen capture, so it gets a hairline frame.
+  cardScreen?: boolean
   // 1200x630 PNG used when the page is shared. Falls back to the site card.
   shareImage?: string
   shareImageAlt?: string
@@ -158,6 +163,7 @@ export const journal: JournalEntry[] = [
     tagline:
       'How I grew a TikTok to 1.5 million followers, before software.',
     cardImage: '/images/journal/tiktok/profile.png',
+    cardScreen: true,
     body: [
       'I started posting on [TikTok](https://www.tiktok.com/@uriisss_) as @uriisss_ back in 2020, all of it in Spanish. The account really took off between 2022 and 2023, and it was not luck: I studied how the algorithm worked, what made people engage, and treated every video as an experiment, until I understood what it took to go viral almost every time. In a matter of months it grew to 1.5 million followers and almost 40 million likes.',
       'At its peak the numbers stopped feeling real. In my best month, February, my videos got 86 million views in 28 days.',
@@ -173,12 +179,14 @@ export const journal: JournalEntry[] = [
         width: 828,
         height: 785,
         caption: 'The account at 1.5M followers and 39.4M likes.',
+        screen: true,
       },
       {
         src: '/images/journal/tiktok/analytics-feb.png',
         width: 853,
         height: 812,
         caption: 'My best month: 86 million video views in 28 days.',
+        screen: true,
       },
     ],
   },

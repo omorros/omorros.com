@@ -9,6 +9,9 @@ export interface RowPhoto {
   width: number
   height: number
   caption?: string
+  // A screen capture rather than a photo: it gets the hairline frame and the
+  // dark-mode dimming of screen.ts.
+  screen?: boolean
 }
 
 // Groups photos two to a row. A wide photo, and a photo left over at the
@@ -30,17 +33,16 @@ const GAPS = { 16: 'gap-4', 32: 'gap-7 sm:gap-8' }
 // Rows of photos in the 960px wide column. In a row, each photo's width
 // follows its aspect ratio (flex: <ratio> 1 0%), so they all end up the
 // same height. On phones the rows stack, one photo under another. Each photo
-// opens full size when clicked. Screen captures are framed with a hairline,
-// because a white product screen would otherwise melt into the white page.
+// opens full size when clicked. Screen captures (`screen` on a photo) are
+// framed with a hairline, because a white product screen would otherwise
+// melt into the white page, and a dark one into the dark page.
 export function PhotoRows({
   rows,
   gap = 16,
-  framed = false,
   className,
 }: {
   rows: RowPhoto[][]
   gap?: 16 | 32
-  framed?: boolean
   className?: string
 }) {
   return (
@@ -65,7 +67,8 @@ export function PhotoRows({
                     width={photo.width}
                     height={photo.height}
                     sizes={`(min-width: 1008px) ${Math.round((960 - gaps) * share)}px, (min-width: 640px) calc((100vw - ${48 + gaps}px) * ${share.toFixed(3)}), calc(100vw - 48px)`}
-                    className={cn('block h-auto w-full rounded-[2px]', framed && 'border border-under')}
+                    className="block h-auto w-full rounded-[2px]"
+                    screen={photo.screen}
                   />
                   {photo.caption && <figcaption className="mt-2 text-caption text-muted">{photo.caption}</figcaption>}
                 </figure>

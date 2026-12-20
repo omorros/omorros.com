@@ -4,17 +4,21 @@ import Image from 'next/image'
 // at full strength with a plain round button in the middle, and nothing
 // heavier than the poster loads until someone shows intent. `onWarm` fires
 // on hover, focus, or the start of a tap, just before the click. The button
-// sits on a photo, so it keeps its white and near-black in both modes.
+// sits on a photo, so it keeps its white and near-black in both modes. A
+// video at the top of a page (`priority`) is the first thing seen, so its
+// poster loads straight away instead of waiting to be scrolled near.
 export function PlayPoster({
   poster,
   title,
   onPlay,
   onWarm,
+  priority = false,
 }: {
   poster: string
   title: string
   onPlay: () => void
   onWarm?: () => void
+  priority?: boolean
 }) {
   return (
     <button
@@ -32,6 +36,8 @@ export function PlayPoster({
         fill
         quality={90}
         sizes="(min-width: 1008px) 960px, calc(100vw - 48px)"
+        preload={priority}
+        fetchPriority={priority ? 'high' : undefined}
         unoptimized={poster.endsWith('.svg')}
         className="object-cover"
       />

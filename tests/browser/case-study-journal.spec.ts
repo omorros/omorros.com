@@ -130,11 +130,118 @@ test.describe('the case study body', () => {
     expect(await page.locator('main table').evaluate((t) => getComputedStyle(t).borderTopWidth)).toBe('0px')
   })
 
-  test('a clip plays once and never loops', async ({ page }) => {
-    await page.goto('/projects/bk-shoot')
-    const video = page.locator('main video').first()
-    expect(await video.evaluate((v: HTMLVideoElement) => v.loop)).toBe(false)
-    expect(await video.evaluate((v: HTMLVideoElement) => v.controls)).toBe(true)
+  // Only the diagrams and the BK-Shoot cover move on their own. A case
+  // study's clip waits for its button, with no control bar over the picture,
+  // and shows the native controls once it plays.
+  for (const [slug, title] of [
+    ['bk-shoot', 'BK-Shoot'],
+    ['offbabel', 'OffBabel'],
+  ]) {
+    for (const [where, use] of [
+      ['on a laptop', {}],
+      ['on a phone', PHONE],
+    ] as const) {
+      test(`${title}'s clip waits for its button and shows no controls at rest, ${where}`, async ({ browser }) => {
+        const page = await browser.newPage(use)
+        await page.goto(`/projects/${slug}`)
+        const video = page.locator('main video')
+        await expect(video).toHaveCount(1)
+        await video.scrollIntoViewIfNeeded()
+        await page.waitForTimeout(1500)
+        expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true)
+        expect(await video.evaluate((v: HTMLVideoElement) => v.controls)).toBe(false)
+        expect(await video.evaluate((v: HTMLVideoElement) => v.autoplay || v.loop)).toBe(false)
+        await page.getByRole('button', { name: `Play ${title} demo` }).click()
+        await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(false)
+        expect(await video.evaluate((v: HTMLVideoElement) => v.controls)).toBe(true)
+        await page.close()
+      })
+    }
+  }
+
+  test('a wide table shows part of every column on a phone', async ({ browser }) => {
+    const page = await browser.newPage(PHONE)
+    await page.goto('/projects/deep-learning-cnn-comparison')
+    const table = page.locator('main table')
+    await table.scrollIntoViewIfNeeded()
+    const view = (await table.locator('xpath=..').boundingBox())!
+    const headers = table.locator('thead th')
+    // Every figure column starts inside the screen, so none is hidden whole.
+    for (const th of await headers.all()) {
+      if (!(await th.isVisible())) continue
+      const b = (await th.boundingBox())!
+      expect(b.x, `${await th.innerText()} starts on screen`).toBeLessThan(view.x + view.width - 8)
+    }
+    // The last column, Training time, shows its figures.
+    const last = table.locator('tbody tr:last-child td').last()
+    const b = (await last.boundingBox())!
+    expect(b.x + b.width).toBeLessThanOrEqual(view.x + view.width + 1)
+    // Each row's name sits on its own line above its figures, and the
+    // headers stay at two lines at most.
+    await expect(table.locator('tbody th[scope="rowgroup"]')).toHaveText(['Custom CNN', 'EfficientNetB0', 'ResNet-50'])
+    await page.goto('/projects/snapshelf')
+    for (const th of await page.locator('main table thead th').all()) {
+      if (!(await th.isVisible())) continue
+      const lines = await th.evaluate((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)))
+      expect(lines, await th.innerText()).toBeLessThanOrEqual(2)
+    }
+    expect(await sidewaysScroll(page)).toBe(0)
+    await page.close()
+  })
+
+  test("OffBabel's wide screenshots each take the full width of the gallery", async ({ page }) => {
+    await page.goto('/projects/offbabel')
+    const gallery = page.locator('main section').filter({ has: page.getByRole('heading', { level: 2, name: 'Gallery' }) })
+    const shots = gallery.locator('figure img')
+    await expect(shots).toHaveCount(4)
+    const column = (await gallery.locator('figure').first().locator('xpath=../..').boundingBox())!
+    for (const img of await shots.all()) {
+      const b = (await img.boundingBox())!
+      expect(Math.abs(b.width - column.width), 'full width').toBeLessThanOrEqual(1)
+    }
+  })
+
+  test('a gallery photo opens from the keyboard, closes on Escape and gives focus back', async ({ page }) => {
+    await page.goto('/projects/offbabel')
+    const photo = page.getByRole('button', { name: /^Enlarge photo: OffBabel home screen/ })
+    // Tab reaches it: it is a real button.
+    await photo.focus()
+    await expect(photo).toBeFocused()
+    await page.keyboard.press('Enter')
+    const dialog = page.getByRole('dialog', { name: /^OffBabel home screen/ })
+    await expect(dialog).toBeVisible()
+    await expect(dialog).toHaveAttribute('aria-modal', 'true')
+    const close = dialog.getByRole('button', { name: 'Close', exact: true })
+    await expect(close).toBeVisible()
+    await expect(close).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await expect(photo).toBeFocused()
+    // Close, and a click anywhere, shut it too.
+    await page.keyboard.press('Enter')
+    await expect(dialog).toBeVisible()
+    await close.click()
+    await expect(dialog).toBeHidden()
+    await expect(photo).toBeFocused()
+    await photo.click()
+    await expect(dialog).toBeVisible()
+    await page.mouse.click(10, 400)
+    await expect(dialog).toBeHidden()
+  })
+
+  test('the page behind an open photo cannot be reached by Tab', async ({ page }) => {
+    await page.goto('/journal/basketball')
+    await page.getByRole('button', { name: /^Enlarge photo:/ }).first().click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toBeVisible()
+    for (let i = 0; i < 3; i++) {
+      await page.keyboard.press('Tab')
+      const inPage = await page.evaluate(() => {
+        const el = document.activeElement
+        return !!el && el !== document.body && !el.closest('dialog')
+      })
+      expect(inPage).toBe(false)
+    }
   })
 })
 

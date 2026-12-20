@@ -55,6 +55,7 @@ export default function HackathonsPage() {
                   sizes={PLATE_SIZES}
                   focus={p.caseStudy.cardFocus}
                   priority={i < 2}
+                  screen={image.screen}
                 />
               }
             >

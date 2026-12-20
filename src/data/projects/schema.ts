@@ -35,6 +35,10 @@ export interface Project {
 export interface Img {
   src: string
   alt: string
+  // A screen capture rather than a photo, such as a landing page used as the
+  // hero. Screens get a hairline frame and are dimmed a little in dark mode
+  // (components/site/screen.ts). Gallery screenshots are always screens.
+  screen?: boolean
 }
 
 // What every case study can show around its body: media, awards, tables.
@@ -43,11 +47,11 @@ export interface CaseStudyMedia {
   screenshots?: Img[]
   // Event photos: two, three or four, so the grid stays even.
   photos?: Img[]
-  // A short muted clip that plays once in the page: the demo when there is
-  // no YouTube video, or the top of the page when there is no hero image.
+  // A short clip that plays when its button is pressed: the demo when there
+  // is no YouTube video, or the top of the page when there is no hero image.
   videoUrl?: string
-  // The clip's first frame, 16:9 like the clip. It shows until the clip
-  // loads, which waits until the visitor scrolls near it.
+  // The clip's first frame, 16:9 like the clip. It shows with the play
+  // button until the clip is pressed.
   videoPoster?: string
   // YouTube demo. Leads the page when there is no thumbnail,
   // otherwise it lands in its own Demo section.

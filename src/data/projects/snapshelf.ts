@@ -15,8 +15,8 @@ export default defineProject({
   endDate: '2026-04',
   caseStudy: {
     dataset: { label: 'View the test set on Hugging Face', url: TEST_SET },
-    thumbnail: { src: '/images/snapshelf/cover.jpg', alt: 'SnapShelf, a food inventory app, showing the pantry list sorted by expiry' },
-    cardImage: { src: '/images/snapshelf/cover.jpg', alt: 'SnapShelf, a food inventory app, showing the pantry list sorted by expiry' },
+    thumbnail: { src: '/images/snapshelf/cover.jpg', alt: 'SnapShelf, a food inventory app, showing the pantry list sorted by expiry', screen: true },
+    cardImage: { src: '/images/snapshelf/cover.jpg', alt: 'SnapShelf, a food inventory app, showing the pantry list sorted by expiry', screen: true },
     screenshots: [
       { src: '/images/snapshelf/inventory.jpg', alt: 'SnapShelf inventory sorted by expiry, with expired and expiring-soon counts' },
       { src: '/images/snapshelf/scan.jpg', alt: 'A kitchen counter photo and the items SnapShelf detected in it, each waiting for confirmation' },
