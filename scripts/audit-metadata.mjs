@@ -23,7 +23,27 @@ const CRAWLERS = {
   'Claude-User': 'Claude-User/1.0; +https://www.anthropic.com/',
   PerplexityBot:
     'Mozilla/5.0 (compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)',
+  'OAI-SearchBot':
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36; compatible; OAI-SearchBot/1.4; +https://openai.com/searchbot',
+  'Perplexity-User':
+    'Mozilla/5.0 (compatible; Perplexity-User/1.0; +https://perplexity.ai/perplexity-user)',
 }
+
+// AI crawlers robots.txt must name in a group that allows the whole site
+// (src/lib/crawlers.ts has the full list and the source for each token).
+const NAMED_AI_CRAWLERS = [
+  'GPTBot',
+  'OAI-SearchBot',
+  'ChatGPT-User',
+  'ClaudeBot',
+  'Claude-SearchBot',
+  'Claude-User',
+  'PerplexityBot',
+  'Perplexity-User',
+  'Google-Extended',
+  'Applebot-Extended',
+  'CCBot',
+]
 
 const failures = []
 let checks = 0
@@ -536,6 +556,17 @@ async function auditRobotsAndLlms() {
     if (sitemap) expect(sitemap === canonicalUrl('/sitemap.xml'), 'robots.txt: wrong Sitemap URL')
     expect(/^\s*user-agent\s*:\s*\*\s*$/im.test(text), 'robots.txt: missing wildcard user-agent')
     expect(/^\s*allow\s*:\s*\/\s*$/im.test(text), 'robots.txt: missing Allow: /')
+    // Nothing is disallowed: the hidden page relies on its noindex tag, which
+    // a crawler only sees if it may fetch the page.
+    expect(!/^\s*disallow\s*:/im.test(text), 'robots.txt: must not disallow anything')
+    const groups = text.split(/\r?\n\s*\r?\n/).map((group) => ({
+      agents: [...group.matchAll(/^\s*user-agent\s*:\s*(\S+)\s*$/gim)].map((match) => match[1].toLowerCase()),
+      allowsAll: /^\s*allow\s*:\s*\/\s*$/im.test(group),
+    }))
+    for (const crawler of NAMED_AI_CRAWLERS) {
+      const group = groups.find((g) => g.agents.includes(crawler.toLowerCase()))
+      expect(group?.allowsAll, `robots.txt: ${crawler} is not named in a group that allows the whole site`)
+    }
     const hosts = [...text.matchAll(/^\s*host\s*:\s*(\S+)\s*$/gim)].map((match) => match[1])
     const host = one(hosts, 'robots.txt Host')
     if (host) expect(host === CANONICAL_ORIGIN, 'robots.txt: wrong Host URL')

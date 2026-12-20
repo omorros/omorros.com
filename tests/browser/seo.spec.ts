@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { journal } from '@/data/journal'
 import { groups, hackathonProjects, projects } from '@/data/projects'
 import { siteConfig } from '@/lib/constants'
+import { AI_CRAWLERS } from '@/lib/crawlers'
 import { siteCardAlt } from '@/lib/metadata'
 
 // What search engines, social sites and AI assistants read: each page's
@@ -133,10 +134,17 @@ test('the sitemap dates each listing page by its newest project', async ({ reque
   expect(dateOf('/hackathons')! >= newest(hackathonProjects)).toBe(true)
 })
 
-test('robots.txt lets every crawler in and points at the sitemap', async ({ request }) => {
+test('robots.txt lets every crawler in, names each AI crawler, and points at the sitemap', async ({ request }) => {
   const text = await (await request.get('/robots.txt')).text()
   expect(text).toMatch(/User-Agent: \*\s+Allow: \//i)
-  expect(text).not.toMatch(/Disallow: \/\s*$/im)
+  // Nothing at all is disallowed, so the hidden travel page's noindex can be read.
+  expect(text).not.toMatch(/^\s*Disallow:/im)
+  const groups = text.split(/\n\s*\n/)
+  for (const crawler of AI_CRAWLERS) {
+    const group = groups.find((g) => g.split('\n').includes(`User-Agent: ${crawler}`))
+    expect(group, `${crawler} has its own group`).toBeDefined()
+    expect(group, `${crawler} may read the whole site`).toMatch(/^Allow: \/$/m)
+  }
   expect(text).toContain(`Sitemap: ${SITE}/sitemap.xml`)
 })
 
