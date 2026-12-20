@@ -1,8 +1,7 @@
-import { BackLink } from '@/components/site/BackLink'
 import { A } from '@/components/site/ui'
-import { backHref, dateLabel, glanceFacts, type Project } from '@/data/projects'
+import { dateLabel, glanceFacts, type Project } from '@/data/projects'
 
-// Back link, meta line, title, the story's insight, awards, links, then the
+// Meta line, title, the story's insight, awards, links, then the
 // at a glance strip.
 export function CaseStudyHeader({ project }: { project: Project }) {
   const cs = project.caseStudy
@@ -19,9 +18,6 @@ export function CaseStudyHeader({ project }: { project: Project }) {
 
   return (
     <header>
-      <div className="mb-8">
-        <BackLink fallback={backHref(project)} />
-      </div>
       <p className="text-sm text-foreground-faint">{metaLine}</p>
       <h1 className="mt-2 text-3xl md:text-4xl font-bold tracking-tight text-foreground">
         {project.title}

@@ -1,6 +1,5 @@
 import { Container, Lead, Spacer, Title } from '@/components/site/ui'
 import { JsonLd } from '@/components/site/JsonLd'
-import { BackLink } from '@/components/site/BackLink'
 import { CardImage } from '@/components/site/ProjectCards'
 import { HACKATHON_COUNT, HACKATHON_WINS } from '@/data/hackathons'
 import { hackathonProjects, listItem } from '@/data/projects'
@@ -29,10 +28,6 @@ export default function HackathonsPage() {
       <JsonLd data={hackathonsJsonLd} />
       <Container>
         <Spacer size="xl" />
-
-        <div className="mb-6">
-          <BackLink fallback="/projects" />
-        </div>
 
         <Title>Hackathons</Title>
 

@@ -1,39 +1,27 @@
-import { GitHub, LinkedIn, Mail } from '@/components/site/logos'
+import { PlainLink } from '@/components/site/ui'
+import { ThemeToggle } from '@/components/site/ThemeToggle'
 import { siteConfig } from '@/lib/constants'
 
+const LINK = 'decoration-ink'
+
+// On every page: where to find Oriol on the left, the mode switch on the
+// right. On phones the three links stack and the switch sits level with the
+// last one.
 export function Footer() {
   return (
-    <footer className="border-t border-gray-200">
-      <div className="max-w-xl px-6 mx-auto lg:max-w-3xl lg:px-0 py-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-sm text-gray-600">
-        <p>© {new Date().getFullYear()} Oriol Morros</p>
-        <div className="flex items-center gap-5">
-          <a
-            href={siteConfig.links.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="GitHub"
-            className="hover:text-gray-800 transition-colors"
-          >
-            <GitHub className="h-4 w-4" />
-          </a>
-          <a
-            href={siteConfig.links.linkedin}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="LinkedIn"
-            className="hover:text-gray-800 transition-colors"
-          >
-            <LinkedIn className="h-4 w-4" />
-          </a>
-          <a
-            href={`mailto:${siteConfig.links.email}`}
-            aria-label="Email"
-            className="hover:text-gray-800 transition-colors"
-          >
-            <Mail className="h-4 w-4" />
-          </a>
-        </div>
+    <footer className="flex items-end justify-between gap-6 px-side pb-10 pt-16 text-caption text-muted sm:items-baseline sm:pb-14 sm:pt-24">
+      <div className="flex flex-col gap-1 sm:flex-row sm:gap-7">
+        <PlainLink href={siteConfig.links.github} className={LINK}>
+          GitHub<span aria-hidden="true"> ↗</span>
+        </PlainLink>
+        <PlainLink href={siteConfig.links.linkedin} className={LINK}>
+          LinkedIn<span aria-hidden="true"> ↗</span>
+        </PlainLink>
+        <PlainLink href={`mailto:${siteConfig.links.email}`} className={LINK}>
+          {siteConfig.links.email}
+        </PlainLink>
       </div>
+      <ThemeToggle />
     </footer>
   )
 }

@@ -1,7 +1,9 @@
 import type { Config } from 'tailwindcss'
 
-// Type scale and grays follow samselikoff.com. Letter spacing per size comes
-// from his formula: -0.0223 + 0.185 * exp(-0.1745 * px), in rem.
+// Every colour is an RGB triplet in a CSS variable (globals.css), so dark
+// mode swaps them in one place and the alpha modifiers (bg-ink/10) still work.
+const token = (name: string) => `rgb(var(--${name}) / <alpha-value>)`
+
 const config: Config = {
   darkMode: 'class',
   content: [
@@ -9,6 +11,9 @@ const config: Config = {
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
   ],
+  // Hover styles only apply where there is a real pointer, so a tap on a
+  // phone never leaves a link stuck in its hover state.
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     screens: {
       xs: '375px',
@@ -18,53 +23,94 @@ const config: Config = {
       lg: '1024px',
       xl: '1280px',
     },
+    // legacy: removed in Task 8. The old type scale, kept so the pages not yet
+    // rebuilt still compile. The letter spacing that was tuned for Inter is gone.
     fontSize: {
-      xxs: ['0.625rem', { letterSpacing: '0.01rem' }],
-      xs: ['0.75rem', { letterSpacing: '0.0005rem' }],
-      sm: ['0.875rem', { letterSpacing: '-0.0063rem' }],
-      base: ['1rem', { letterSpacing: '-0.011rem' }],
-      lg: ['1.125rem', { letterSpacing: '-0.0143rem' }],
-      xl: ['1.25rem', { letterSpacing: '-0.0167rem' }],
-      '2xl': ['1.5rem', { letterSpacing: '-0.0195rem' }],
-      '2-5xl': ['1.6875rem', { letterSpacing: '-0.0206rem' }],
-      '3xl': ['1.875rem', { letterSpacing: '-0.0213rem' }],
-      '4xl': ['2.25rem', { letterSpacing: '-0.022rem' }],
-      '5xl': ['3rem', { letterSpacing: '-0.0223rem' }],
-      '6xl': ['4rem', { letterSpacing: '-0.0223rem' }],
-      '7xl': ['5rem', { letterSpacing: '-0.0223rem' }],
-      '8xl': ['6rem', { letterSpacing: '-0.0223rem' }],
+      xxs: '0.625rem',
+      xs: '0.75rem',
+      sm: '0.875rem',
+      base: '1rem',
+      lg: '1.125rem',
+      xl: '1.25rem',
+      '2xl': '1.5rem',
+      '2-5xl': '1.6875rem',
+      '3xl': '1.875rem',
+      '4xl': '2.25rem',
+      '5xl': '3rem',
+      '6xl': '4rem',
+      '7xl': '5rem',
+      '8xl': '6rem',
     },
     extend: {
       colors: {
+        bg: token('bg'),
+        ink: token('ink'),
+        muted: token('muted'),
+        under: token('under'),
+        line: token('line'),
+        well: token('well'),
+        red: token('red'),
+
+        // legacy: removed in Task 8. The old grey scale and surface names,
+        // pointed at the new tokens so unrebuilt pages follow dark mode:
+        // light greys are fills, mid greys are lines, dark greys are text.
         'black-85': 'rgba(0,0,0,0.85)',
-        // Grays and surfaces live in CSS variables (globals.css) so night
-        // mode can flip them in one place.
-        gray: Object.fromEntries(
-          [50, 100, 200, 300, 400, 500, 600, 700, 800, 900].map((n) => [
-            n,
-            `rgb(var(--gray-${n}) / <alpha-value>)`,
-          ]),
-        ),
-        surface: 'rgb(var(--surface) / <alpha-value>)',
+        gray: {
+          50: token('well'),
+          100: token('well'),
+          200: token('under'),
+          300: token('under'),
+          400: token('line'),
+          500: token('line'),
+          600: token('muted'),
+          700: token('muted'),
+          800: token('ink'),
+          900: token('ink'),
+        },
+        surface: token('bg'),
         background: {
-          DEFAULT: 'rgb(var(--background) / <alpha-value>)',
-          soft: 'rgb(var(--background-soft) / <alpha-value>)',
+          DEFAULT: token('bg'),
+          soft: token('well'),
         },
         foreground: {
-          DEFAULT: 'rgb(var(--foreground) / <alpha-value>)',
-          muted: 'rgb(var(--foreground-muted) / <alpha-value>)',
-          faint: 'rgb(var(--foreground-faint) / <alpha-value>)',
+          DEFAULT: token('ink'),
+          muted: token('muted'),
+          faint: token('muted'),
         },
         border: {
-          DEFAULT: 'rgb(var(--border) / <alpha-value>)',
-          soft: 'rgb(var(--border-soft) / <alpha-value>)',
+          DEFAULT: token('under'),
+          soft: token('well'),
         },
         accent: {
-          DEFAULT: 'rgb(var(--accent) / <alpha-value>)',
+          DEFAULT: token('ink'),
         },
       },
+      // The four sizes switch at 640px through variables in globals.css.
+      // Titles set tighter than running text so two-line titles hold together.
+      fontSize: {
+        body: ['var(--fs-body)', { lineHeight: '1.45' }],
+        caption: ['var(--fs-caption)', { lineHeight: '1.45' }],
+        section: ['var(--fs-section)', { lineHeight: '1.25' }],
+        display: ['var(--fs-display)', { lineHeight: '1.2' }],
+      },
       fontFamily: {
-        sans: ['var(--font-inter)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        serif: ['var(--font-garamond)', 'Georgia', 'serif'],
+        // legacy: removed in Task 8. Unrebuilt pages ask for font-sans, so it
+        // points at Garamond too and the whole site switches at once.
+        sans: ['var(--font-garamond)', 'Georgia', 'serif'],
+        mono: ['ui-monospace', "'SF Mono'", 'Menlo', 'Consolas', 'monospace'],
+      },
+      // legacy: removed in Task 8. Garamond is loaded at 400 and 500 only, so
+      // heavier weights on unrebuilt pages fall back to 500 instead of a faked bold.
+      fontWeight: {
+        semibold: '500',
+        bold: '500',
+        extrabold: '500',
+        black: '500',
+      },
+      // The side margin of the running head and footer (globals.css).
+      spacing: {
+        side: 'var(--side)',
       },
       lineHeight: {
         tighter: '1.15',
@@ -75,7 +121,8 @@ const config: Config = {
       borderWidth: {
         3: '3px',
       },
-      // The prize ticker: the list is rendered twice, so -50% loops seamlessly.
+      // legacy: removed in Task 8. The prize ticker on the old Projects page:
+      // the list is rendered twice, so -50% loops seamlessly.
       keyframes: {
         ticker: { to: { transform: 'translateX(-50%)' } },
       },

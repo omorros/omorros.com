@@ -2,57 +2,155 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Light-first gray palette in the style of samselikoff.com.
-   CSS vars as rgb triplets so Tailwind alpha modifiers work.
-   gray-600 is the lightest gray used for text: it reads at 4.9:1 on white
-   and 4.6:1 on gray-100, above the 4.5:1 WCAG AA asks of small text.
-   gray-500 and lighter are for lines, dots and fills, not text. */
-
+/* The colour tokens, as RGB triplets so Tailwind's alpha modifiers work.
+   muted on bg reads at about 5.0:1 in light and 5.7:1 in dark, above the
+   4.5:1 WCAG AA asks of small text. red belongs to the diagrams only. */
 :root {
-  --gray-50: 251 251 252;
-  --gray-100: 247 248 249;
-  --gray-200: 227 230 232;
-  --gray-300: 207 211 216;
-  --gray-400: 187 193 201;
-  --gray-500: 166 175 185;
-  --gray-600: 106 113 121;
-  --gray-700: 91 95 101;
-  --gray-800: 53 56 59;
-  --gray-900: 30 32 33;
-  --surface: 255 255 255;
-  --background: 255 255 255;
-  --background-soft: 249 250 251;   /* gray-50 */
-  --foreground: 17 24 39;           /* gray-900 */
-  --foreground-muted: 75 85 99;     /* gray-600 */
-  --foreground-faint: 107 114 128;  /* gray-500 */
-  --border: 229 231 235;            /* gray-200 */
-  --border-soft: 243 244 246;       /* gray-100 */
-  --accent: 37 99 235;              /* blue-600 */
+  --bg: 255 255 255;
+  --ink: 28 28 28;
+  --muted: 111 111 111;
+  --under: 207 207 207;
+  --line: 180 180 180;
+  --well: 239 239 239;
+  --red: 164 38 44;
+
+  /* Type sizes for phones, then 640px and up. */
+  --fs-body: 1.1875rem;    /* 19px */
+  --fs-caption: 1.0625rem; /* 17px */
+  --fs-section: 1.5625rem; /* 25px */
+  --fs-display: 1.875rem;  /* 30px */
+
+  /* The running head and footer sit 160px in at 1280px wide and come down
+     to 24px on a 375px phone, in line with the text column there. */
+  --side: clamp(24px, calc(15vw - 32px), 160px);
+
+  /* legacy: removed in Task 8. Old names that a few components still read
+     straight from CSS (the flow diagram palette, the travel map and the
+     wins ticker), pointed at the new tokens. */
+  --gray-50: var(--well);
+  --gray-100: var(--well);
+  --gray-200: var(--under);
+  --gray-300: var(--under);
+  --gray-400: var(--line);
+  --gray-500: var(--line);
+  --gray-600: var(--muted);
+  --gray-700: var(--muted);
+  --gray-800: var(--ink);
+  --gray-900: var(--ink);
+  --surface: var(--bg);
+  --background: var(--bg);
+  --background-soft: var(--well);
+  --foreground: var(--ink);
+  --foreground-muted: var(--muted);
+  --foreground-faint: var(--muted);
+  --border: var(--under);
+  --border-soft: var(--well);
+  --accent: var(--ink);
 }
 
-/* Night mode, the easter egg: the gray scale runs the other way on a
-   near-black page with a violet tint. */
-html.night {
-  --gray-50: 21 22 28;
-  --gray-100: 27 29 36;
-  --gray-200: 44 47 56;
-  --gray-300: 64 68 79;
-  --gray-400: 88 93 106;
-  --gray-500: 132 138 152;
-  --gray-600: 156 162 176;
-  --gray-700: 184 189 201;
-  --gray-800: 216 219 227;
-  --gray-900: 238 240 244;
-  --surface: 24 25 32;
-  --background: 13 14 18;
-  --background-soft: 20 21 27;
-  --foreground: 238 240 244;
-  --foreground-muted: 184 189 201;
-  --foreground-faint: 146 152 166;
-  --border: 44 47 56;
-  --border-soft: 32 34 42;
-  --accent: 96 165 250;
+@media (min-width: 640px) {
+  :root {
+    --fs-body: 1.375rem;    /* 22px */
+    --fs-caption: 1.125rem; /* 18px */
+    --fs-section: 1.75rem;  /* 28px */
+    --fs-display: 2.125rem; /* 34px */
+  }
+}
+
+html.dark {
+  --bg: 14 14 14;
+  --ink: 232 232 230;
+  --muted: 140 140 140;
+  --under: 61 61 61;
+  --line: 76 76 76;
+  --well: 26 26 26;
+  --red: 224 106 94;
+}
+
+/* Form controls and scrollbars follow the page's mode. */
+html {
+  background: rgb(var(--bg));
+  color-scheme: light;
+}
+html.dark {
   color-scheme: dark;
+}
+
+body {
+  font-kerning: normal;
+  font-variant-ligatures: common-ligatures;
+  text-rendering: optimizeLegibility;
+}
+
+a { color: inherit; text-decoration: none; }
+
+:focus-visible {
+  outline: 2px solid rgb(var(--ink));
+  outline-offset: 3px;
+}
+
+::selection {
+  background: rgb(var(--ink) / 0.15);
+  color: rgb(var(--ink));
+}
+
+/* Only while the mode switches, so normal hovers keep their own timing.
+   With reduced motion the colours change at once. */
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-fade,
+  html.theme-fade * {
+    transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease,
+      text-decoration-color 150ms ease !important;
+  }
+}
+
+/* The footer word names the mode it switches to. Both words are in the
+   page and the class on <html> picks one, so the right word shows on the
+   first paint with no script and nothing to hydrate. */
+html.dark .theme-to-dark,
+html:not(.dark) .theme-to-light {
+  display: none;
+}
+
+@layer components {
+  /* The dotted row: a name, a dotted leader, and a muted value on the
+     right. When the name is too long for one line, the leader and the
+     value wrap together, so a date never ends up alone. */
+  .dot-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 14px;
+  }
+  .dot-tail {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+  .dot-leader {
+    flex: 1;
+    min-width: 24px;
+    height: 3px;
+    align-self: flex-end;
+    margin-bottom: 0.42em;
+    opacity: 0.55;
+    background: radial-gradient(circle, rgb(var(--muted)) 0.85px, transparent 1.15px) left bottom / 8px 3px repeat-x;
+  }
+  .dot-value {
+    color: rgb(var(--muted));
+    white-space: nowrap;
+    font-variant-numeric: oldstyle-nums tabular-nums;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* Hovering a plate underlines its name and nothing else. */
+  .plate:hover .plate-name {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
 }
 
 /* Flow diagrams (FlowDiagram.tsx): a box takes its stream's colour when the
@@ -83,8 +181,8 @@ html.night {
 }
 [data-flow] [data-live] {
   color: var(--tone);
-  /* The tone taken 40% of the way to the text colour: darker by day, lighter
-     at night, so the 11px line reads at 4.5:1 or more on its box in both. */
+  /* The tone taken 40% of the way to the text colour: darker in light mode,
+     lighter in dark mode, so the 11px line reads at 4.5:1 or more on its box. */
   color: color-mix(in srgb, var(--tone) 60%, rgb(var(--foreground)));
   opacity: 0;
   transform: translateY(2px);
@@ -93,31 +191,6 @@ html.night {
 [data-flow] [data-node][data-on='1'] [data-live] {
   opacity: 1;
   transform: none;
-}
-
-/* Only while the lights change, so normal hovers keep their own timing. */
-html.theme-fade,
-html.theme-fade * {
-  transition: background-color 0.6s ease, color 0.6s ease, border-color 0.6s ease !important;
-}
-
-* { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; }
-
-html {
-  background: rgb(var(--background));
-  color-scheme: light;
-}
-
-body {
-  text-rendering: optimizeLegibility;
-}
-
-a { color: inherit; text-decoration: none; }
-
-::selection {
-  background: rgb(var(--accent) / 0.2);
-  color: rgb(var(--foreground));
 }
 
 @media (prefers-reduced-motion: reduce) {
