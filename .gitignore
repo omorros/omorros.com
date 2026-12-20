@@ -40,3 +40,10 @@ next-env.d.ts
 # playwright
 /test-results/
 /playwright-report/
+
+# design work
+.superpowers/
+.impeccable/
+PRODUCT.md
+research_notes/
+reports/

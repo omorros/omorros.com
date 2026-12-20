@@ -1,6 +1,6 @@
 # omorros.com rebrand: design spec
 
-Date: 2026-12-20. Branch: `rebrand`. Status: written for Oriol's review.
+Date: 2026-12-20. Branch: `rebrand`. Status: approved by Oriol on 2026-12-20.
 
 ## 1. Why, and what success looks like
 
@@ -9,7 +9,7 @@ The current site is too close to samselikoff.com, the site that inspired it, and
 Success means:
 
 - Every piece of current content is still on the site, in Oriol's words.
-- Nothing on the page matches the AI tells catalogued in `reports/Avoiding AI look in web design.md`: no cream paper, no tracked capital labels, no middot meta lines, no numbered sections, no card shadows, no load animations.
+- Nothing on the page matches the AI tells catalogued in `docs/research/avoiding-ai-look.md`: no cream paper, no tracked capital labels, no middot meta lines, no numbered sections, no card shadows, no load animations.
 - Light and dark mode are equally good.
 - Lighthouse mobile stays at 100 for performance, accessibility and SEO on `/`, `/projects` and a case study, as it is today.
 
