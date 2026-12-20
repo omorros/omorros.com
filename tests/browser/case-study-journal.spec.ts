@@ -43,8 +43,40 @@ test.describe('the case study header', () => {
   test("Basket shows its award's description under the grid", async ({ page }) => {
     await page.goto('/projects/basket')
     await expect(page.locator('main header')).toContainText(
-      "First place in the prize for the best use of Tavily's search API.",
+      'First place in the prize for the best use of Tavily’s search API.',
     )
+  })
+
+  test("BK-Shoot's result names its first award only, and the congress gets a line of its own", async ({ page }) => {
+    await page.goto('/projects/bk-shoot')
+    const result = facts(page).filter({ has: page.locator('dt', { hasText: 'Result' }) }).locator('dd')
+    await expect(result).toHaveText('Honourable Mention, 12th Planter de Sondeigs i Experiments')
+    // The cell no longer runs to five lines: at most three at 1280.
+    const lines = await result.evaluate((dd) => Math.round(dd.getBoundingClientRect().height / parseFloat(getComputedStyle(dd).lineHeight)))
+    expect(lines).toBeLessThanOrEqual(3)
+    const under = page.locator('main header > div > p')
+    await expect(under).toHaveText([
+      'Menci\u00f3 4 in the 3rd and 4th ESO category on 28 May 2021, shared with Alejandro Nu\u00f1ez Navarro, \u201cfor combining statistics, Big Data, artificial intelligence and programming with sport\u201d.',
+      'Young Photonics Congress, ICFO: Took part with BK\u2011Shoot on 12 April 2021 and received the congress diploma.',
+    ])
+    // innerText, because Playwright trims the text it looks for, and ' - '
+    // would shrink to the hyphen in BK-Shoot.
+    expect(await page.locator('main header').innerText()).not.toContain(' - ')
+  })
+
+  test('a name, a tech name or a number never splits across two lines in the facts grid', async ({ page }) => {
+    await page.goto('/projects/hamyway-city')
+    const team = facts(page).filter({ has: page.locator('dt', { hasText: 'Team' }) }).locator('dd')
+    expect(await team.evaluate((dd) => dd.textContent)).toContain('Lu\u00a0Min')
+    await page.goto('/projects/wildscan')
+    const stack = facts(page).filter({ has: page.locator('dt', { hasText: 'Stack' }) }).locator('dd')
+    expect(await stack.evaluate((dd) => dd.textContent)).toContain('GPT\u20114o')
+    await page.goto('/projects/offbabel')
+    const event = facts(page).filter({ has: page.locator('dt', { hasText: 'Event' }) }).locator('dd')
+    expect(await event.evaluate((dd) => dd.textContent)).toContain('On\u2011Device')
+    await page.goto('/projects/university-library-system')
+    const grade = facts(page).filter({ has: page.locator('dt', { hasText: 'Result' }) }).locator('dd')
+    expect(await grade.evaluate((dd) => dd.textContent)).toBe('Distinction Grade\u00a0(80%)')
   })
 
   test('the insight line is not shown', async ({ page }) => {
@@ -75,7 +107,7 @@ test.describe('the case study body', () => {
       'How it works',
       'Decisions we made',
       story.moment!.title,
-      ...(story.limits ? ["What it isn't"] : []),
+      ...(story.limits ? ['What it isn’t'] : []),
     ]
     const headings = await page.locator('main h2').allInnerTexts()
     expect(headings.filter((h) => expected.includes(h))).toEqual(expected)

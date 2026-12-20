@@ -84,11 +84,37 @@ function nameList(people: { name: string }[]) {
   return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names.join('')
 }
 
+type Award = NonNullable<Project['caseStudy']['awards']>[number]
+
+// An award's title as the page prints it. Titles keep the ' - ' between the
+// prize and where it was given, which reads as a dash, so it prints as a
+// comma: 'Honourable Mention, 12th Planter de Sondeigs i Experiments'.
+export function awardTitle(a: Award): string {
+  return a.title.replaceAll(' - ', ', ')
+}
+
 // What a project won, for the Result cell: its prizes when it won any at a
-// hackathon, otherwise the title of every award, so a school prize or a grade
-// still shows ('Distinction Grade (80%)'). Empty when it has no awards.
+// hackathon, otherwise the title of its first award, so a school prize or a
+// grade still shows ('Distinction Grade (80%)'). Only the first, because a
+// cell holding two long titles runs to five lines; the others are named in
+// the lines under the grid (awardLines). Empty when it has no awards.
 function result(p: Project): string {
-  return prizeLine(p) || (p.caseStudy.awards ?? []).map((a) => a.title).join(' and ')
+  const first = p.caseStudy.awards?.[0]
+  return prizeLine(p) || (first ? awardTitle(first) : '')
+}
+
+// The muted lines under the facts grid, one per award that describes itself.
+// The first award, and every prize, is already named in the Result cell, so
+// its line is the description alone. A further award with no prizes is named
+// nowhere else, so its line starts with its title: 'Young Photonics
+// Congress, ICFO: Took part with BK-Shoot on 12 April 2021 and received the
+// congress diploma.'
+export function awardLines(p: Project): string[] {
+  return (p.caseStudy.awards ?? []).flatMap((a, i) => {
+    if (!a.description) return []
+    if (i === 0 || a.prizes?.length) return [a.description]
+    return [`${awardTitle(a)}: ${a.description}`]
+  })
 }
 
 // The facts grid under a case study's title, in order, each only when the

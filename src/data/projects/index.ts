@@ -21,6 +21,8 @@ import universityLibrarySystem from './university-library-system'
 export type { CaseStudy, Img, Project, Story } from './schema'
 export type { FactCell } from './derive'
 export {
+  awardLines,
+  awardTitle,
   cardImage,
   eventAndPlace,
   eventName,

@@ -47,7 +47,7 @@ export function StoryBody({ story }: { story: Story }) {
 
       {story.limits && (
         <section className={SECTION}>
-          <SectionTitle>What it isn&apos;t</SectionTitle>
+          <SectionTitle>What it isn’t</SectionTitle>
           <p className="mt-[.7em]">{story.limits}</p>
         </section>
       )}

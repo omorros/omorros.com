@@ -78,7 +78,7 @@ export const journal: JournalEntry[] = [
     title: 'EAT HACK',
     lastModified: '2026-12-20',
     tagline:
-      "How Gianni and I put on the world's first AI and eating hackathon in three weeks.",
+      'How Gianni and I put on the world’s first AI and eating hackathon in three weeks.',
     cardImage: '/images/journal/eat-hack/card.jpg',
     shareImage: '/images/journal/eat-hack/share.png',
     shareImageAlt:
@@ -87,7 +87,7 @@ export const journal: JournalEntry[] = [
     videoPoster: '/images/journal/eat-hack/video-poster.jpg',
     videoCaption: 'The recap video.',
     body: [
-      "On Saturday 3 October 2026, I co-hosted my first hackathon with my friend and colleague [Gianni Austin](https://www.linkedin.com/in/gianni-austin). We ran EAT HACK, the world's first AI and eating hackathon, at [Really Good Culture](https://reallygoodculture.com). 50 people, selected from over 200 applications, came into our London office to build AI for the human side and the future of retail.",
+      'On Saturday 3 October 2026, I co-hosted my first hackathon with my friend and colleague [Gianni Austin](https://www.linkedin.com/in/gianni-austin). We ran EAT HACK, the world’s first AI and eating hackathon, at [Really Good Culture](https://reallygoodculture.com). 50 people, selected from over 200 applications, came into our London office to build AI for the human side and the future of retail.',
       'It started with a chat over coffee. Gianni works in growth and wanted to do something bigger than LinkedIn, something in person. I had been to [loads of hackathons](/projects) as a builder. Somewhere in that conversation we landed on hosting our own, and we started planning it straight away.',
       'We pitched it to our co-founders, got the budget approved within a few days, and then had three weeks to make it happen. Neither of us could work on it full time. Gianni was working in a growth role part-time, and I was a full-time AI engineer with my own deliveries and deadlines. Those weeks were intense: cold outreach, branding, design, printing, logistics, timings, more than a few late nights, and even more coffee.',
       'We even had to change the format after we had announced it. The original plan gave builders points for trying products and filming reviews, but after feedback and some reflection we realised it was not worth it, so we pivoted. The day ended up with two tracks: Human Truth, on why people choose what they choose, and Retail Futures, on what retail should do next.',
@@ -186,7 +186,7 @@ export const journal: JournalEntry[] = [
     slug: 'basketball',
     title: 'Basketball',
     lastModified: '2026-12-20',
-    tagline: "Seven years in Bàsquet Manresa's academy, then a scholarship in England.",
+    tagline: 'Seven years in Bàsquet Manresa’s academy, then a scholarship in England.',
     cardImage: '/images/journal/basketball/aru-dunk-bench.jpg',
     cardFocus: '40% center',
     body: [

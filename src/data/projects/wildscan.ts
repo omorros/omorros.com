@@ -22,7 +22,7 @@ export default defineProject({
       facts: [
         { label: 'Stack', value: 'Python, LangGraph, PostGIS, Next.js, GPT-4o, Claude' },
       ],
-      context: 'Elephant ivory and tiger parts are protected by CITES, the treaty that controls the international wildlife trade, yet listings for them still turn up on ordinary online marketplaces. When we searched Facebook Marketplace in Thailand for ivory, tiger fang and turtle shell, in Thai and English, it returned 98 listings, one of them titled, in Thai, "genuine ivory". The listings are written in local languages and the words that matter are not always the obvious ones, so reading them one by one does not scale. WILDSCAN reads each listing and its photos, checks the species against the treaty and past seizures, and shows where every point of its score came from.',
+      context: 'Elephant ivory and tiger parts are protected by CITES, the treaty that controls the international wildlife trade, yet listings for them still turn up on ordinary online marketplaces. When we searched Facebook Marketplace in Thailand for ivory, tiger fang and turtle shell, in Thai and English, it returned 98 listings, one of them titled, in Thai, “genuine ivory”. The listings are written in local languages and the words that matter are not always the obvious ones, so reading them one by one does not scale. WILDSCAN reads each listing and its photos, checks the species against the treaty and past seizures, and shows where every point of its score came from.',
       flow: defineFlow({
         tones: {
           listing: { mark: 'dot' },
@@ -65,7 +65,7 @@ export default defineProject({
         },
         {
           title: 'Every point can be traced',
-          why: 'The score is plain arithmetic: points for the code word, the CITES appendix, the IUCN status, past seizures, the place and the photo, plus five when the words and the photo point to the same species. For the "genuine ivory" listing, GPT-4o saw two tusks on stands: 12 points for the photo and 5 for agreeing with the words, for 81 in total, a red alert. The investigator sees each signal as its own bar.',
+          why: 'The score is plain arithmetic: points for the code word, the CITES appendix, the IUCN status, past seizures, the place and the photo, plus five when the words and the photo point to the same species. For the “genuine ivory” listing, GPT-4o saw two tusks on stands: 12 points for the photo and 5 for agreeing with the words, for 81 in total, a red alert. The investigator sees each signal as its own bar.',
           tradeoff: 'The weights are our own judgement. With no labelled listings to test them on, we cannot say how many of the alerts are right.',
         },
       ],

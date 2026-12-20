@@ -60,8 +60,8 @@ export default defineProject({
         },
         {
           title: 'The loan is made where the borrowing happens',
-          why: 'LibrarySystem used to create each loan. A JUnit test that had an adult borrow ten items then found them holding no loans at all, so the limit could never be reached. I moved loan creation into the user\'s own borrow method, which every borrow passes through, whoever starts it.',
-          tradeoff: 'Loans now live in two lists, the user\'s and the library\'s, and each borrow and return must update both.',
+          why: 'LibrarySystem used to create each loan. A JUnit test that had an adult borrow ten items then found them holding no loans at all, so the limit could never be reached. I moved loan creation into the user’s own borrow method, which every borrow passes through, whoever starts it.',
+          tradeoff: 'Loans now live in two lists, the user’s and the library’s, and each borrow and return must update both.',
         },
         {
           title: 'The catalogue lives in CSV files',

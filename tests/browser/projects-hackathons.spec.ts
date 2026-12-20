@@ -14,7 +14,7 @@ const WINS = [
   ['OffBabel', 'Cosine and EXO Labs Track Winner'],
   ['Echo', 'Track Winner'],
   ['Basket', 'Track Winner'],
-  ['Hamyway City', "People's Choice"],
+  ['Hamyway City', 'People’s Choice'],
 ]
 
 const ranked = winsRanking(hackathonProjects)

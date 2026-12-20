@@ -232,10 +232,10 @@ test('Open source keeps its title and both paragraphs', async ({ page }) => {
   const paragraphs = page.locator('main p')
   await expect(paragraphs).toHaveCount(2)
   await expect(paragraphs.nth(0)).toHaveText(
-    'I have 18 merged pull requests in MCP Context Forge, IBM\'s open source gateway for the Model Context Protocol, with over 4,000 stars on GitHub.',
+    'I have 18 merged pull requests in MCP Context Forge, IBM’s open source gateway for the Model Context Protocol, with over 4,000 stars on GitHub.',
   )
   await expect(paragraphs.nth(1)).toHaveText(
-    "I'm writing up the case studies for this page. Until then, they live on GitHub.",
+    'I’m writing up the case studies for this page. Until then, they live on GitHub.',
   )
   await expect(page).toHaveTitle(`Open Source | ${siteConfig.name}`)
 })

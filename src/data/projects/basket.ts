@@ -2,7 +2,7 @@ import { defineFlow, defineProject } from './schema'
 
 export default defineProject({
   title: 'Basket',
-  description: "A five-agent pipeline that tells a brand, with sources, when a change to a product's recipe sets off a spike in complaints online.",
+  description: 'A five-agent pipeline that tells a brand, with sources, when a change to a product’s recipe sets off a spike in complaints online.',
   tags: ['Python', 'Tavily', 'ClickHouse', 'Next.js'],
   link: 'https://github.com/omorros/Basket',
   slug: 'basket',
@@ -62,7 +62,7 @@ export default defineProject({
         },
         {
           title: 'A live backlash, not a famous old one',
-          why: "We first planned to replay a recipe change from 2016, but Reddit blocked both ways we had of reading old threads, so we could not date the complaints. Tavily's news results come with dates, so we switched to a live case, the backlash over Reese's Peanut Butter Cups from February 2026, and checked that the spike showed up in dated results before building on it.",
+          why: 'We first planned to replay a recipe change from 2016, but Reddit blocked both ways we had of reading old threads, so we could not date the complaints. Tavily’s news results come with dates, so we switched to a live case, the backlash over Reese’s Peanut Butter Cups from February 2026, and checked that the spike showed up in dated results before building on it.',
           tradeoff: 'The weekly counts rest mostly on news stories, the results with reliable dates, so a backlash has to be big enough to be reported before it shows clearly.',
         },
       ],
@@ -71,7 +71,7 @@ export default defineProject({
       {
         title: 'Track Winner - Tokens LDN Multi-Agent Hackathon',
         prizes: ['Track Winner'],
-        description: "First place in the prize for the best use of Tavily's search API.",
+        description: 'First place in the prize for the best use of Tavily’s search API.',
       },
     ],
   },

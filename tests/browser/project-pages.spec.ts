@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { journal } from '@/data/journal'
-import { eventAndPlace, factsCells, groups, hackathonProjects, prizeLine, projects } from '@/data/projects'
-import { rangeLabel } from '@/lib/format'
+import { awardLines, eventAndPlace, factsCells, groups, hackathonProjects, projects } from '@/data/projects'
+import { keepTogether, rangeLabel } from '@/lib/format'
 import { objectPosition } from './helpers'
 
 // What every case study takes from the data: its title and description, the
@@ -16,20 +16,22 @@ for (const [i, project] of projects.entries()) {
     await expect(header.locator('h1')).toHaveText(project.title)
     await expect(header.locator('h1 + p')).toHaveText(project.description)
 
-    // The facts grid, cell by cell, in the order the data gives.
+    // The facts grid, cell by cell, in the order the data gives. Values are
+    // printed with their hyphens made non-breaking (keepTogether).
     const cells = header.locator('dl > div')
     const expected = factsCells(project)
     await expect(cells.locator('dt')).toHaveText(expected.map((c) => c.label))
     const cell = (label: string) => cells.filter({ has: page.locator('dt', { hasText: label }) }).locator('dd')
     await expect(cell('When'), 'the month and year it was built').toHaveText(rangeLabel(project.date, project.endDate))
     const where = eventAndPlace(project)
-    if (where) await expect(cell('Event')).toHaveText(where)
-    const awards = project.caseStudy.awards ?? []
-    if (awards.length > 0) {
-      await expect(cell('Result')).toHaveText(prizeLine(project) || awards.map((a) => a.title).join(' and '))
+    if (where) await expect(cell('Event')).toHaveText(keepTogether(where))
+    const result = expected.find((c) => c.label === 'Result')
+    if (result) {
+      await expect(cell('Result')).toHaveText(keepTogether(result.value))
+      expect(await cell('Result').innerText(), 'an award title prints its dash as a comma').not.toContain(' - ')
     }
     // Each award that describes itself gets a grey line under the grid.
-    for (const a of awards) if (a.description) await expect(header).toContainText(a.description)
+    for (const line of awardLines(project)) await expect(header).toContainText(keepTogether(line))
     expect(await header.innerText(), 'no middot').not.toContain('·')
 
     // The running head files the page under Projects, and there is no Back.

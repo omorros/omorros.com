@@ -11,15 +11,15 @@ export default defineProject({
   event: 'Dwelly Real-World Agents Hackathon · London',
   date: '2026-10-10',
   caseStudy: {
-    thumbnail: { src: '/images/hamyway-city/team.jpg', alt: "The five Hamyway City teammates on stage, each holding a People's Choice certificate" },
-    cardImage: { src: '/images/hamyway-city/team.jpg', alt: "The five Hamyway City teammates on stage, each holding a People's Choice certificate" },
+    thumbnail: { src: '/images/hamyway-city/team.jpg', alt: 'The five Hamyway City teammates on stage, each holding a People’s Choice certificate' },
+    cardImage: { src: '/images/hamyway-city/team.jpg', alt: 'The five Hamyway City teammates on stage, each holding a People’s Choice certificate' },
     photos: [
       { src: '/images/hamyway-city/building.jpg', alt: 'Two teammates chatting at a table of laptops during the hackathon' },
       { src: '/images/hamyway-city/winners.jpg', alt: 'The team with their certificates in a wider group photo on stage at the prize giving' },
     ],
     screenshots: [
       { src: '/images/hamyway-city/console-home.jpg', alt: 'The desk console home with case counts, a case that needs a person and live activity' },
-      { src: '/images/hamyway-city/case-run-voice.jpg', alt: "A case run with a person's options above the voice strip: a driver's voice note and approve by voice" },
+      { src: '/images/hamyway-city/case-run-voice.jpg', alt: 'A case run with a person’s options above the voice strip: a driver’s voice note and approve by voice' },
       { src: '/images/hamyway-city/decisions.jpg', alt: 'A decision card: why the agent stopped, what it already did, what it does not know and the options to choose from' },
       { src: '/images/hamyway-city/city-aerial.jpg', alt: 'The 3D city of delivery traffic beside the live cases panel' },
     ],
@@ -83,16 +83,16 @@ export default defineProject({
         },
         {
           title: 'Voice goes through the same gate',
-          why: 'A driver who cannot type leaves a voice note, and when a call is the right move the agent places one in the browser, in the caller\'s language. What is said becomes a claim in the case, and any promise the voice agent wants to make is checked by the hard rules of the gate and then by Jev within 2.5 seconds, or refused with a fixed sentence. Giving the speech model each case\'s own references and names cut word errors on reference-heavy messages from 22.0% to 5.1%, across 14 messages in three accents.',
+          why: 'A driver who cannot type leaves a voice note, and when a call is the right move the agent places one in the browser, in the caller’s language. What is said becomes a claim in the case, and any promise the voice agent wants to make is checked by the hard rules of the gate and then by Jev within 2.5 seconds, or refused with a fixed sentence. Giving the speech model each case’s own references and names cut word errors on reference-heavy messages from 22.0% to 5.1%, across 14 messages in three accents.',
           tradeoff: 'The case only runs again after the call ends, which takes 30 to 150 seconds, so during a call the agent works from what it knew before it.',
         },
       ],
     },
     awards: [
       {
-        title: 'People\'s Choice - Real-World Agents Hackathon',
-        prizes: ["People's Choice"],
-        description: 'Voted by the participants and the audience after the demos at Dwelly\'s Real-World Agents Hackathon in London on 10 October 2026.',
+        title: 'People’s Choice - Real-World Agents Hackathon',
+        prizes: ['People’s Choice'],
+        description: 'Voted by the participants and the audience after the demos at Dwelly’s Real-World Agents Hackathon in London on 10 October 2026.',
       },
     ],
   },

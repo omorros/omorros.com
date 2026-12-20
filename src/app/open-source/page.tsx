@@ -26,11 +26,11 @@ export default function OpenSourcePage() {
         <PageTitle>Open Source</PageTitle>
         <p className="mt-[.5em]">
           I have 18 merged pull requests in{' '}
-          <A href="https://github.com/IBM/mcp-context-forge">MCP Context Forge</A>, IBM&apos;s open source gateway for
+          <A href="https://github.com/IBM/mcp-context-forge">MCP Context Forge</A>, IBM’s open source gateway for
           the Model Context Protocol, with over 4,000 stars on GitHub.
         </p>
         <p className="mt-[.8em]">
-          I&apos;m writing up the case studies for this page. Until then, they live on{' '}
+          I’m writing up the case studies for this page. Until then, they live on{' '}
           <A href="https://github.com/omorros/open-source">GitHub</A>.
         </p>
       </Column>

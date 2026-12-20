@@ -29,7 +29,7 @@ export default defineProject({
       facts: [
         { label: 'Stack', value: 'ESP32-S3, Python, FastAPI, React, Superlinked SIE, Qwen' },
       ],
-      context: 'A week after a meeting, it is hard to say what was decided and who agreed to do what. Notes catch part of it, in one person\'s notebook. Echo is a small recorder that sits on the table: press its button and the meeting comes back as a transcript split by speaker, with a summary, the decisions and the action items. Later you can ask a question in plain words and get an answer drawn from the past meetings that match it, with those meetings named underneath.',
+      context: 'A week after a meeting, it is hard to say what was decided and who agreed to do what. Notes catch part of it, in one person’s notebook. Echo is a small recorder that sits on the table: press its button and the meeting comes back as a transcript split by speaker, with a summary, the decisions and the action items. Later you can ask a question in plain words and get an answer drawn from the past meetings that match it, with those meetings named underneath.',
       flow: defineFlow({
         modes: {
           record: { label: 'Record', note: 'Press once on the device, and the meeting becomes notes, decisions and owners.' },
@@ -72,8 +72,8 @@ export default defineProject({
         },
         {
           title: 'Superlinked first, Alibaba behind it',
-          why: 'Each step, from notes and extraction to embeddings and reranking, is set to run on Superlinked\'s inference engine or on Alibaba Cloud. If a Superlinked call fails, the same step runs again on Alibaba, so an outage slows the demo down instead of stopping it. A routing page shows which model served each call and how long it took.',
-          tradeoff: 'Nothing takes over when Alibaba fails, and transcription has no second option at all: Superlinked\'s speech endpoint failed on real audio, so who said what depends on Alibaba alone.',
+          why: 'Each step, from notes and extraction to embeddings and reranking, is set to run on Superlinked’s inference engine or on Alibaba Cloud. If a Superlinked call fails, the same step runs again on Alibaba, so an outage slows the demo down instead of stopping it. A routing page shows which model served each call and how long it took.',
+          tradeoff: 'Nothing takes over when Alibaba fails, and transcription has no second option at all: Superlinked’s speech endpoint failed on real audio, so who said what depends on Alibaba alone.',
         },
         {
           title: 'One voice for 25 seconds means ask again',
@@ -86,7 +86,7 @@ export default defineProject({
       {
         title: 'Track Winner - Superlinked \u00d7 Alibaba Cloud Qwen',
         prizes: ['Track Winner'],
-        description: 'Won at Alibaba\'s office in London on 14 August 2026.',
+        description: 'Won at Alibaba’s office in London on 14 August 2026.',
       },
     ],
   },

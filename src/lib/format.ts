@@ -112,3 +112,21 @@ export function numberWord(n: number): string {
 export function capitalise(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1)
 }
+
+// Text in the narrow facts grid and the lines under it, with the places a
+// line must not break made fast, so a narrow cell never strands half a name.
+// A hyphen inside a word, as in GPT-4o, ESP32-S3, faster-whisper and
+// On-Device, becomes a non-breaking hyphen. A number keeps the word beside it
+// ('14 classes', 'Java 17', '14 August 2026'), and a bracket keeps the word
+// before it ('Grade (80%)'). Only the printed text changes: the data keeps
+// its plain spaces and hyphens.
+export function keepTogether(text: string): string {
+  return text
+    .replace(/(?<=[A-Za-z\d])-(?=[A-Za-z\d])/g, '‑')
+    .replace(/(?<=\d) (?=[A-Za-z])|(?<=[A-Za-z]) (?=\d)| (?=\()/g, ' ')
+}
+
+// A person's name on one line, so 'Lu Min' never splits between two.
+export function oneLine(name: string): string {
+  return name.replaceAll(' ', ' ')
+}

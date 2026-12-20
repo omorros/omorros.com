@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { capitalise, monthYear, numberWord, rangeLabel, sinceLabel, tenure } from '../../src/lib/format.ts'
+import { capitalise, keepTogether, monthYear, numberWord, oneLine, rangeLabel, sinceLabel, tenure } from '../../src/lib/format.ts'
 import { places, placeYears } from '../../src/data/places.ts'
 import { roles } from '../../src/data/work.ts'
 
@@ -93,4 +93,32 @@ test('each role on Work reads its dates, and its time there, in words', () => {
     roles.flatMap((r) => (r.role ? [`${r.role}, ${tenure(r.start, r.end, planned)}`] : [])),
     ['AI Engineer, 6 months', 'Software Engineer, 5 months', 'Digital Technician, 1 year 3 months', 'Web Developer, 3 months', 'Open Source Contributor, 3 months'],
   )
+})
+
+// The facts grid's cells are narrow, so the places a line must not break are
+// made fast when they are printed: U+2011 is a non-breaking hyphen.
+test('a facts value keeps tech names, numbers with their words and brackets together', () => {
+  assert.equal(keepTogether('Python, GPT-4o, Claude'), 'Python, GPT\u20114o, Claude')
+  assert.equal(keepTogether('Exo, faster-whisper, MediaPipe'), 'Exo, faster\u2011whisper, MediaPipe')
+  assert.equal(keepTogether('ESP32-S3, Python'), 'ESP32\u2011S3, Python')
+  assert.equal(keepTogether('120,842 images, 14 classes'), '120,842\u00a0images, 14\u00a0classes')
+  assert.equal(keepTogether('Java 17, JUnit 4, CSV files'), 'Java\u00a017, JUnit\u00a04, CSV files')
+  assert.equal(keepTogether('Distinction Grade (80%)'), 'Distinction Grade\u00a0(80%)')
+})
+
+test('a hyphen between capitals holds too, and a date stays on one line', () => {
+  assert.equal(keepTogether('Localhost: On-Device Agent Hackathon'), 'Localhost: On\u2011Device Agent Hackathon')
+  assert.equal(keepTogether('Tokens LDN Multi-Agent Hackathon'), 'Tokens LDN Multi\u2011Agent Hackathon')
+  // The word before a number holds to it as well, which is harmless here.
+  assert.equal(keepTogether('in London on 14 August 2026.'), 'in London on\u00a014\u00a0August\u00a02026.')
+})
+
+test('a dash between spaced words is left alone', () => {
+  assert.equal(keepTogether('Honourable Mention - 12th Planter'), 'Honourable Mention - 12th Planter')
+})
+
+test("a person's name stays on one line", () => {
+  assert.equal(oneLine('Lu Min'), 'Lu\u00a0Min')
+  assert.equal(oneLine('Joan Torres Gordo'), 'Joan\u00a0Torres\u00a0Gordo')
+  assert.equal(oneLine('Bill'), 'Bill')
 })

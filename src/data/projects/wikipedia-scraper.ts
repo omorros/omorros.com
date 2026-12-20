@@ -15,7 +15,7 @@ export default defineProject({
       facts: [
         { label: 'Stack', value: 'Python, asyncio, aiohttp, BeautifulSoup' },
       ],
-      context: 'Most of a crawler\'s time goes on waiting: a request goes out, and nothing happens until the server answers. Fetch one page at a time and the program sits idle between answers. Python\'s asyncio lets a single thread keep many requests open and deal with whichever answers first. This crawler gets 20 seconds to collect as many unique Wikipedia links as it can, starting from the language portal at www.wikipedia.org.',
+      context: 'Most of a crawler’s time goes on waiting: a request goes out, and nothing happens until the server answers. Fetch one page at a time and the program sits idle between answers. Python’s asyncio lets a single thread keep many requests open and deal with whichever answers first. This crawler gets 20 seconds to collect as many unique Wikipedia links as it can, starting from the language portal at www.wikipedia.org.',
       flow: defineFlow({
         tones: {
           url: { mark: 'dot' },

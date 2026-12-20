@@ -11,17 +11,17 @@ export default defineProject({
   event: 'Voice AI Hack · London',
   date: '2026-04-18',
   caseStudy: {
-    thumbnail: { src: '/images/truevoice/team-check.jpg', alt: "The TrueVoice team holding the £1,500 Voice AI Hack winner's cheque" },
-    cardImage: { src: '/images/truevoice/team-check.jpg', alt: "The TrueVoice team holding the £1,500 Voice AI Hack winner's cheque" },
+    thumbnail: { src: '/images/truevoice/team-check.jpg', alt: 'The TrueVoice team holding the £1,500 Voice AI Hack winner’s cheque' },
+    cardImage: { src: '/images/truevoice/team-check.jpg', alt: 'The TrueVoice team holding the £1,500 Voice AI Hack winner’s cheque' },
     screenshots: [
-      { src: '/images/truevoice/landing.jpg', alt: "TrueVoice landing page with the line Patients minimize. Voices don't." },
+      { src: '/images/truevoice/landing.jpg', alt: 'TrueVoice landing page with the line Patients minimize. Voices don’t.' },
       { src: '/images/truevoice/dashboard.jpg', alt: 'Live consultation dashboard with the transcript, the voice signals and the flagged gaps' },
-      { src: '/images/truevoice/telehealth.jpg', alt: "Telehealth view with the patient's live video beside the transcript and voice signals" },
-      { src: '/images/truevoice/report.jpg', alt: "End of consultation report listing two gaps between the patient's words and their fatigue scores" },
+      { src: '/images/truevoice/telehealth.jpg', alt: 'Telehealth view with the patient’s live video beside the transcript and voice signals' },
+      { src: '/images/truevoice/report.jpg', alt: 'End of consultation report listing two gaps between the patient’s words and their fatigue scores' },
     ],
     photos: [
       { src: '/images/truevoice/presenting.jpg', alt: 'The TrueVoice team presenting to the room at Voice AI Hack' },
-      { src: '/images/truevoice/credits.jpg', alt: "The winner's cheque on the floor next to a card for prize credits" },
+      { src: '/images/truevoice/credits.jpg', alt: 'The winner’s cheque on the floor next to a card for prize credits' },
     ],
     story: {
       insight: "Patients minimise. Voices don't.",
@@ -74,12 +74,12 @@ export default defineProject({
       decisions: [
         {
           title: 'Our own call, not a video app',
-          why: 'For telehealth, each browser captures its microphone once and uses it twice: one copy goes into a peer-to-peer video call, the other goes straight to the voice analysis as clean 16 kHz audio from the speaker\'s own device.',
+          why: 'For telehealth, each browser captures its microphone once and uses it twice: one copy goes into a peer-to-peer video call, the other goes straight to the voice analysis as clean 16 kHz audio from the speaker’s own device.',
           tradeoff: 'We had to build the call ourselves, including the signalling and a relay server so it connects through home routers. It cost us a lot of time, and very nearly the submission.',
         },
         {
           title: 'Rules raise the flag, the model only words it',
-          why: 'A flag fires only when a phrase like "I\'m fine" turns up and a voice signal crosses its threshold within the same minute. Claude only writes the one-line note, with a two-second limit and a plain sentence to fall back on.',
+          why: 'A flag fires only when a phrase like “I’m fine” turns up and a voice signal crosses its threshold within the same minute. Claude only writes the one-line note, with a two-second limit and a plain sentence to fall back on.',
           tradeoff: 'Easy to explain and test, but a fixed list of 23 English phrases misses anything said another way.',
         },
         {

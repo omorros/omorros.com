@@ -74,7 +74,7 @@ export default defineProject({
     awards: [
       {
         title: 'Honourable Mention - 12th Planter de Sondeigs i Experiments',
-        description: 'Menció 4 in the 3rd and 4th ESO category on 28 May 2021, shared with Alejandro Nuñez Navarro, "for combining statistics, Big Data, artificial intelligence and programming with sport".',
+        description: 'Menció 4 in the 3rd and 4th ESO category on 28 May 2021, shared with Alejandro Nuñez Navarro, “for combining statistics, Big Data, artificial intelligence and programming with sport”.',
       },
       {
         title: 'Young Photonics Congress - ICFO',

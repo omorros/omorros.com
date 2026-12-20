@@ -27,7 +27,7 @@ export default defineProject({
         { label: 'Stack', value: 'Python, FastAPI, React, Exo, faster-whisper, MediaPipe' },
         { label: 'Platform', value: 'Reachy Mini and one Mac, offline' },
       ],
-      context: 'Speaking is hard to practise on your own: it needs someone to answer you and to tell you when you got something wrong. OffBabel puts that partner on a small robot you simply talk to, in Spanish or English, with no screen needed. The same tutor helps people practise British Sign Language fingerspelling in front of a camera. The tutor runs on EXO and everything else runs beside it on the same Mac, with the internet switched off, so a learner\'s mistakes never leave the room.',
+      context: 'Speaking is hard to practise on your own: it needs someone to answer you and to tell you when you got something wrong. OffBabel puts that partner on a small robot you simply talk to, in Spanish or English, with no screen needed. The same tutor helps people practise British Sign Language fingerspelling in front of a camera. The tutor runs on EXO and everything else runs beside it on the same Mac, with the internet switched off, so a learner’s mistakes never leave the room.',
       flow: defineFlow({
         modes: {
           speak: { label: 'Speak', note: 'Talk to Reachy in Spanish or English, and the tutor answers out loud.' },
@@ -74,7 +74,7 @@ export default defineProject({
         },
         {
           title: 'A second check for mistakes',
-          why: 'In one answer the tutor writes its reply, an English translation and any correction. Juggling all three, the small model often let a mistake slip, so when no correction comes back, a separate checker reads the learner\'s last sentence again. It is told to let fillers, false starts and likely transcription slips pass, and to flag only real grammar or word choice mistakes.',
+          why: 'In one answer the tutor writes its reply, an English translation and any correction. Juggling all three, the small model often let a mistake slip, so when no correction comes back, a separate checker reads the learner’s last sentence again. It is told to let fillers, false starts and likely transcription slips pass, and to flag only real grammar or word choice mistakes.',
           tradeoff: 'Every turn without a correction costs one more call to the model, and giving the learner the benefit of the doubt means some real mistakes still go unmarked.',
         },
         {
@@ -88,7 +88,7 @@ export default defineProject({
       {
         title: 'Cosine and EXO Labs Track Winner - On-Device Agent Hackathon',
         prizes: ['Cosine Track Winner', 'EXO Labs Track Winner'],
-        description: 'OffBabel won two of the event\'s tracks, Cosine and EXO Labs.',
+        description: 'OffBabel won two of the event’s tracks, Cosine and EXO Labs.',
       },
     ],
   },

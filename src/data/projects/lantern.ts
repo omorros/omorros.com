@@ -14,7 +14,7 @@ export default defineProject({
     thumbnail: { src: '/images/lantern/team-veed.jpg', alt: 'The three Lantern teammates with their arms around each other under the VEED neon sign' },
     cardImage: { src: '/images/lantern/team-veed.jpg', alt: 'The three Lantern teammates with their arms around each other under the VEED neon sign' },
     photos: [
-      { src: '/images/lantern/presenting.jpg', alt: "Presenting Lantern beside a screen showing photos of a building's rooms" },
+      { src: '/images/lantern/presenting.jpg', alt: 'Presenting Lantern beside a screen showing photos of a building’s rooms' },
       { src: '/images/lantern/team-building.jpg', alt: 'The team building Lantern around a table of laptops and drinks' },
       { src: '/images/lantern/h-company.jpg', alt: 'With Abai, a friend from H Company who was at the hackathon, both giving a thumbs up' },
       { src: '/images/lantern/working.jpg', alt: 'Working on Lantern on a laptop during the hackathon' },

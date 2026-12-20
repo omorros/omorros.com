@@ -32,7 +32,7 @@ test('the wins run overall first, then tracks, then public votes', () => {
 })
 
 test('a better prize outranks more prizes and a newer date', () => {
-  const vote = win('Vote', '2026-10-10', ["People's Choice"])
+  const vote = win('Vote', '2026-10-10', ['People’s Choice'])
   const tracks = win('Tracks', '2026-09-01', ['Cosine Track Winner', 'EXO Labs Track Winner'])
   const overall = win('Overall', '2026-01-01', ['Overall Winner'])
   assert.deepEqual(titles(winsRanking([vote, tracks, overall])), ['Overall', 'Tracks', 'Vote'])
@@ -55,7 +55,7 @@ test('prizes are joined with "and", and a shared track ending is said once', () 
   assert.equal(prizeLine(named('Lantern')), 'Overall Winner and Best Use of fal')
   assert.equal(prizeLine(named('OffBabel')), 'Cosine and EXO Labs Track Winner')
   assert.equal(prizeLine(named('Basket')), 'Track Winner')
-  assert.equal(prizeLine(named('Hamyway City')), "People's Choice")
+  assert.equal(prizeLine(named('Hamyway City')), 'People’s Choice')
   assert.equal(prizeLine(win('Mixed', '2026-01-01', ['Cosine Track Winner', 'Best Use of fal'])), 'Cosine Track Winner and Best Use of fal')
   assert.equal(prizeLine(win('None', '2026-01-01', [])), '')
 })

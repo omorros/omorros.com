@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { PLACEHOLDER_IMAGE, cardImage, eventName, factsCells, shareImage } from '../../src/data/projects/derive.ts'
+import { PLACEHOLDER_IMAGE, awardLines, awardTitle, cardImage, eventName, factsCells, shareImage } from '../../src/data/projects/derive.ts'
 import type { Project } from '../../src/data/projects/schema.ts'
 import truevoice from '../../src/data/projects/truevoice.ts'
 import lantern from '../../src/data/projects/lantern.ts'
 import snapshelf from '../../src/data/projects/snapshelf.ts'
 import universityLibrarySystem from '../../src/data/projects/university-library-system.ts'
 import bkShoot from '../../src/data/projects/bk-shoot.ts'
+import offbabel from '../../src/data/projects/offbabel.ts'
 
 // Which image a project shows when it has some of them but not all, and the
 // cells of its facts grid.
@@ -62,14 +63,43 @@ test('the result names the prizes when there are any', () => {
   assert.equal(factsCells(won).find((c) => c.label === 'Result')?.value, 'Overall Winner and Best Use of fal')
 })
 
-test('with no prizes, the result names every award by its title', () => {
+test('with no prizes, the result names the first award only, its dash printed as a comma', () => {
   assert.equal(
     factsCells(bkShoot).find((c) => c.label === 'Result')?.value,
-    'Honourable Mention - 12th Planter de Sondeigs i Experiments and Young Photonics Congress - ICFO',
+    'Honourable Mention, 12th Planter de Sondeigs i Experiments',
   )
   assert.equal(factsCells(universityLibrarySystem).find((c) => c.label === 'Result')?.value, 'Distinction Grade (80%)')
   const none = project({ story: { facts: [] } }, { date: '2026-04' })
   assert.equal(factsCells(none).find((c) => c.label === 'Result'), undefined)
+})
+
+test("an award's title prints its dash as a comma", () => {
+  assert.equal(awardTitle({ title: 'Young Photonics Congress - ICFO', description: '' }), 'Young Photonics Congress, ICFO')
+  assert.equal(awardTitle({ title: 'Distinction Grade (80%)', description: '' }), 'Distinction Grade (80%)')
+})
+
+test('under the grid, the first award is its description and a further award without prizes is named first', () => {
+  assert.deepEqual(awardLines(bkShoot), [
+    'Menci\u00f3 4 in the 3rd and 4th ESO category on 28 May 2021, shared with Alejandro Nu\u00f1ez Navarro, \u201cfor combining statistics, Big Data, artificial intelligence and programming with sport\u201d.',
+    'Young Photonics Congress, ICFO: Took part with BK-Shoot on 12 April 2021 and received the congress diploma.',
+  ])
+  assert.deepEqual(awardLines(universityLibrarySystem), ['Marked at 80 percent, a First-Class grade.'])
+})
+
+test('hackathon awards with prizes keep their description alone, however many there are', () => {
+  assert.deepEqual(
+    awardLines(lantern),
+    (lantern.caseStudy.awards ?? []).map((a) => a.description),
+  )
+  assert.deepEqual(awardLines(offbabel), ['OffBabel won two of the event\u2019s tracks, Cosine and EXO Labs.'])
+  const won = project({
+    awards: [
+      { title: 'Overall Winner - Hack', description: 'First place.', prizes: ['Overall Winner'] },
+      { title: 'Best Use of fal', description: 'Best use of fal.', prizes: ['Best Use of fal'] },
+      { title: 'Finalist', description: '' },
+    ],
+  })
+  assert.deepEqual(awardLines(won), ['First place.', 'Best use of fal.'])
 })
 
 test('the facts grid ends with the report and the dataset, when a project has them', () => {
