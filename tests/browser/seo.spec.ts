@@ -85,13 +85,21 @@ test('Home describes Oriol for search engines, with his photo', async ({ page })
   expect((await page.request.get('/images/oriol-home.jpg')).status()).toBe(200)
 })
 
-test('/projects lists its projects for search engines, in page order', async ({ page }) => {
-  await page.goto('/projects', { waitUntil: 'domcontentloaded' })
-  const blocks = await page.locator('script[type="application/ld+json"]').allTextContents()
-  const list = blocks.flatMap((b) => JSON.parse(b)['@graph'] ?? []).find((n: { '@type': string }) => n['@type'] === 'ItemList')
-  const urls = list.itemListElement.map((e: { item: { url: string } }) => e.item.url)
-  for (const p of groups.featured) expect(urls).toContain(`${SITE}/projects/${p.slug}`)
-})
+// A listing page's structured data names every item the page links to, once
+// each, and nothing else.
+for (const path of ['/projects', '/hackathons', '/journal']) {
+  test(`${path} lists what it shows for search engines`, async ({ page }) => {
+    await page.goto(path, { waitUntil: 'domcontentloaded' })
+    const shown = await page
+      .locator('main a[href^="/projects/"], main a[href^="/journal/"]')
+      .evaluateAll((as) => [...new Set(as.map((a) => a.getAttribute('href')))])
+    const blocks = await page.locator('script[type="application/ld+json"]').allTextContents()
+    const list = blocks.flatMap((b) => JSON.parse(b)['@graph'] ?? []).find((n: { '@type': string }) => n['@type'] === 'ItemList')
+    expect(list.numberOfItems).toBe(shown.length)
+    const urls = list.itemListElement.map((e: { item: { url: string } }) => e.item.url)
+    expect([...urls].sort()).toEqual(shown.map((href) => `${SITE}${href}`).sort())
+  })
+}
 
 for (const project of projects) {
   test(`${project.title}: structured data carries the story`, async ({ page }) => {

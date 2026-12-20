@@ -27,12 +27,18 @@ export const metadata = createPageMetadata({
   path: '/projects',
 })
 
+// Search engines get every project the page links to, once each, in the
+// order the page first shows it: the plates, then the wins that have no plate
+// here, then the more projects list. The wins rows link every hackathon build,
+// so the list would otherwise leave out builds a reader can open from here.
+const listed = [...new Set([...groups.featured, ...winsRanking(hackathonProjects), ...groups.more])]
+
 const projectsJsonLd = getCollectionJsonLd({
   name: 'Projects by Oriol Morros',
   description,
   path: '/projects',
   itemType: 'SoftwareSourceCode',
-  items: [...groups.featured, ...groups.more].map(listItem),
+  items: listed.map(listItem),
 })
 
 // Two plates across the 960px column from 640px up, one full width below.
