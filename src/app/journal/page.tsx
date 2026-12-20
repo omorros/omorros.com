@@ -1,8 +1,6 @@
-import Image from 'next/image'
-import Link from 'next/link'
-import { ChevronRight } from 'lucide-react'
-import { Container, Lead, Spacer, Title } from '@/components/site/ui'
 import { JsonLd } from '@/components/site/JsonLd'
+import { Plate, PlateImage } from '@/components/site/Plate'
+import { Column, PageTitle, Wide } from '@/components/site/ui'
 import { journal } from '@/data/journal'
 import { createPageMetadata } from '@/lib/metadata'
 import { getCollectionJsonLd } from '@/lib/structured-data'
@@ -28,52 +26,41 @@ const journalJsonLd = getCollectionJsonLd({
   })),
 })
 
+// The stories as square plates, three across in the 960px column, each with
+// its title and its line under it. On phones they stack.
 export default function JournalPage() {
   return (
-    <main className="pb-8">
+    <main className="pt-16 sm:pt-[110px]">
       <JsonLd data={journalJsonLd} />
-      <Container>
-        <Spacer size="xl" />
+      <Column>
+        <PageTitle>Journal</PageTitle>
+        <p className="mt-[.5em]">
+          Life away from the keyboard: basketball, social media, hosting a hackathon, and whatever else feels worth
+          telling.
+        </p>
+      </Column>
 
-        <Title>Journal</Title>
-
-        <Spacer size="lg" />
-
-        <Lead>
-          Life away from the keyboard: basketball, social media, hosting a
-          hackathon, and whatever else feels worth telling.
-        </Lead>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-12 mt-16 mb-32">
-          {journal.map((e) => (
-            <Link key={e.slug} href={`/journal/${e.slug}`} className="group block">
-              <div className="relative overflow-hidden rounded-lg shadow-lg aspect-square group-hover:shadow-xl transition-shadow">
-                <Image
-                  src={e.cardImage}
-                  alt={e.title}
-                  fill
-                  quality={90}
-                  sizes="(min-width: 1024px) 368px, (min-width: 640px) 264px, calc(100vw - 48px)"
-                  className="object-cover"
-                  style={{ objectPosition: e.cardFocus }}
-                />
-              </div>
-              <div className="mt-3">
-                <p className="font-semibold text-gray-900 group-hover:text-blue-500 transition-colors">
-                  {e.title}
-                  <ChevronRight
-                    className="inline w-4 h-4 ml-1 align-[-2px]"
-                    aria-hidden="true"
-                  />
-                </p>
-                {e.tagline && (
-                  <p className="text-sm text-gray-700">{e.tagline}</p>
-                )}
-              </div>
-            </Link>
-          ))}
-        </div>
-      </Container>
+      <Wide className="mt-11 grid gap-y-10 sm:mt-16 sm:grid-cols-3 sm:gap-x-9 sm:gap-y-12">
+        {journal.map((e, i) => (
+          <Plate
+            key={e.slug}
+            href={`/journal/${e.slug}`}
+            media={
+              <PlateImage
+                src={e.cardImage}
+                alt={e.title}
+                aspect="1/1"
+                sizes="(min-width: 1008px) 296px, (min-width: 640px) calc((100vw - 120px) / 3), calc(100vw - 48px)"
+                focus={e.cardFocus}
+                priority={i === 0}
+              />
+            }
+          >
+            <p className="plate-name">{e.title}</p>
+            {e.tagline && <p className="mt-0.5 text-muted">{e.tagline}</p>}
+          </Plate>
+        ))}
+      </Wide>
     </main>
   )
 }
