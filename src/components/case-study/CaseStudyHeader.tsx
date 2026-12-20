@@ -19,12 +19,18 @@ function FactValue({ cell }: { cell: FactCell }) {
     ))
   }
   if (cell.url) {
+    // The last word and the arrow never part, so the arrow cannot end up
+    // alone on a line.
+    const cut = cell.value.lastIndexOf(' ') + 1
     return (
       <a href={cell.url} target="_blank" rel="noopener noreferrer" className={LINK}>
-        {cell.value}
-        {/* Inline-block keeps the underline off the arrow. */}
-        <span aria-hidden="true" className="ml-[.25em] inline-block">
-          ↗
+        {cell.value.slice(0, cut)}
+        <span className="whitespace-nowrap">
+          {cell.value.slice(cut)}
+          {/* Inline-block keeps the underline off the arrow. */}
+          <span aria-hidden="true" className="ml-[.25em] inline-block">
+            ↗
+          </span>
         </span>
       </a>
     )

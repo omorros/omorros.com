@@ -55,7 +55,7 @@ export function ZoomImage({
       />
       {open && (
         <div
-          className="fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center bg-bg/95 p-4 sm:p-8"
+          className="fixed inset-0 z-50 flex cursor-zoom-out items-center justify-center bg-bg p-4 sm:p-8"
           onClick={() => setOpen(false)}
           role="dialog"
           aria-modal="true"

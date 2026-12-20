@@ -1,0 +1,187 @@
+import { expect, test, type Locator, type Page } from '@playwright/test'
+import { journal } from '@/data/journal'
+import { projects, type Project } from '@/data/projects'
+import { PHONE, sidewaysScroll } from './helpers'
+
+// The case study page, the Journal index and the Journal story, as the
+// rebrand draws them.
+
+const facts = (page: Page) => page.locator('main header dl > div')
+
+// How many cells sit on the grid's first row.
+async function perRow(cells: Locator) {
+  const tops = await cells.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)))
+  return tops.filter((t) => t === tops[0]).length
+}
+
+const intersects = (a: DOMRect, b: DOMRect) =>
+  !(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top)
+
+const after = <T,>(list: T[], item: T) => list[(list.indexOf(item) + 1) % list.length]
+
+const bySlug = (slug: string) => projects.find((p) => p.slug === slug) as Project
+
+test.describe('the case study header', () => {
+  test("TrueVoice's facts read event, when, result, team, stack and code, three across", async ({ page }) => {
+    await page.goto('/projects/truevoice')
+    await expect(facts(page).locator('dt')).toHaveText(['Event', 'When', 'Result', 'Team', 'Stack', 'Code'])
+    expect(await perRow(facts(page))).toBe(3)
+    const code = facts(page).filter({ hasText: 'Code' }).getByRole('link', { name: 'GitHub' })
+    await expect(code).toHaveAttribute('target', '_blank')
+    await expect(facts(page).filter({ hasText: 'Code' })).toContainText('↗')
+    await expect(facts(page).filter({ hasText: 'Team' }).getByRole('link')).toHaveCount(2)
+  })
+
+  test('on a phone the facts sit two across', async ({ browser }) => {
+    const page = await browser.newPage(PHONE)
+    await page.goto('/projects/truevoice')
+    expect(await perRow(facts(page))).toBe(2)
+    expect(await sidewaysScroll(page)).toBe(0)
+    await page.close()
+  })
+
+  test("Basket shows its award's description under the grid", async ({ page }) => {
+    await page.goto('/projects/basket')
+    await expect(page.locator('main header')).toContainText(
+      "First place in the prize for the best use of Tavily's search API.",
+    )
+  })
+
+  test('the insight line is not shown', async ({ page }) => {
+    await page.goto('/projects/truevoice')
+    await expect(page.getByText(bySlug('truevoice').caseStudy.story.insight)).toHaveCount(0)
+  })
+
+  test("SnapShelf links its test set once, from the story's own fact", async ({ page }) => {
+    await page.goto('/projects/snapshelf')
+    const url = bySlug('snapshelf').caseStudy.dataset!.url
+    await expect(page.locator(`main header a[href="${url}"]`)).toHaveCount(1)
+  })
+
+  test('no case study header prints a middot', async ({ page }) => {
+    for (const p of projects) {
+      await page.goto(`/projects/${p.slug}`)
+      expect(await page.locator('main header').innerText(), p.slug).not.toContain('·')
+    }
+  })
+})
+
+test.describe('the case study body', () => {
+  test('the story sections come in order, with the diagram under How it works', async ({ page }) => {
+    await page.goto('/projects/truevoice')
+    const story = bySlug('truevoice').caseStudy.story
+    const expected = [
+      'Why it matters',
+      'How it works',
+      'Decisions we made',
+      story.moment!.title,
+      ...(story.limits ? ["What it isn't"] : []),
+    ]
+    const headings = await page.locator('main h2').allInnerTexts()
+    expect(headings.filter((h) => expected.includes(h))).toEqual(expected)
+  })
+
+  test('the page ends with the next project, and the last one wraps to the first', async ({ page }) => {
+    for (const p of [projects[0], projects[projects.length - 1]]) {
+      await page.goto(`/projects/${p.slug}`)
+      const next = after(projects, p)
+      const line = page.getByText('Next project:')
+      await expect(line).toHaveText(`Next project: ${next.title}`)
+      await expect(line.getByRole('link')).toHaveAttribute('href', `/projects/${next.slug}`)
+    }
+  })
+
+  test('data tables use old-style tabular figures and no boxes', async ({ page }) => {
+    await page.goto('/projects/snapshelf')
+    const cell = page.locator('main table td').first()
+    expect(await cell.evaluate((td) => getComputedStyle(td).fontVariantNumeric)).toContain('oldstyle-nums')
+    expect(await page.locator('main table').evaluate((t) => getComputedStyle(t).borderTopWidth)).toBe('0px')
+  })
+
+  test('a clip plays once and never loops', async ({ page }) => {
+    await page.goto('/projects/bk-shoot')
+    const video = page.locator('main video').first()
+    expect(await video.evaluate((v: HTMLVideoElement) => v.loop)).toBe(false)
+    expect(await video.evaluate((v: HTMLVideoElement) => v.controls)).toBe(true)
+  })
+})
+
+test.describe('the Journal', () => {
+  test('/journal shows three square plates, one per story', async ({ page }) => {
+    await page.goto('/journal')
+    const plates = page.locator('main a.plate')
+    await expect(plates).toHaveCount(journal.length)
+    for (const e of journal) await expect(page.locator(`main a[href="/journal/${e.slug}"]`)).toContainText(e.title)
+    const boxes = await plates.locator('img').evaluateAll((imgs) =>
+      imgs.map((i) => i.parentElement!.getBoundingClientRect().toJSON() as DOMRect),
+    )
+    for (const b of boxes) expect(Math.abs(b.width - b.height)).toBeLessThan(2)
+    expect(new Set(boxes.map((b) => Math.round(b.top))).size).toBe(1)
+  })
+
+  test('on a phone the plates stack', async ({ browser }) => {
+    const page = await browser.newPage(PHONE)
+    await page.goto('/journal')
+    const tops = await page.locator('main a.plate').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top))
+    expect(new Set(tops.map(Math.round)).size).toBe(journal.length)
+    expect(await sidewaysScroll(page)).toBe(0)
+    await page.close()
+  })
+})
+
+test.describe('a Journal story', () => {
+  const titleSticker = (page: Page) => page.locator('[data-sticker="title"]')
+  const marginStickers = (page: Page) => page.locator('[data-sticker="margin"]')
+
+  test('at 1280 the title sticker shows and no margin sticker covers a photo', async ({ page }) => {
+    await page.goto('/journal/eat-hack')
+    await expect(titleSticker(page)).toBeVisible()
+    await expect(marginStickers(page)).toHaveCount(journal[0].stickers!.length)
+    for (const s of await marginStickers(page).all()) await expect(s).toBeVisible()
+    const stickers = await marginStickers(page).evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as DOMRect))
+    const media = await page
+      .locator('main figure img, main figure video, main figure button')
+      .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as DOMRect))
+    expect(media.length).toBeGreaterThan(0)
+    for (const s of stickers) for (const m of media) expect(intersects(s, m)).toBe(false)
+  })
+
+  test('on a phone only the title sticker shows', async ({ browser }) => {
+    const page = await browser.newPage(PHONE)
+    await page.goto('/journal/eat-hack')
+    await expect(titleSticker(page)).toBeVisible()
+    for (const s of await marginStickers(page).all()) await expect(s).toBeHidden()
+    expect(await sidewaysScroll(page)).toBe(0)
+    await page.close()
+  })
+
+  test('the video only plays once its button is pressed', async ({ page }) => {
+    await page.goto('/journal/eat-hack')
+    const video = page.locator('main video')
+    await video.scrollIntoViewIfNeeded()
+    await page.waitForTimeout(1500)
+    expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true)
+    await page.getByRole('button', { name: 'Play EAT HACK video' }).click()
+    // Playing has started once the video is no longer paused, even while the
+    // first seconds are still on their way.
+    await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(false)
+  })
+
+  test('each story ends with the next one, and the last wraps to the first', async ({ page }) => {
+    for (const e of [journal[0], journal[journal.length - 1]]) {
+      await page.goto(`/journal/${e.slug}`)
+      const next = after(journal, e)
+      const line = page.getByText('Next story:')
+      await expect(line).toHaveText(`Next story: ${next.title}`)
+      await expect(line.getByRole('link')).toHaveAttribute('href', `/journal/${next.slug}`)
+    }
+  })
+
+  test('photos in a pair line up at the same height', async ({ page }) => {
+    await page.goto('/journal/basketball')
+    const heights = await page
+      .locator('main figure img')
+      .evaluateAll((imgs) => imgs.slice(0, 2).map((i) => Math.round(i.getBoundingClientRect().height)))
+    expect(Math.abs(heights[0] - heights[1])).toBeLessThanOrEqual(1)
+  })
+})
