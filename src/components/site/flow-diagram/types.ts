@@ -1,38 +1,57 @@
 // Types for a flow diagram. Each project's diagram declares its own tones
-// (what travels along the lines and the colour it takes), boxes and lines,
-// and optionally the modes a visitor can switch between and shaded zones.
+// (what travels along the lines, drawn as a short bar for words and a dot for
+// everything else), boxes and lines, and optionally the modes a visitor can
+// switch between, shaded zones and its own phone layout.
 
-export type Swatch = 'grey' | 'blue' | 'violet' | 'amber' | 'green' | 'rose'
+// The mark that travels a line: a short bar when the line carries words, a
+// dot for everything else.
+export type Mark = 'bar' | 'dot'
+
+// Text that can differ by mode: one string for every mode, or one per mode.
+// A mode left out of the record shows nothing.
+export type ByMode<M extends string> = string | Partial<Record<M, string>>
 
 export interface FlowNode<N extends string = string, T extends string = string, M extends string = string> {
   id: N
   label: string
-  note: string
-  // Small technical detail: formats, models, limits.
+  // What the box does, in one line. It shows in the box under the label, and
+  // the narration reads it when the box has no sentence of its own (say).
+  note: ByMode<NoInfer<M>>
+  // Small technical detail: formats, models, limits. The narration prints it
+  // in monospace after the sentence.
   detail?: string
-  // Steps inside the box that light up in turn.
+  // Steps inside the box that appear in turn once the moment reaches it.
   steps?: string[]
-  // What the box shows when the scene reaches it. A box shared by several
+  // What the box shows when the moment reaches it. A box shared by several
   // modes can show something different in each, and nothing in a mode it
   // leaves out.
-  live?: string | Partial<Record<NoInfer<M>, string>>
-  // Colour the box lights up in. Without one it lights up grey.
+  live?: ByMode<NoInfer<M>>
+  // The whole narration sentence for the step this box arrives in. When
+  // several boxes arrive together, one sentence on one of them covers all.
+  say?: ByMode<NoInfer<M>>
+  // What travels out of the box. Without one its lines carry a dot.
   tone?: NoInfer<T>
-  // Position on a left to right grid (up to 5 columns and 3 rows); phones
-  // read it top to bottom.
+  // Position on a left to right grid (up to 5 columns and 3 rows). Phones
+  // turn it on its side, so columns become rows.
   col: number
   row: number
-  // A third-party service rather than something the project built.
+  // A third-party service rather than something the project built: drawn
+  // with a dashed outline.
   service?: boolean
+  // The box the story turns on: drawn with a slightly heavier edge.
+  focal?: boolean
+  // The step this box arrives in waits for the reader. Autoplay stops before
+  // it, and this text becomes the control that plays it.
+  onRequest?: string
   // The modes this box belongs to. A box that lists none is in all of them.
   modes?: readonly NoInfer<M>[]
 }
 
-// A tab above the diagram. Picking it fades the boxes the mode does not use
-// and replays the scene along its path.
+// A word above the diagram. Picking it hides the boxes the mode does not use
+// and replays the path.
 export interface FlowMode {
   label: string
-  // One line under the tabs about what this mode is for.
+  // What the mode is for: the narration before the diagram plays.
   note?: string
 }
 
@@ -48,16 +67,27 @@ export type FlowEdge<N extends string = string, T extends string = string> =
   | readonly [NoInfer<N>, NoInfer<N>]
   | readonly [NoInfer<N>, NoInfer<N>, NoInfer<T>]
 
+// A cell on the phone grid, which reads top to bottom.
+export interface PhoneCell {
+  col: number
+  row: number
+}
+
 export interface Flow<N extends string = string, T extends string = string, M extends string = string> {
-  // Each tone's colour, and its legend label. Tones without a label stay out
-  // of the legend.
-  tones: Record<T, { swatch: Swatch; label?: string }>
-  // The modes, in tab order. Without them the diagram has no tabs.
+  // The mark each tone travels as.
+  tones: Record<T, { mark: Mark }>
+  // The modes, in the order their words show. Without them there are none.
   modes?: Record<M, FlowMode>
   nodes: readonly FlowNode<N, T, M>[]
   edges: readonly FlowEdge<N, T>[]
   zones?: readonly FlowZone<N>[]
-  caption: string
+  // Phone positions for boxes whose derived place reads badly. Without one,
+  // a box's column becomes its row on the phone and its row its place in it.
+  phone?: Partial<Record<NoInfer<N>, PhoneCell>>
+  // A sentence about the diagram as a whole, read before it plays. The key
+  // to solid and dashed boxes is printed by the diagram itself, so it never
+  // goes here.
+  caption?: string
 }
 
 // Checks a diagram where it is written: a line or tone pointing at a box or

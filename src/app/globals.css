@@ -153,44 +153,85 @@ html:not(.dark) .theme-to-light {
   }
 }
 
-/* Flow diagrams (FlowDiagram.tsx): a box takes its stream's colour when the
-   scene reaches it, its steps tick on in turn, and its live line appears. */
-[data-flow] [data-node],
-[data-flow] [data-zone] {
-  transition: border-color 0.4s ease, box-shadow 0.4s ease, opacity 0.3s ease;
+/* diagram: the system diagram on every case study (FlowDiagram.tsx). Boxes
+   and lines are ink; red marks only where the moment is: the box it has
+   reached and the line it is travelling. A box's inner steps and live text
+   wait, unseen but taking their space, until the moment reaches it, then
+   appear one after another and stay. */
+.flow-figure {
+  /* 1000px on desktop, wider than the text column and centred on it, and
+     the viewport less 24px a side below that. */
+  width: min(1000px, calc(100vw - 48px));
+  margin-left: calc(50% - min(500px, calc(50vw - 24px)));
 }
-/* Boxes and zones the picked mode does not use. */
-[data-flow] [data-dim='1'] {
-  opacity: 0.25;
+[data-flow] {
+  /* Phones: the grid on its side, its rows shared out over even tracks. */
+  grid-template-columns: repeat(var(--tracks), minmax(0, 1fr));
+  column-gap: 18px;
+  row-gap: 40px;
 }
-[data-flow] [data-node][data-on='1'] {
-  border-color: var(--tone);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 14%, transparent);
+@media (min-width: 640px) {
+  [data-flow] {
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    column-gap: clamp(24px, 3.9vw, 50px);
+  }
 }
-[data-flow] [data-step] {
-  transition: color 0.3s ease;
+[data-flow] [data-node] {
+  /* Narrow boxes break a long name with a hyphen rather than spill it. */
+  hyphens: auto;
+  hyphenate-limit-chars: 10 4 4;
+  overflow-wrap: anywhere;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
-[data-flow] [data-step][data-on='1'] {
-  color: rgb(var(--foreground));
+[data-flow] [data-node][data-service] {
+  border-style: dashed;
 }
-[data-flow] [data-step] [data-dot] {
-  transition: background-color 0.3s ease;
+[data-flow] [data-node][data-focal] {
+  box-shadow: inset 0 0 0 0.5px rgb(var(--ink));
 }
-[data-flow] [data-step][data-on='1'] [data-dot] {
-  background-color: var(--tone);
+[data-flow] [data-node][data-on] {
+  border-color: rgb(var(--red));
+  box-shadow: inset 0 0 0 1px rgb(var(--red));
 }
-[data-flow] [data-live] {
-  color: var(--tone);
-  /* The tone taken 40% of the way to the text colour: darker in light mode,
-     lighter in dark mode, so the 11px line reads at 4.5:1 or more on its box. */
-  color: color-mix(in srgb, var(--tone) 60%, rgb(var(--foreground)));
+/* Boxes, lines and zones the picked mode does not use keep their place. */
+[data-flow] [data-off] {
+  visibility: hidden;
+}
+[data-flow] [data-reveal] {
   opacity: 0;
-  transform: translateY(2px);
-  transition: opacity 0.4s ease 0.15s, transform 0.4s ease 0.15s;
+  transition: opacity 0.2s ease;
 }
-[data-flow] [data-node][data-on='1'] [data-live] {
+[data-flow] [data-seen] [data-reveal] {
   opacity: 1;
-  transform: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-flow] [data-seen] [data-reveal] {
+    transition-delay: calc(var(--i, 0) * 350ms);
+  }
+}
+[data-flow] .flow-base {
+  fill: none;
+  stroke: rgb(var(--line));
+  stroke-width: 1;
+  transition: stroke 0.2s ease;
+}
+[data-flow] .flow-head {
+  fill: rgb(var(--line));
+  transition: fill 0.2s ease;
+}
+[data-flow] [data-seen] .flow-base {
+  stroke: rgb(var(--ink));
+}
+[data-flow] [data-seen] .flow-head {
+  fill: rgb(var(--ink));
+}
+[data-flow] .flow-prog {
+  fill: none;
+  stroke: rgb(var(--red));
+  stroke-width: 1.5;
+}
+[data-flow] .flow-mark {
+  fill: rgb(var(--red));
 }
 
 @media (prefers-reduced-motion: reduce) {
