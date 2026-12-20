@@ -70,8 +70,8 @@ export default defineProject({
     },
     awards: [
       {
-        title: 'Best Use of Tavily, 1st place - Tokens LDN Multi-Agent Hackathon',
-        prizes: ['Best Use of Tavily, 1st place'],
+        title: 'Track Winner - Tokens LDN Multi-Agent Hackathon',
+        prizes: ['Track Winner'],
         description: "First place in the prize for the best use of Tavily's search API.",
       },
     ],

@@ -1,8 +1,9 @@
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import Image from 'next/image'
-import { A, Container, Spacer, Title } from '@/components/site/ui'
+import { Container, Spacer, Title } from '@/components/site/ui'
 import { JsonLd } from '@/components/site/JsonLd'
+import { Linked } from '@/components/site/Linked'
 import { VideoEmbed } from '@/components/site/VideoEmbed'
 import { ZoomImage } from '@/components/site/ZoomImage'
 import {
@@ -12,24 +13,6 @@ import {
 } from '@/data/journal'
 import { createPageMetadata } from '@/lib/metadata'
 import { getJournalEntryJsonLd } from '@/lib/structured-data'
-
-// Renders [text](url) in journal paragraphs as inline links.
-function withLinks(text: string) {
-  const parts = text.split(/\[([^\]]+)\]\(([^)]+)\)/g)
-  if (parts.length === 1) return text
-  const out: React.ReactNode[] = []
-  for (let i = 0; i < parts.length; i += 3) {
-    if (parts[i]) out.push(parts[i])
-    if (parts[i + 1] && parts[i + 2]) {
-      out.push(
-        <A key={i} href={parts[i + 2]}>
-          {parts[i + 1]}
-        </A>
-      )
-    }
-  }
-  return out
-}
 
 // Wide photos take a row on their own and the rest pair up. In a pair, each
 // photo's width follows its aspect ratio, so both end up the same height.
@@ -180,7 +163,7 @@ export default async function JournalEntryPage({ params }: PageProps) {
 
           <div className={`${entry.videoUrl ? 'mt-12' : 'mt-8'} space-y-6 max-w-measure text-lg text-gray-700 md:text-xl`}>
             {entry.body.map((paragraph, i) => (
-              <p key={i}>{withLinks(paragraph)}</p>
+              <p key={i}><Linked text={paragraph} /></p>
             ))}
           </div>
 
@@ -191,7 +174,7 @@ export default async function JournalEntryPage({ params }: PageProps) {
           {entry.bodyAfter && entry.bodyAfter.length > 0 && (
             <div className="mt-12 space-y-6 max-w-measure text-lg text-gray-700 md:text-xl">
               {entry.bodyAfter.map((paragraph, i) => (
-                <p key={i}>{withLinks(paragraph)}</p>
+                <p key={i}><Linked text={paragraph} /></p>
               ))}
             </div>
           )}

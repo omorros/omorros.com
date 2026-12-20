@@ -200,6 +200,9 @@ export function projectProblems(groups: Record<string, Project[]>, hackathons: P
     if (cs.videoUrl && !cs.videoPoster) {
       problems.push(`"${p.slug}": videoUrl has no videoPoster; add the clip's first frame so the page shows it until the clip loads`)
     }
+    if (cs.cardVideoEnd && !cs.cardVideo) {
+      problems.push(`"${p.slug}": cardVideoEnd is set without a cardVideo; it is the clip's last frame, so add the clip or remove it`)
+    }
     const photos = cs.photos?.length ?? 0
     if (photos !== 0 && (photos < 2 || photos > 4)) {
       problems.push(`"${p.slug}": ${photos} photos; use two, three or four so the grid stays even`)

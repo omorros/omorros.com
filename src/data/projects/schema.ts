@@ -66,6 +66,9 @@ export interface CaseStudyMedia {
   // Optional short muted clip that loops on the card instead of a
   // static image. cardImage doubles as its poster frame.
   cardVideo?: string
+  // The clip's last frame as a still, shown instead of the clip under reduced
+  // motion and once it has played. Only with cardVideo.
+  cardVideoEnd?: string
   reportUrl?: string
   // A dataset the project published, linked under the description beside
   // the code. label is the link text ('View the test set on Hugging Face').

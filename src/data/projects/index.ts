@@ -19,17 +19,22 @@ import wikipediaScraper from './wikipedia-scraper'
 import universityLibrarySystem from './university-library-system'
 
 export type { CaseStudy, Img, Project, Story } from './schema'
+export type { FactCell } from './derive'
 export {
   allAwardsBadge,
   badge,
   cardImage,
   dateLabel,
+  eventAndPlace,
   eventName,
+  factsCells,
   glanceFacts,
   listItem,
   PLACEHOLDER_IMAGE,
+  prizeLine,
   prizes,
   shareImage,
+  winsRanking,
 } from './derive'
 
 // The table of contents. The order inside a group is the order on the page.

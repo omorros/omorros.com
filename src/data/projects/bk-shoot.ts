@@ -12,9 +12,10 @@ export default defineProject({
   caseStudy: {
     videoUrl: '/images/bk-shoot/testing.mp4',
     videoPoster: '/images/bk-shoot/testing-poster.jpg',
-    cardImage: { src: '/images/bk-shoot/mounted-board.jpg', alt: 'The BK-Shoot electronics fixed to a board: an Arduino, a Bluetooth module, an infrared sensor and a breadboard' },
+    cardImage: { src: '/images/bk-shoot/card-first.jpg', alt: 'A player driving to the basket in a sports hall, with the BK-Shoot stats on a tablet in the foreground' },
     cardFocus: 'center 35%',
-    cardVideo: '/images/bk-shoot/card.mp4',
+    cardVideo: '/images/bk-shoot/card-once.mp4',
+    cardVideoEnd: '/images/bk-shoot/card-last.jpg',
     photos: [
       { src: '/images/bk-shoot/breadboard.jpg', alt: 'An early breadboard prototype with its RGB LED glowing purple next to the Arduino and the Bluetooth module' },
       { src: '/images/bk-shoot/mounted-board.jpg', alt: 'The BK-Shoot electronics fixed to a board: an Arduino, a Bluetooth module, an infrared sensor and a breadboard' },

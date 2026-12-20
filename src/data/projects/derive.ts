@@ -1,8 +1,10 @@
+import { rangeLabel } from '@/lib/format'
 import type { Img, Project, Story } from './schema'
 
 // Values a project shows in more than one place, decided once: its card
-// image, badge, prizes, facts at a glance and share data. The case study's
-// hero and media sections read caseStudy directly (components/case-study).
+// image, badge, prizes and the order of the wins, facts at a glance and share
+// data. The case study's hero and media sections read caseStudy directly
+// (components/case-study).
 
 export const PLACEHOLDER_IMAGE = '/images/card-placeholder.svg'
 
@@ -69,6 +71,70 @@ export function eventAndPlace(p: Project) {
   if (!p.event) return undefined
   const [name, where] = p.event.split(' \u00b7 ')
   return `${name}, ${where}`
+}
+
+const TRACK = ' Track Winner'
+
+// Every prize on one line, joined with 'and': 'Overall Winner and Best Use of
+// fal'. When every prize is a track win, the ending is said once: 'Cosine and
+// EXO Labs Track Winner'. Empty when the project won nothing.
+export function prizeLine(p: Project): string {
+  const won = prizes(p)
+  if (won.length > 1 && won.every((w) => w.endsWith(TRACK))) {
+    return `${won.map((w) => w.slice(0, -TRACK.length)).join(' and ')}${TRACK}`
+  }
+  return won.join(' and ')
+}
+
+// Overall wins first, then track wins, then the rest, such as a public vote.
+function tier(p: Project) {
+  const won = prizes(p)
+  if (won.some((w) => w.includes('Overall'))) return 0
+  if (won.some((w) => w.includes('Track Winner'))) return 1
+  return 2
+}
+
+// The order the wins are listed in on /projects and /hackathons: by tier,
+// then more prizes first, then the newest. Worked out from the prizes, never
+// typed, so a new win finds its own place. Returns a new list.
+export function winsRanking(list: Project[]): Project[] {
+  const newer = (a: Project, b: Project) => (a.date === b.date ? 0 : a.date < b.date ? 1 : -1)
+  return [...list].sort((a, b) => tier(a) - tier(b) || prizes(b).length - prizes(a).length || newer(a, b))
+}
+
+// One cell in a case study's facts grid. A url links the value.
+export interface FactCell {
+  label: string
+  value: string
+  url?: string
+  // Only on the Team cell: each teammate, so their names can link one by one.
+  // value holds the same names as plain text.
+  team?: { name: string; url?: string }[]
+}
+
+// Names as a sentence lists them: 'Bill', 'Joan and Indigo', 'Ana, Ben and Cai'.
+function nameList(people: { name: string }[]) {
+  const names = people.map((m) => m.name)
+  return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names.join('')
+}
+
+// The facts grid under a case study's title, in order, each only when the
+// project has it: the event, when it was built, what it won, the team, the
+// story's own facts, then the code, the report and the dataset.
+export function factsCells(p: Project): FactCell[] {
+  const cs = p.caseStudy
+  const where = eventAndPlace(p)
+  const team = cs.story.team
+  return [
+    ...(where ? [{ label: 'Event', value: where }] : []),
+    { label: 'When', value: rangeLabel(p.date, p.endDate) },
+    ...(prizes(p).length > 0 ? [{ label: 'Result', value: prizeLine(p) }] : []),
+    ...(team && team.length > 0 ? [{ label: 'Team', value: nameList(team), team }] : []),
+    ...cs.story.facts,
+    ...(p.link ? [{ label: 'Code', value: 'GitHub', url: p.link }] : []),
+    ...(cs.reportUrl ? [{ label: 'Report', value: 'Read the report', url: cs.reportUrl }] : []),
+    ...(cs.dataset ? [{ label: 'Data', value: cs.dataset.label, url: cs.dataset.url }] : []),
+  ]
 }
 
 // The at a glance strip: the event and what it won come from the project, so
