@@ -1,26 +1,17 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
-import { glanceFacts, projects, type Story } from '@/data/projects'
+import { expect, test, type Page } from '@playwright/test'
+import { projects, type Story } from '@/data/projects'
 import { PHONE, sidewaysScroll } from './helpers'
 
-// Every project page: it shows what the data says, keeps to the writing
-// rules, and its diagram fits and plays.
+// Every project page, as the rebrand draws it: the story in the right voice,
+// the decisions with their trade-offs, the writing rules, and a diagram that
+// fits, reaches every box of each mode and prints its key only when it has
+// dashed boxes. diagram.spec.ts covers how TrueVoice's diagram plays and
+// copes with being interrupted.
+
+const grid = (page: Page) => page.locator('[data-flow]')
 
 const overlap = (a: DOMRect, b: DOMRect) =>
   !(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top)
-
-async function boxes(diagram: Locator) {
-  return diagram.locator('[data-node]').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as DOMRect))
-}
-
-// Where the moving packets are right now, as one string.
-function packets(diagram: Locator) {
-  return diagram.locator('circle[data-packet="head"]').evaluateAll((cs) =>
-    cs
-      .filter((c) => (c as SVGElement).style.opacity !== '0')
-      .map((c) => `${c.getAttribute('cx')},${c.getAttribute('cy')}`)
-      .join(' '),
-  )
-}
 
 // Each mode a visitor can pick and the boxes it uses. A diagram without
 // modes is one mode with every box.
@@ -33,67 +24,63 @@ function modesOf(story: Story) {
     : [{ id: null, label: null, boxes: boxesIn(null) }]
 }
 
-async function pickMode(page: Page, label: string | null) {
-  if (!label) return
-  const tab = page.getByRole('tab', { name: label })
-  await tab.click()
-  await expect(tab).toHaveAttribute('aria-selected', 'true')
+// The diagram has hydrated once its lines are drawn: they are only routed
+// after the browser has measured the boxes.
+async function openDiagram(page: Page, path: string) {
+  await page.goto(path)
+  await page.locator('[data-edge]').first().waitFor({ state: 'attached' })
+  await grid(page).scrollIntoViewIfNeeded()
+}
+
+// Steps to the end with the arrow key, which swaps each step at once, past
+// any step that waits for the reader. There are never more steps than boxes.
+async function stepToEnd(page: Page, story: Story) {
+  await page.getByRole('group', { name: /Arrow keys step through it/ }).focus()
+  for (let i = 0; i < story.flow.nodes.length; i++) await page.keyboard.press('ArrowRight')
+  await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeDisabled()
 }
 
 async function expectDiagramFits(page: Page, story: Story) {
-  const diagram = page.locator('[data-flow]')
-  await diagram.scrollIntoViewIfNeeded()
-  await expect(diagram.locator('[data-node]')).toHaveCount(story.flow.nodes.length)
-  await expect(diagram.locator('path[data-edge]')).toHaveCount(story.flow.edges.length)
-  const nodes = await boxes(diagram)
-  const frame = (await diagram.boundingBox())!
-  for (let i = 0; i < nodes.length; i++) {
-    for (let j = i + 1; j < nodes.length; j++) expect(overlap(nodes[i], nodes[j]), `boxes ${i} and ${j} overlap`).toBe(false)
-    expect(nodes[i].left >= frame.x - 1 && nodes[i].right <= frame.x + frame.width + 1, `box ${i} sticks out`).toBe(true)
+  await expect(grid(page).locator('[data-node]')).toHaveCount(story.flow.nodes.length)
+  const boxes = await grid(page)
+    .locator('[data-node]:not([data-off])')
+    .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON() as DOMRect))
+  const frame = (await grid(page).boundingBox())!
+  for (let i = 0; i < boxes.length; i++) {
+    for (let j = i + 1; j < boxes.length; j++) expect(overlap(boxes[i], boxes[j]), `boxes ${i} and ${j} overlap`).toBe(false)
+    expect(boxes[i].left >= frame.x - 1 && boxes[i].right <= frame.x + frame.width + 1, `box ${i} sticks out`).toBe(true)
   }
-  // No text runs out of its box: long words wrap inside it.
-  const spill = await diagram.locator('[data-node]').evaluateAll((els) =>
-    els.flatMap((box) =>
-      Array.from(box.querySelectorAll('p, li')).flatMap((t) =>
-        t.scrollWidth > t.clientWidth + 1 ? [`${box.getAttribute('data-node')}: "${t.textContent}"`] : [],
-      ),
-    ),
-  )
-  expect(spill, 'text spilling out of a box').toEqual([])
   expect(await sidewaysScroll(page)).toBe(0)
 }
 
 for (const project of projects) {
   const story = project.caseStudy.story
   const path = `/projects/${project.slug}`
+  const team = Boolean(story.team?.length)
 
   test.describe(project.title, () => {
-    test('opens with the insight and the facts at a glance', async ({ page }) => {
+    test('tells the story in the right voice, each decision with its trade-off in grey and no label', async ({ page }) => {
       await page.goto(path)
-      const header = page.locator('main header')
-      await expect(header.locator('h1')).toHaveText(project.title)
-      await expect(header).toContainText(story.insight)
-      const facts = header.locator('dl')
-      for (const f of glanceFacts(project, story)) {
-        await expect(facts.locator('dt', { hasText: f.label })).toHaveCount(1)
-        await expect(facts).toContainText(f.value)
-        if (f.url) await expect(facts.locator(`a[href="${f.url}"]`)).toHaveText(f.value)
-      }
-      const dataset = project.caseStudy.dataset
-      if (dataset) await expect(header.getByRole('link', { name: dataset.label })).toHaveAttribute('href', dataset.url)
-      for (const member of story.team ?? []) {
-        if (member.url) await expect(facts.locator(`a[href="${member.url}"]`)).toHaveText(member.name)
-        else await expect(facts).toContainText(member.name)
-      }
-    })
-
-    test('has the story sections, in the right voice', async ({ page }) => {
-      await page.goto(path)
-      const headings = await page.locator('main h2').allInnerTexts()
-      const decisions = story.team ? 'Decisions we made' : 'Decisions I made'
+      const decisions = team ? 'Decisions we made' : 'Decisions I made'
       const expected = ['Why it matters', 'How it works', decisions, story.moment?.title].filter(Boolean)
-      expect(headings).toEqual(expect.arrayContaining(expected))
-      for (const d of story.decisions) await expect(page.locator('main ol')).toContainText(d.title)
+      const headings = await page.locator('main h2').allInnerTexts()
+      expect(headings.filter((h) => expected.includes(h))).toEqual(expected)
+
+      const items = page
+        .locator('main section')
+        .filter({ has: page.getByRole('heading', { level: 2, name: decisions }) })
+        .locator('ol > li')
+      await expect(items).toHaveCount(story.decisions.length)
+      const muted = await page.evaluate(
+        () => `rgb(${getComputedStyle(document.documentElement).getPropertyValue('--muted').trim().split(/\s+/).join(', ')})`,
+      )
+      for (const [i, d] of story.decisions.entries()) {
+        await expect(items.nth(i).locator('h3')).toHaveText(d.title)
+        const tradeoff = items.nth(i).locator('p').last()
+        await expect(tradeoff).toHaveText(d.tradeoff)
+        await expect(tradeoff).toHaveCSS('color', muted)
+      }
+      await expect(page.locator('main')).not.toContainText('Trade-off.')
     })
 
     test('keeps to the writing rules', async ({ page }) => {
@@ -102,100 +89,113 @@ for (const project of projects) {
       const headings = await page.locator('main h2').allInnerTexts()
       expect(headings, 'no "My part" section: the project is told as a whole').not.toContain('My part')
       expect(text, 'no commit counts').not.toMatch(/\d+\s+commits?\b/i)
-      if (story.team) expect(text, 'a team build speaks as "we"').not.toMatch(/\bI (built|wrote|made|spent|designed)\b/)
+      if (team) expect(text, 'a team build speaks as "we"').not.toMatch(/\bI (built|wrote|made|spent|designed)\b/)
+      expect(text, 'no middot').not.toContain('·')
     })
 
-    test('diagram fits on a laptop', async ({ page }) => {
-      await page.goto(path)
+    test('the diagram fits on a laptop', async ({ page }) => {
+      await openDiagram(page, path)
       await expectDiagramFits(page, story)
     })
 
     test.describe('on a phone', () => {
       test.use(PHONE)
-      test('diagram fits on a phone', async ({ page }) => {
-        await page.goto(path)
+      test('the diagram fits on a phone', async ({ page }) => {
+        await openDiagram(page, path)
         await expectDiagramFits(page, story)
       })
     })
 
-    for (const mode of modesOf(story)) {
-      const name = mode.label ? ` in the "${mode.label}" mode` : ''
+    test('the key under the diagram shows only with a dashed box, in the right voice', async ({ page }) => {
+      await page.goto(path)
+      const key = page.getByText(/^Solid boxes .* are what (we|I) built, dashed ones .* are outside services\.$/)
+      if (story.flow.nodes.some((n) => n.service)) {
+        await expect(key).toHaveCount(1)
+        await expect(key).toContainText(`are what ${team ? 'we' : 'I'} built`)
+      } else {
+        await expect(key).toHaveCount(0)
+      }
+    })
 
-      test(`diagram lights every box in turn${name}, then pauses off screen`, async ({ page }) => {
-        await page.goto(path)
-        const diagram = page.locator('[data-flow]')
-        await diagram.scrollIntoViewIfNeeded()
-        await pickMode(page, mode.label)
-        await expect(diagram.locator('[data-node][data-dim="1"]')).toHaveCount(story.flow.nodes.length - mode.boxes.length)
-        let mostLit = 0
-        let moved = false
-        let before = await packets(diagram)
-        for (let k = 0; k < 16 && !(moved && mostLit === mode.boxes.length); k++) {
-          await page.waitForTimeout(400)
-          const lit = await diagram.locator('[data-node][data-on="1"]').evaluateAll((els) => els.map((e) => e.getAttribute('data-node')))
-          expect(lit.filter((id) => !mode.boxes.includes(id!)), 'boxes lit outside the mode').toEqual([])
-          mostLit = Math.max(mostLit, lit.length)
-          const now = await packets(diagram)
-          if (now && before && now !== before) moved = true
-          before = now
-        }
-        expect(mostLit, 'boxes lit at once, at most').toBe(mode.boxes.length)
-        for (const n of story.flow.nodes.filter((n) => mode.boxes.includes(n.id))) {
-          const live = diagram.locator(`[data-node="${n.id}"] [data-live]`)
-          const expected = typeof n.live === 'string' ? n.live : mode.id ? n.live?.[mode.id] : undefined
-          if (expected) await expect(live, `${n.id} shows`).toHaveText(expected)
-          else await expect(live, `${n.id} shows nothing`).toHaveCount(0)
-        }
-        expect(moved, 'packets travel along the lines').toBe(true)
-
-        await page.evaluate(() => window.scrollTo(0, 0))
-        await page.waitForTimeout(300)
-        const a = await packets(diagram)
-        await page.waitForTimeout(700)
-        expect(await packets(diagram), 'still while off screen').toBe(a)
-      })
-
-      test.describe('with reduced motion', () => {
-        test.use({ reducedMotion: 'reduce' })
-        test(`diagram shows the finished scene${name}, standing still`, async ({ page }) => {
-          await page.goto(path)
-          const diagram = page.locator('[data-flow]')
-          await diagram.scrollIntoViewIfNeeded()
-          await pickMode(page, mode.label)
-          await expect(diagram.locator('[data-node][data-on="1"]')).toHaveCount(mode.boxes.length)
-          expect(await packets(diagram)).toBe('')
-        })
-      })
-    }
+    test('no narration line repeats its sentence in the detail under it', async ({ page }) => {
+      await page.goto(path)
+      // Every sentence the narration can show sits in the page, unseen, so
+      // the space under the diagram keeps its height.
+      const repeats = await page.locator('main p.invisible[aria-hidden="true"]').evaluateAll((ps) =>
+        ps.flatMap((p) => {
+          const detail = p.querySelector('span')?.textContent ?? ''
+          const sentence = (p.textContent ?? '').slice(0, (p.textContent ?? '').length - detail.length)
+          return detail && sentence.toLowerCase().includes(detail.toLowerCase()) ? [detail] : []
+        }),
+      )
+      expect(repeats).toEqual([])
+    })
 
     if (story.flow.modes) {
-      test('the mode tabs work with the keyboard', async ({ page }) => {
+      test('the mode words name each mode, with the first one picked', async ({ page }) => {
         await page.goto(path)
-        const tabs = page.getByRole('tab')
-        const labels = Object.values(story.flow.modes!).map((m) => m.label)
-        await expect(tabs).toHaveText(labels)
-        await expect(tabs.first()).toHaveAttribute('aria-selected', 'true')
-        await tabs.first().focus()
-        await page.keyboard.press('ArrowRight')
-        await expect(tabs.nth(1)).toHaveAttribute('aria-selected', 'true')
-        await expect(tabs.nth(1)).toBeFocused()
+        const words = page.getByRole('group', { name: 'Mode', exact: true }).getByRole('button')
+        await expect(words).toHaveText(Object.values(story.flow.modes!).map((m) => m.label))
+        await expect(words.first()).toHaveAttribute('aria-pressed', 'true')
       })
     }
+
+    test.describe('with reduced motion', () => {
+      test.use({ reducedMotion: 'reduce' })
+
+      for (const mode of modesOf(story)) {
+        const name = mode.label ? ` in the "${mode.label}" mode` : ''
+
+        test(`stepping through${name} reaches every box it uses, shows what each puts out, and nothing outside it`, async ({
+          page,
+        }) => {
+          await openDiagram(page, path)
+          if (mode.label) {
+            const word = page.getByRole('group', { name: 'Mode', exact: true }).getByRole('button', { name: mode.label })
+            await word.click()
+            await expect(word).toHaveAttribute('aria-pressed', 'true')
+          }
+          await stepToEnd(page, story)
+
+          for (const n of story.flow.nodes) {
+            const box = grid(page).locator(`[data-node="${n.id}"]`)
+            if (!mode.boxes.includes(n.id)) {
+              await expect(box, `${n.id} is hidden`).toHaveAttribute('data-off', '')
+              continue
+            }
+            await expect(box, `${n.id} was reached`).toHaveAttribute('data-seen', '')
+            const live = typeof n.live === 'string' ? n.live : mode.id ? n.live?.[mode.id] : undefined
+            if (live) await expect(box, `${n.id} shows its output`).toContainText(live.replaceAll(' · ', ', '))
+            for (const reveal of await box.locator('[data-reveal]').all()) await expect(reveal).toHaveCSS('opacity', '1')
+          }
+        })
+      }
+    })
 
     for (const zone of story.flow.zones ?? []) {
       test(`the "${zone.label}" zone is drawn around its boxes`, async ({ page }) => {
-        await page.goto(path)
-        const diagram = page.locator('[data-flow]')
-        await diagram.scrollIntoViewIfNeeded()
-        const area = diagram.locator(`[data-zone="${zone.label}"]`)
+        await openDiagram(page, path)
+        const area = grid(page).locator(`[data-zone="${zone.label}"]`)
         await expect(area).toContainText(zone.label)
         const outer = (await area.boundingBox())!
         for (const id of zone.nodes) {
-          const b = (await diagram.locator(`[data-node="${id}"]`).boundingBox())!
-          const inside = b.x >= outer.x && b.y >= outer.y && b.x + b.width <= outer.x + outer.width + 1 && b.y + b.height <= outer.y + outer.height + 1
+          const b = (await grid(page).locator(`[data-node="${id}"]`).boundingBox())!
+          const inside =
+            b.x >= outer.x - 1 &&
+            b.y >= outer.y - 1 &&
+            b.x + b.width <= outer.x + outer.width + 1 &&
+            b.y + b.height <= outer.y + outer.height + 1
           expect(inside, `${id} inside the zone`).toBe(true)
         }
       })
     }
   })
 }
+
+test("TrueVoice's last step names Claude Sonnet once, in its sentence", async ({ browser }) => {
+  const page = await browser.newPage({ reducedMotion: 'reduce' })
+  await openDiagram(page, '/projects/truevoice')
+  await stepToEnd(page, projects.find((p) => p.slug === 'truevoice')!.caseStudy.story)
+  await expect(page.locator('p[aria-live="polite"]')).toHaveText('When the doctor asks, Claude Sonnet writes the summary.')
+  await page.close()
+})

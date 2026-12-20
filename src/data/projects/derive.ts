@@ -1,9 +1,9 @@
 import { rangeLabel } from '@/lib/format'
-import type { Img, Project, Story } from './schema'
+import type { Img, Project } from './schema'
 
 // Values a project shows in more than one place, decided once: its card
-// image, badge, prizes and the order of the wins, facts at a glance and share
-// data. The case study's hero and media sections read caseStudy directly
+// image, prizes and the order of the wins, the facts grid and share data. The
+// case study's hero and media sections read caseStudy directly
 // (components/case-study).
 
 export const PLACEHOLDER_IMAGE = '/images/card-placeholder.svg'
@@ -20,40 +20,6 @@ export function cardImage(p: Project): Img {
     p.caseStudy.thumbnail ??
     p.caseStudy.screenshots?.[0] ?? { src: PLACEHOLDER_IMAGE, alt: p.title }
   )
-}
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-
-// 'Apr 2026' from '2026-04-18' or '2026-04', and '2021' from '2021'. A
-// non-breaking space keeps the month with its year when a card line wraps.
-function monthYear(date: string) {
-  const [year, month] = date.split('-')
-  return month ? `${MONTHS[Number(month) - 1]}\u00a0${year}` : year
-}
-
-// When the project was built, as pages show it: 'Apr 2026', or a range with
-// an en dash (\u2013) that names a shared year once, like the Work page:
-// 'Nov – Dec 2025', 'Dec 2025 – Apr 2026'.
-export function dateLabel(p: Pick<Project, 'date' | 'endDate'>) {
-  const start = monthYear(p.date)
-  if (!p.endDate || monthYear(p.endDate) === start) return start
-  const sameYear = p.date.slice(0, 4) === p.endDate.slice(0, 4)
-  const from = sameYear ? MONTHS[Number(p.date.slice(5, 7)) - 1] : start
-  return `${from} \u2013 ${monthYear(p.endDate)}`
-}
-
-// The line under a card's title and on its share image: its first award,
-// otherwise its event, then when it was built ('Overall Winner - Voice AI
-// Hack London · Apr 2026').
-export function badge(p: Project) {
-  return [p.caseStudy?.awards?.[0]?.title ?? p.event, dateLabel(p)].filter(Boolean).join(' · ')
-}
-
-// Every award on one line, for builds that won more than one prize, then
-// when it was built.
-export function allAwardsBadge(p: Project) {
-  const awards = p.caseStudy?.awards ?? []
-  return awards.length > 0 ? [...awards.map((a) => a.title), dateLabel(p)].join(' · ') : badge(p)
 }
 
 // Every prize the project won, across its awards.
@@ -118,6 +84,13 @@ function nameList(people: { name: string }[]) {
   return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names.join('')
 }
 
+// What a project won, for the Result cell: its prizes when it won any at a
+// hackathon, otherwise the title of every award, so a school prize or a grade
+// still shows ('Distinction Grade (80%)'). Empty when it has no awards.
+function result(p: Project): string {
+  return prizeLine(p) || (p.caseStudy.awards ?? []).map((a) => a.title).join(' and ')
+}
+
 // The facts grid under a case study's title, in order, each only when the
 // project has it: the event, when it was built, what it won, the team, the
 // story's own facts, then the code, the report and the dataset. The dataset
@@ -126,29 +99,18 @@ function nameList(people: { name: string }[]) {
 export function factsCells(p: Project): FactCell[] {
   const cs = p.caseStudy
   const where = eventAndPlace(p)
+  const won = result(p)
   const team = cs.story.team
   const dataset = cs.dataset && !cs.story.facts.some((f) => f.url === cs.dataset?.url) ? cs.dataset : undefined
   return [
     ...(where ? [{ label: 'Event', value: where }] : []),
     { label: 'When', value: rangeLabel(p.date, p.endDate) },
-    ...(prizes(p).length > 0 ? [{ label: 'Result', value: prizeLine(p) }] : []),
+    ...(won ? [{ label: 'Result', value: won }] : []),
     ...(team && team.length > 0 ? [{ label: 'Team', value: nameList(team), team }] : []),
     ...cs.story.facts,
     ...(p.link ? [{ label: 'Code', value: 'GitHub', url: p.link }] : []),
     ...(cs.reportUrl ? [{ label: 'Report', value: 'Read the report', url: cs.reportUrl }] : []),
     ...(dataset ? [{ label: 'Data', value: dataset.label, url: dataset.url }] : []),
-  ]
-}
-
-// The at a glance strip: the event and what it won come from the project, so
-// they never disagree with the badge; the rest is the story's own facts.
-export function glanceFacts(p: Project, story: Story): Story['facts'] {
-  const won = prizes(p)
-  const where = eventAndPlace(p)
-  return [
-    ...(where ? [{ label: 'Event', value: where }] : []),
-    ...(won.length > 0 ? [{ label: 'Result', value: won.join(' and ') }] : []),
-    ...story.facts,
   ]
 }
 

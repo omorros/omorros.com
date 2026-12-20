@@ -1,15 +1,9 @@
 import { hackathonProjects, prizes, type Project } from '@/data/projects'
 import { capitalise, numberWord } from '@/lib/format'
 
-// The hackathon record, derived from the project files: one entry per prize,
-// in /hackathons order. Lantern and OffBabel each won two.
-export const HACKATHON_PRIZES = hackathonProjects.flatMap((p) =>
-  prizes(p).map((award) => ({ award, project: p.title })),
-)
-
-export type HackathonPrize = (typeof HACKATHON_PRIZES)[number]
-
-export const HACKATHON_WINS = HACKATHON_PRIZES.length
+// The hackathon record, derived from the project files: every prize counts,
+// so Lantern and OffBabel, which each won two, count twice.
+export const HACKATHON_WINS = hackathonProjects.reduce((n, p) => n + prizes(p).length, 0)
 
 // Distinct events, so two builds from one hackathon would still count once.
 // Validation makes every build write its event as 'Name · Place'; the year

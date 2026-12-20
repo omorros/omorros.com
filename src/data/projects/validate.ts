@@ -167,7 +167,7 @@ function zoneProblems(where: string, flow: Story['flow'], byId: Map<string, Flow
   return problems
 }
 
-// Facts the at a glance strip already takes from the project (derive.ts).
+// Facts the facts grid already takes from the project (factsCells in derive.ts).
 const DERIVED_FACTS = ['Event', 'Result']
 // Facts Oriol asked not to show. Build time varies from one day to months of
 // evenings, so it says nothing useful.
@@ -192,9 +192,10 @@ export function storyProblems(where: string, story: Story): string[] {
 
 const prizesOf = (p: Project) => (p.caseStudy.awards ?? []).flatMap((a) => a.prizes ?? [])
 
-// 'Voice AI Hack · London': the header prints it in the meta line and
-// /hackathons counts distinct events, so every build writes it the same way.
-// The month and year come from the date, so the event leaves them out.
+// 'Voice AI Hack · London': the facts grid prints it as 'Voice AI Hack,
+// London' and /hackathons counts distinct events, so every build writes it
+// the same way. The month and year come from the date, so the event leaves
+// them out.
 const EVENT = /^[^·]+ · [^·]+$/
 
 // 'YYYY-MM-DD', 'YYYY-MM' or 'YYYY', naming a day and month that exist.

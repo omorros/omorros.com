@@ -19,11 +19,6 @@ export function sidewaysScroll(page: Page) {
   return page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
 }
 
-// The text of the case study's first line ('Hackathon · Voice AI Hack · London · Apr 2026').
-export function metaLine(page: Page) {
-  return page.locator('main header > p').first().innerText()
-}
-
 // Computed object-position for a CSS value such as 'center 35%'.
 export function objectPosition(value: string) {
   const keyword: Record<string, string> = { left: '0%', top: '0%', center: '50%', right: '100%', bottom: '100%' }
