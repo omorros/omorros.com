@@ -11,8 +11,8 @@ export default defineProject({
   event: 'Dwelly Real-World Agents Hackathon · London',
   date: '2026-10-10',
   caseStudy: {
-    thumbnail: { src: '/images/hamyway-city/team.jpg', alt: 'The five Hamyway City teammates on stage, each holding a People’s Choice certificate' },
-    cardImage: { src: '/images/hamyway-city/team.jpg', alt: 'The five Hamyway City teammates on stage, each holding a People’s Choice certificate' },
+    thumbnail: { src: '/images/hamyway-city/team-crop.jpg', alt: 'The five Hamyway City teammates on stage, each holding a People’s Choice certificate' },
+    cardImage: { src: '/images/hamyway-city/team-crop.jpg', alt: 'The five Hamyway City teammates on stage, each holding a People’s Choice certificate' },
     photos: [
       { src: '/images/hamyway-city/building.jpg', alt: 'Two teammates chatting at a table of laptops during the hackathon' },
       { src: '/images/hamyway-city/winners.jpg', alt: 'The team with their certificates in a wider group photo on stage at the prize giving' },

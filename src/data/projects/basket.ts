@@ -15,7 +15,7 @@ export default defineProject({
     cardImage: { src: '/images/basket/demo.jpg', alt: 'Presenting Basket with two teammates to a full room at the Tokens LDN Multi-Agent Hackathon' },
     screenshots: [
       { src: '/images/basket/hero.jpg', alt: 'Basket home page with the line Catch a reformulation backlash in week two, not the quarterly review, above a product search box' },
-      { src: '/images/basket/pipeline.jpg', alt: 'The agent running its five steps on a product, from finding the recipe change to publishing the alert' },
+      { src: '/images/basket/pipeline-crop.jpg', alt: 'The agent running its five steps on a product, from finding the recipe change to publishing the alert' },
     ],
     story: {
       insight: 'Catch a recipe backlash in week two, not in the quarterly review.',

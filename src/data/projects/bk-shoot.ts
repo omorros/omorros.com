@@ -10,8 +10,8 @@ export default defineProject({
   category: 'personal',
   date: '2021-04',
   caseStudy: {
-    videoUrl: '/images/bk-shoot/testing.mp4',
-    videoPoster: '/images/bk-shoot/testing-poster.jpg',
+    videoUrl: '/images/bk-shoot/testing-crop.mp4',
+    videoPoster: '/images/bk-shoot/testing-crop-poster.jpg',
     cardImage: { src: '/images/bk-shoot/card-first.jpg', alt: 'A player driving to the basket in a sports hall, with the BK-Shoot stats on a tablet in the foreground' },
     cardFocus: 'center 35%',
     cardVideo: '/images/bk-shoot/card-once.mp4',

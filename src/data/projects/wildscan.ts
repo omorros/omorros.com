@@ -11,11 +11,11 @@ export default defineProject({
   event: 'Unicorn Mafia × Techbible Hack Night · London',
   date: '2026-03-30',
   caseStudy: {
-    thumbnail: { src: '/images/wildscan/landing.jpg', alt: 'WILDSCAN landing page for its multi-agent wildlife trafficking detection network' },
+    thumbnail: { src: '/images/wildscan/landing-crop.jpg', alt: 'WILDSCAN landing page for its multi-agent wildlife trafficking detection network' },
     screenshots: [
-      { src: '/images/wildscan/scan-results.jpg', alt: 'The WILDSCAN command centre after a scan of Thailand, with scored listings pinned across a map of Southeast Asia' },
-      { src: '/images/wildscan/command-center.jpg', alt: 'The WILDSCAN command centre before a scan, with a map of Southeast Asia and a Scan Thailand button' },
-      { src: '/images/wildscan/detection-detail.jpg', alt: 'A Thai listing titled genuine ivory, open beside the map with a score of 81, a red alert, and a bar for each signal behind it' },
+      { src: '/images/wildscan/scan-results-crop.jpg', alt: 'The WILDSCAN command centre after a scan of Thailand, with scored listings pinned across a map of Southeast Asia' },
+      { src: '/images/wildscan/command-center-crop.jpg', alt: 'The WILDSCAN command centre before a scan, with a map of Southeast Asia and a Scan Thailand button' },
+      { src: '/images/wildscan/detection-detail-crop.jpg', alt: 'A Thai listing titled genuine ivory, open beside the map with a score of 81, a red alert, and a bar for each signal behind it' },
     ],
     story: {
       insight: 'Protected wildlife is listed openly online, in words a simple search misses.',

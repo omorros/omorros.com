@@ -14,7 +14,7 @@ export default defineProject({
     thumbnail: { src: '/images/echo/winners.jpg', alt: 'Holding the Echo prizes, a DJI mic and Alibaba Cloud merchandise, beside someone in a Superlinked T-shirt, in front of the Qwen and Alibaba Cloud banners' },
     cardImage: { src: '/images/echo/winners.jpg', alt: 'Holding the Echo prizes, a DJI mic and Alibaba Cloud merchandise, beside someone in a Superlinked T-shirt, in front of the Qwen and Alibaba Cloud banners' },
     youtubeId: 'Gh3SKQ_0ZHw',
-    youtubePoster: '/images/echo/demo-poster.jpg',
+    youtubePoster: '/images/echo/demo-poster-crop.jpg',
     photos: [
       { src: '/images/echo/device-screen.jpg', alt: 'The Echo recorder on the hackathon table: a microphone, a button, a dial and a small screen showing IDLE and the Engineering agent' },
       { src: '/images/echo/alibaba-office.jpg', alt: 'The entrance to the Alibaba office in London, where the hackathon ran' },

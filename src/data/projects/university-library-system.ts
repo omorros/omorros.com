@@ -14,7 +14,7 @@ export default defineProject({
     reportUrl: '/reports/university-library-report.pdf',
     screenshots: [
       { src: '/images/university-library-system/class-diagram.jpg', alt: 'Final UML class diagram: LibrarySystem, the abstract User and Product classes with their subclasses, Loan and Policy' },
-      { src: '/images/university-library-system/test-folder.jpg', alt: 'The project in IntelliJ, with the seven JUnit test classes in their own test folder' },
+      { src: '/images/university-library-system/test-folder-crop.jpg', alt: 'The project in IntelliJ, with the seven JUnit test classes in their own test folder' },
       { src: '/images/university-library-system/limit-test-failing.jpg', alt: 'AdultBorrowLimitTest failing: ten borrows print as successful, but the adult holds 0 loans instead of 10' },
       { src: '/images/university-library-system/limit-test-passing.jpg', alt: 'AdultBorrowLimitTest passing after the fix: ten borrows succeed and the next five are refused at the limit' },
     ],
