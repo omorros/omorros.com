@@ -7,11 +7,12 @@ import { siteConfig } from '@/lib/constants'
 const head = (page: Page) => page.getByRole('banner')
 const footer = (page: Page) => page.getByRole('contentinfo')
 const modeWord = (page: Page) => footer(page).getByRole('button')
-// Both words are in the page and CSS hides one, so read the visible text and
-// the name a screen reader hears.
+// Both drawings are in the page and CSS hides one: the sun shows by day and
+// names the switch "Dark mode", the moon shows by night and names it "Light
+// mode". Check the drawing that shows and the name a screen reader hears.
 async function expectWord(page: Page, word: 'Dark' | 'Light') {
-  await expect(modeWord(page)).toHaveText(word, { useInnerText: true })
-  await expect(modeWord(page)).toHaveAccessibleName(word)
+  await expect(modeWord(page).locator(word === 'Dark' ? '.theme-to-dark' : '.theme-to-light')).toBeVisible()
+  await expect(modeWord(page)).toHaveAccessibleName(`${word} mode`)
 }
 const isDark = (page: Page) => page.evaluate(() => document.documentElement.classList.contains('dark'))
 const underlined = (page: Page, name: string) =>

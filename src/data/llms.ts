@@ -43,7 +43,7 @@ ${hackathonRecord()}
 
 ## Core pages
 
-- [Home](https://www.omorros.com/): a one-line introduction and links to Projects, Work, Journal and About
+- [Home](https://www.omorros.com/): a one-line introduction and links to About, Work, Projects and Journal
 - [Projects](https://www.omorros.com/projects): personal projects like SnapShelf and BK-Shoot, plus hackathon builds and wins. Each case study opens with a one-line description and its key facts, then why it matters, a diagram of how it works, and the decisions behind it with their trade-offs
 - [Hackathons](https://www.omorros.com/hackathons): ${HACKATHON_WINS} wins at ${HACKATHON_COUNT} hackathons in London in 2026, each with a case study page
 - [Work](https://www.omorros.com/work): Really Good Culture, AI agent infrastructure at Eli by Techbible, University of Cambridge, Festival Sant Fruitós, IBM MCP Context Forge

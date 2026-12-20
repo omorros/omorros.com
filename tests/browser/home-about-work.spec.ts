@@ -1,31 +1,29 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { homeCounts } from '@/data/counts'
 import { roles } from '@/data/work'
 import { siteConfig } from '@/lib/constants'
 import { sidewaysScroll } from './helpers'
 
 // Home, About, Work, Open source and the 404: the contents rows and their
-// counts, the places on About, the roles on Work, and the layouts that must
+// numerals, the places on About, the roles on Work, and the layouts that must
 // hold on small and short screens.
 
-const counts = homeCounts()
 const ROWS = [
-  { name: 'Projects', href: '/projects', count: counts.projects },
-  { name: 'Work', href: '/work', count: counts.work },
-  { name: 'Journal', href: '/journal', count: counts.journal },
-  { name: 'About', href: '/about', count: counts.about },
+  { name: 'About', href: '/about', numeral: 'I' },
+  { name: 'Work', href: '/work', numeral: 'II' },
+  { name: 'Projects', href: '/projects', numeral: 'III' },
+  { name: 'Journal', href: '/journal', numeral: 'IV' },
 ]
 
 const contents = (page: Page) => page.getByRole('navigation', { name: 'Contents' }).getByRole('link')
 const footer = (page: Page) => page.getByRole('contentinfo')
 
-// The four rows, in order, each a link with its count on the right.
+// The four rows, in order, each a link with its numeral on the right.
 async function expectContents(page: Page) {
   const rows = contents(page)
   await expect(rows).toHaveCount(ROWS.length)
   for (const [i, row] of ROWS.entries()) {
     await expect(rows.nth(i)).toHaveAttribute('href', row.href)
-    await expect(rows.nth(i).locator('.dot-value')).toHaveText(String(row.count))
+    await expect(rows.nth(i).locator('.dot-value')).toHaveText(row.numeral)
     await expect(rows.nth(i)).toContainText(row.name)
   }
 }
@@ -37,7 +35,7 @@ const box = (el: Locator) =>
   })
 
 test.describe('Home', () => {
-  test('says hola, introduces Oriol with a link to About, and lists the four counted rows', async ({ page }) => {
+  test('says hola, introduces Oriol with a link to About, and lists the four numbered rows', async ({ page }) => {
     await page.goto('/')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hola!')
     await expect(page.locator('main p').first()).toHaveText(
@@ -49,8 +47,18 @@ test.describe('Home', () => {
     await expect(page.locator('main img, main svg')).toHaveCount(0)
   })
 
-  test('the counts on Home are the ones the data gives today', () => {
-    expect(counts).toEqual({ projects: 12, work: 6, journal: 3, about: 3 })
+  test('a row grows a little under the pointer, and stays still with reduced motion', async ({ page }) => {
+    await page.goto('/')
+    const work = contents(page).nth(1)
+    await work.hover()
+    await expect.poll(() => work.evaluate((a) => getComputedStyle(a).transform)).toBe('matrix(1.05, 0, 0, 1.05, 0, 0)')
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.mouse.move(0, 0)
+    await work.hover()
+    // Tailwind's scale-100 leaves an identity matrix rather than none: either means no growth.
+    await expect
+      .poll(() => work.evaluate((a) => getComputedStyle(a).transform))
+      .toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/)
   })
 
   // One screen with the footer at the bottom of the window, on a laptop and

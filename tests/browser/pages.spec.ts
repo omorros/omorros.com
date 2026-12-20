@@ -104,7 +104,7 @@ for (const { path, title, section } of PAGES) {
     await expect(page.locator('main')).toHaveCount(1)
 
     const nav = page.getByRole('banner').getByRole('navigation')
-    await expect(nav.getByRole('link')).toHaveText(['Projects', 'Work', 'Journal'])
+    await expect(nav.getByRole('link')).toHaveText(['Work', 'Projects', 'Journal'])
     await expect(nav.locator('[aria-current]')).toHaveCount(section ? 1 : 0)
     if (section) {
       // 'page' on the section's own page, 'true' on a page inside it.

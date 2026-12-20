@@ -6,14 +6,14 @@ import { sectionFor, type Section } from '@/lib/sections'
 import { cn } from '@/lib/utils'
 
 const SECTIONS: { key: Section; href: string; label: string }[] = [
-  { key: 'projects', href: '/projects', label: 'Projects' },
   { key: 'work', href: '/work', label: 'Work' },
+  { key: 'projects', href: '/projects', label: 'Projects' },
   { key: 'journal', href: '/journal', label: 'Journal' },
 ]
 
 // The line at the top of every page but Home, like the running head of a
-// book: the name on the left, the three sections on the right, with the one
-// this page belongs to underlined. It reads the path, so it is a client
+// book: the name on the left, the three sections on the right in the order
+// Home lists them, with the one this page belongs to underlined. It reads the path, so it is a client
 // component, but it renders on the server too.
 export function RunningHead() {
   const pathname = usePathname()

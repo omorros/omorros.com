@@ -81,9 +81,9 @@ a { color: inherit; text-decoration: none; }
   }
 }
 
-/* The footer word names the mode it switches to. Both words are in the
-   page and the class on <html> picks one, so the right word shows on the
-   first paint with no script and nothing to hydrate. */
+/* The footer's mode switch draws the mode the page is in. Both drawings
+   are in the page and the class on <html> picks one, so the right one shows
+   on the first paint with no script and nothing to hydrate. */
 html.dark .theme-to-dark,
 html:not(.dark) .theme-to-light {
   display: none;

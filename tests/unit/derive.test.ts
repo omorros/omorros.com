@@ -7,7 +7,6 @@ import lantern from '../../src/data/projects/lantern.ts'
 import snapshelf from '../../src/data/projects/snapshelf.ts'
 import universityLibrarySystem from '../../src/data/projects/university-library-system.ts'
 import bkShoot from '../../src/data/projects/bk-shoot.ts'
-import { homeCounts } from '../../src/data/counts.ts'
 
 // Which image a project shows when it has some of them but not all, and the
 // cells of its facts grid.
@@ -123,8 +122,4 @@ test('the team cell names everyone, with "and" before the last, and keeps each l
   assert.equal(factsCells(one).find((c) => c.label === 'Team')?.value, 'Bill')
   const none = project({ story: { facts: [] } }, { date: '2026-04' })
   assert.equal(factsCells(none).find((c) => c.label === 'Team'), undefined)
-})
-
-test('the home counts come from the data', () => {
-  assert.deepEqual(homeCounts(), { projects: 12, work: 6, journal: 3, about: 3 })
 })
