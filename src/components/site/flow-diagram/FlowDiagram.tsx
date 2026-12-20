@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from 'react'
 import { cn } from '@/lib/utils'
-import { forMode, inMode, lines as routeLines, phoneLayout, steps as stepsOf, type Box, type Line, type Step } from './geometry'
+import { forMode, gridLayout, inMode, loopLines, lines as routeLines, phoneLayout, steps as stepsOf, type Box, type Line, type Step } from './geometry'
 import { intro, plain, said } from './narration'
 import { Player, type Stage, type View } from './player'
 import type { Flow, FlowNode, Mark } from './types'
@@ -14,7 +14,8 @@ import type { Flow, FlowNode, Mark } from './types'
 // sentence under the diagram says what is happening. It stops before a step
 // that waits for the reader, or at the end, and rests there with the path
 // traced. Boxes sit on a grid read left to right; phones turn it on its side
-// and read it top to bottom. The states (red, traced, hidden) are styled in
+// and read it top to bottom. Each mode is laid out on its own, so the boxes it
+// leaves out leave no gaps. The states (red, traced, hidden) are styled in
 // globals.css, in the diagram block.
 
 // A hop lasts this long per pixel of line, within these bounds.
@@ -23,10 +24,10 @@ const HOP_MIN = 600
 const HOP_MAX = 1000
 // Slow in, slow out.
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
-// Space around the boxes inside a zone (less at the sides on a phone, where
-// the zone already runs nearly edge to edge), and above them for its label.
+// Space around the boxes inside a zone, and above them for its label. On a
+// phone the grid keeps the same space at its sides (max-md:px-[10px]), so a
+// zone around a full row ends at the figure's edge, not in the page margin.
 const ZONE_PAD = 10
-const ZONE_PAD_PHONE = 6
 const ZONE_LABEL = 24
 const SVG = 'http://www.w3.org/2000/svg'
 
@@ -36,7 +37,7 @@ const MACHINE = /^[a-z_]+: /
 // The controls are plain words: muted, ink on hover, faint when they cannot act.
 const control = 'text-muted enabled:hover:text-ink disabled:cursor-default disabled:opacity-35'
 
-type Zone = Box & { label: string; on: boolean }
+type Zone = Box & { label: string }
 type Geometry = { w: number; h: number; vertical: boolean; lines: Line[]; zones: Zone[] }
 
 // The step that waits for the reader, if the mode has one.
@@ -152,10 +153,17 @@ export function FlowDiagram({ flow, team = true }: { flow: Flow; team?: boolean 
     () => edges.filter(([from, to]) => active.has(from) && active.has(to)).map(([from, to]): [string, string] => [from, to]),
     [edges, active],
   )
-  const phone = useMemo(() => phoneLayout(flow), [flow])
+  const wide = useMemo(() => gridLayout(nodes, mode), [nodes, mode])
+  const phone = useMemo(() => phoneLayout(flow, mode), [flow, mode])
+  // A zone is drawn only in a mode that uses one of its boxes, and only then
+  // does the grid keep room around it for the zone and its label.
+  const zoned = (flow.zones ?? []).some((z) => z.nodes.some((id) => active.has(id)))
+  const activeLoops = useMemo(
+    () => (flow.loops ?? []).filter(([from, to]) => active.has(from) && active.has(to)).map(([from, to]): [string, string] => [from, to]),
+    [flow.loops, active],
+  )
   // The key explains dashed boxes, so a diagram with none leaves it out.
   const hasService = nodes.some((n) => n.service)
-  const cols = Math.max(...nodes.map((n) => n.col)) + 1
 
   // Each line's mark: the line's own tone, or its source box's.
   const markOf = useMemo(() => {
@@ -231,27 +239,34 @@ export function FlowDiagram({ flow, team = true }: { flow: Flow; team?: boolean 
     const measure = () => {
       const isVertical = !window.matchMedia('(min-width: 768px)').matches
       vertical.current = isVertical
+      // Only the mode's boxes: the others are not drawn, so they have no place.
       const boxes = new Map<string, Box>()
       grid.querySelectorAll<HTMLElement>('[data-node]').forEach((el) => {
+        if (!active.has(el.dataset.node!)) return
         boxes.set(el.dataset.node!, { left: el.offsetLeft, top: el.offsetTop, width: el.offsetWidth, height: el.offsetHeight })
       })
       const style = getComputedStyle(grid)
       const gap = { x: parseFloat(style.columnGap) || 0, y: parseFloat(style.rowGap) || 0 }
+      // A zone none of whose boxes the mode uses is not drawn.
       const zones = (flow.zones ?? []).flatMap((z) => {
         const rs = z.nodes.flatMap((id) => boxes.get(id) ?? [])
         if (rs.length === 0) return []
-        const side = isVertical ? ZONE_PAD_PHONE : ZONE_PAD
-        const left = Math.min(...rs.map((r) => r.left)) - side
+        const left = Math.min(...rs.map((r) => r.left)) - ZONE_PAD
         const top = Math.min(...rs.map((r) => r.top)) - ZONE_PAD - ZONE_LABEL
-        const right = Math.max(...rs.map((r) => r.left + r.width)) + side
+        const right = Math.max(...rs.map((r) => r.left + r.width)) + ZONE_PAD
         const bottom = Math.max(...rs.map((r) => r.top + r.height)) + ZONE_PAD
-        return [{ label: z.label, on: z.nodes.some((id) => active.has(id)), left, top, width: right - left, height: bottom - top }]
+        return [{ label: z.label, left, top, width: right - left, height: bottom - top }]
       })
+      // A loop runs halfway through the space the grid keeps for it: above
+      // the boxes on a wide screen, beside them on a phone.
+      const all = [...boxes.values()]
+      const lane = isVertical ? Math.min(...all.map((b) => b.left)) / 2 : Math.min(...all.map((b) => b.top)) / 2
+      const arrow = isVertical ? 5 : 6
       setGeom({
         w: grid.offsetWidth,
         h: grid.offsetHeight,
         vertical: isVertical,
-        lines: routeLines(activeEdges, boxes, isVertical, gap, isVertical ? 5 : 6),
+        lines: [...routeLines(activeEdges, boxes, isVertical, gap, arrow), ...loopLines(activeLoops, boxes, isVertical, lane, arrow)],
         zones,
       })
     }
@@ -260,7 +275,7 @@ export function FlowDiagram({ flow, team = true }: { flow: Flow; team?: boolean 
     resize.observe(grid)
     grid.querySelectorAll('[data-node]').forEach((el) => resize.observe(el))
     return () => resize.disconnect()
-  }, [flow.zones, active, activeEdges])
+  }, [flow.zones, active, activeEdges, activeLoops])
 
   const pick = (id: string) => {
     if (id === mode) return
@@ -278,12 +293,16 @@ export function FlowDiagram({ flow, team = true }: { flow: Flow; team?: boolean 
     e.preventDefault()
   }
 
-  // What the boxes and lines show, and what the narration reads.
+  // What the boxes and lines show, and what the narration reads. A loop is
+  // traced once the box it leaves has been reached, with nothing travelling it.
   const { k, hop } = view
   const at = hop ?? k
   const arrived = new Set(sequence.slice(0, k).flatMap((s) => s.arrive))
   const lit = new Set(k > 0 ? sequence[k - 1].arrive : [])
-  const traced = new Set(sequence.slice(0, k).flatMap((s) => s.travel.map(([a, b]) => `${a}>${b}`)))
+  const traced = new Set([
+    ...sequence.slice(0, k).flatMap((s) => s.travel.map(([a, b]) => `${a}>${b}`)),
+    ...activeLoops.filter(([from]) => arrived.has(from)).map(([from, to]) => `${from}>${to}`),
+  ])
   const narration = [intro(flow, mode), ...sequence.map((s) => said(s, byId, mode))]
   const now = narration[Math.min(at, narration.length - 1)]
   const asking = gate && k === stop && hop === null
@@ -318,14 +337,17 @@ export function FlowDiagram({ flow, team = true }: { flow: Flow; team?: boolean 
           data-flow
           data-step={k}
           aria-hidden="true"
-          className={cn('relative grid', flow.zones?.length && 'pt-[34px]')}
-          style={{ '--cols': cols, '--tracks': phone.tracks } as CSSProperties}
+          className={cn(
+            'relative grid',
+            zoned && 'pb-[10px] pt-[34px] max-md:px-[10px]',
+            activeLoops.length > 0 && 'max-md:pl-[16px] md:pt-[28px]',
+          )}
+          style={{ '--cols': wide.cols, '--tracks': phone.tracks } as CSSProperties}
         >
           {geom.zones.map((z) => (
             <div
               key={z.label}
               data-zone={z.label}
-              data-off={z.on ? undefined : ''}
               className="pointer-events-none absolute rounded-[3px] bg-well px-[10px] pt-[3px] text-[16px] leading-[1.3] text-muted"
               style={{ left: z.left, top: z.top, width: z.width, height: z.height }}
             >
@@ -365,6 +387,7 @@ export function FlowDiagram({ flow, team = true }: { flow: Flow; team?: boolean 
 
           {nodes.map((n) => {
             const spot = phone.spots.get(n.id)
+            const cell = wide.at.get(n.id)
             const live = forMode(n.live, mode)
             const note = forMode(n.note, mode)
             const inner = n.steps ?? []
@@ -377,11 +400,11 @@ export function FlowDiagram({ flow, team = true }: { flow: Flow; team?: boolean 
                 data-on={lit.has(n.id) ? '' : undefined}
                 data-seen={arrived.has(n.id) ? '' : undefined}
                 data-off={active.has(n.id) ? undefined : ''}
-                className="flow-box relative flex min-h-[48px] flex-col justify-center self-center rounded-[3px] border border-ink bg-bg px-[10px] py-[7px] [grid-column:var(--ps)/var(--pe)] [grid-row:var(--pr)] md:[grid-column:var(--c)] md:[grid-row:var(--r)] lg:min-h-[52px] lg:px-3 lg:py-2"
+                className="flow-box relative flex min-h-[48px] flex-col justify-center self-start rounded-[3px] border border-ink bg-bg px-[10px] py-[7px] [grid-column:var(--ps)/var(--pe)] [grid-row:var(--pr)] md:[grid-column:var(--c)] md:[grid-row:var(--r)] lg:min-h-[52px] lg:px-3 lg:py-2"
                 style={
                   {
-                    '--c': n.col + 1,
-                    '--r': n.row + 1,
+                    '--c': (cell?.col ?? n.col) + 1,
+                    '--r': (cell?.row ?? n.row) + 1,
                     '--ps': spot?.start,
                     '--pe': spot?.end,
                     '--pr': spot?.row,

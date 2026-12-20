@@ -59,7 +59,24 @@ export function flowProblems(where: string, flow: Story['flow']): string[] {
     }
   }
   problems.push(...modeProblems(where, flow, byId), ...zoneProblems(where, flow, byId), ...phoneProblems(where, flow, byId))
-  problems.push(...requestProblems(where, flow))
+  problems.push(...requestProblems(where, flow), ...loopProblems(where, flow, byId))
+  return problems
+}
+
+// A loop goes back to an earlier box and is drawn above the top row, so both
+// its boxes sit in that row, in a mode they share.
+function loopProblems(where: string, flow: Story['flow'], byId: Map<string, FlowNode>): string[] {
+  const problems: string[] = []
+  for (const [from, to] of flow.loops ?? []) {
+    const a = byId.get(from)
+    const b = byId.get(to)
+    if (!a) problems.push(`${where}: a loop starts at "${from}", which is not a box`)
+    if (!b) problems.push(`${where}: a loop ends at "${to}", which is not a box`)
+    if (!a || !b) continue
+    if (b.col >= a.col) problems.push(`${where}: the loop ${from} to ${to} goes forwards; a loop goes back to an earlier column, a line goes forwards`)
+    if (a.row !== 0 || b.row !== 0) problems.push(`${where}: the loop ${from} to ${to} is drawn above the diagram, so both boxes must be in row 0`)
+    if (!together(a, b)) problems.push(`${where}: the loop ${from} to ${to} joins boxes that never share a mode`)
+  }
   return problems
 }
 
@@ -91,6 +108,10 @@ function phoneProblems(where: string, flow: Story['flow'], byId: Map<string, Flo
     }
     if (!cell || cell.col < 0 || cell.row < 0) {
       problems.push(`${where}: the phone layout places "${id}" outside the grid; use a column and row from 0`)
+      continue
+    }
+    if (!Number.isInteger(cell.col * 2) || !Number.isInteger(cell.row)) {
+      problems.push(`${where}: the phone layout places "${id}" at column ${cell.col}, row ${cell.row}; use whole numbers, or a half column to sit between two`)
       continue
     }
     const key = `${cell.col},${cell.row}`

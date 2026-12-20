@@ -1,9 +1,9 @@
 import type { ByMode, Flow, FlowEdge, FlowNode } from './types'
 
 // The pure parts of the diagram: which boxes and lines a mode uses, the order
-// the moment moves through them, where each box sits on a phone, and how a
-// line is routed between two measured boxes. No DOM, so the unit tests run
-// them in Node.
+// the moment moves through them, where each box sits on a wide screen and on
+// a phone, and how a line is routed between two measured boxes. No DOM, so
+// the unit tests run them in Node.
 
 export type Box = { left: number; top: number; width: number; height: number }
 export type Point = [number, number]
@@ -192,22 +192,61 @@ export function lines(
   spread((p) => `${p.from}:${p.out}`, (p) => p.out, (p) => p.a, (p) => p.b, (p, v) => (p.offOut = v))
   spread((p) => `${p.to}:${p.in}`, (p) => p.in, (p) => p.b, (p) => p.a, (p, v) => (p.offIn = v))
 
-  // A line that would meet its target a few pixels off level runs straight
-  // instead, a tiny step reading as a mistake. One end moves along its side,
-  // as long as it stays clear of the side's corners and its other lines.
-  const SNAP = 12
+  // A line whose ends are not level runs straight instead whenever one end
+  // can slide along its side to meet the other: a step in a line reads as a
+  // mistake, and boxes that share a row by their tops rarely have their
+  // middles level. The end that moves stays clear of its side's corners and
+  // its other lines, and the straight line must pass no other box. The far
+  // end moves first, so the line keeps the path it already had through the
+  // boxes it passes.
   const CLEAR = 8
-  for (const p of plans) {
+  type End = 'out' | 'in'
+  const offset = (q: Plan, end: End) => (end === 'out' ? q.offOut : q.offIn)
+  const neighbours = (p: Plan, end: End) =>
+    plans.filter((q) => q !== p && (end === 'out' ? q.from === p.from && q.out === p.out : q.to === p.to && q.in === p.in))
+  const straight = new Set<Plan>()
+  // Where every line on one side of a box ends up if the end of p moves to
+  // v, or nothing when it cannot. Lines keep their order along the side, so
+  // a line that slides never crosses its neighbours. Neighbours it would pass
+  // spread out evenly in the room left beyond it, unless one of them already
+  // runs straight, because moving that one would bend it again.
+  const slide = (p: Plan, end: End, v: number): Map<Plan, number> | undefined => {
+    const length = sideLength(end === 'out' ? p.a : p.b, end === 'out' ? p.out : p.in)
+    if (v < CLEAR || v > length - CLEAR) return undefined
+    const moves = new Map<Plan, number>([[p, v]])
+    const others = neighbours(p, end)
+    for (const [group, from, to] of [
+      [others.filter((q) => offset(q, end) < offset(p, end)), 0, v],
+      [others.filter((q) => offset(q, end) > offset(p, end)), v, length],
+    ] as const) {
+      if (group.every((q) => offset(q, end) >= from + CLEAR && offset(q, end) <= to - CLEAR)) continue
+      const step = (to - from) / (group.length + 1)
+      if (step < CLEAR || group.some((q) => straight.has(q))) return undefined
+      ;[...group].sort((q, r) => offset(q, end) - offset(r, end)).forEach((q, i) => moves.set(q, from + step * (i + 1)))
+    }
+    return moves
+  }
+  // How far the target end of p sits from level with its source end, or
+  // nothing when the line leaves and arrives on sides that do not face.
+  const skew = (p: Plan) => {
     const level = p.out === 'left' || p.out === 'right'
-    if (level !== (p.in === 'left' || p.in === 'right')) continue
-    const diff = (level ? p.a.top - p.b.top : p.a.left - p.b.left) + p.offOut - p.offIn
-    if (diff === 0 || Math.abs(diff) > SNAP) continue
-    const fits = (offset: number, box: Box, side: Side, others: number[]) =>
-      offset >= CLEAR && offset <= sideLength(box, side) - CLEAR && others.every((o) => Math.abs(o - offset) >= CLEAR)
-    const intoSide = plans.filter((q) => q !== p && q.to === p.to && q.in === p.in).map((q) => q.offIn)
-    const outOfSide = plans.filter((q) => q !== p && q.from === p.from && q.out === p.out).map((q) => q.offOut)
-    if (fits(p.offIn + diff, p.b, p.in, intoSide)) p.offIn += diff
-    else if (fits(p.offOut - diff, p.a, p.out, outOfSide)) p.offOut -= diff
+    if (level !== (p.in === 'left' || p.in === 'right')) return undefined
+    return (level ? p.a.top - p.b.top : p.a.left - p.b.left) + p.offOut - p.offIn
+  }
+  for (const p of plans) if (Math.abs(skew(p) ?? 1) < 0.5) straight.add(p)
+  for (const p of plans) {
+    const diff = skew(p)
+    if (diff === undefined || straight.has(p)) continue
+    const clear = (offOut: number, offIn: number) => !passesBox(pointOn(p.a, p.out, offOut), pointOn(p.b, p.in, offIn), boxes, [p.from, p.to])
+    const far = clear(p.offOut, p.offIn + diff) ? slide(p, 'in', p.offIn + diff) : undefined
+    const near = far ? undefined : clear(p.offOut - diff, p.offIn) ? slide(p, 'out', p.offOut - diff) : undefined
+    const moves = far ?? near
+    if (!moves) continue
+    for (const [q, v] of moves) {
+      if (far) q.offIn = v
+      else q.offOut = v
+    }
+    straight.add(p)
   }
 
   // The bend for each line: half a gap before its target, staggered for
@@ -250,22 +289,86 @@ export function lines(
   })
 }
 
-// Where each box sits on a phone. The grid turns on its side: a box's column
-// becomes its row, and its row its place in that row. Boxes that never share
-// a mode take turns in one place. A row's boxes share its width evenly, and a
-// box alone in its row is centred at two thirds of the width, unless a line
-// passes through that row, in which case it keeps to its own lane so the
-// line has room beside it. The flow's own phone positions win over all this.
+// Whether the straight line from s to e runs through the inside of any box
+// but the ones named. Touching an edge is fine: lines run along the gaps.
+export function passesBox(s: Point, e: Point, boxes: ReadonlyMap<string, Box>, except: readonly string[]): boolean {
+  const [x0, x1] = [Math.min(s[0], e[0]), Math.max(s[0], e[0])]
+  const [y0, y1] = [Math.min(s[1], e[1]), Math.max(s[1], e[1])]
+  for (const [id, b] of boxes) {
+    if (except.includes(id)) continue
+    if (x1 > b.left + 1 && x0 < b.left + b.width - 1 && y1 > b.top + 1 && y0 < b.top + b.height - 1) return true
+  }
+  return false
+}
+
+// A line back to an earlier box, such as links going back on a queue. It
+// leaves the step order alone, so it cannot run in the reading direction:
+// on a wide screen it leaves the top of its box, runs above the top row in
+// the space the grid keeps there and comes down into the top of the earlier
+// box; on a phone it does the same down the left side. Both boxes sit in the
+// top row on a wide screen (validate.ts checks), so nothing is in the way.
+export function loopLines(
+  loops: readonly (readonly [string, string])[],
+  boxes: ReadonlyMap<string, Box>,
+  vertical: boolean,
+  lane: number,
+  arrow: number,
+): Line[] {
+  return loops.flatMap(([from, to]) => {
+    const a = boxes.get(from)
+    const b = boxes.get(to)
+    if (!a || !b) return []
+    const pts: Point[] = vertical
+      ? [
+          [a.left, a.top + a.height / 2],
+          [lane, a.top + a.height / 2],
+          [lane, b.top + b.height / 2],
+          [b.left, b.top + b.height / 2],
+        ]
+      : [
+          [a.left + a.width / 2, a.top],
+          [a.left + a.width / 2, lane],
+          [b.left + b.width / 2, lane],
+          [b.left + b.width / 2, b.top],
+        ]
+    const { points, head } = arrowhead(pts, arrow)
+    return [{ key: `${from}>${to}`, from, to, d: roundedPath(points, 8), head }]
+  })
+}
+
+// Where each box sits on a wide screen for one mode: its own column and row,
+// with the columns and rows the mode leaves empty taken out, so a mode with
+// fewer boxes draws as compactly as one with all of them.
+export function gridLayout(nodes: readonly FlowNode[], mode: string | null | undefined): { cols: number; rows: number; at: Map<string, { col: number; row: number }> } {
+  const active = nodes.filter((n) => inMode(n, mode))
+  const cols = [...new Set(active.map((n) => n.col))].sort((a, b) => a - b)
+  const rows = [...new Set(active.map((n) => n.row))].sort((a, b) => a - b)
+  const at = new Map(active.map((n) => [n.id, { col: cols.indexOf(n.col), row: rows.indexOf(n.row) }]))
+  return { cols: Math.max(1, cols.length), rows: Math.max(1, rows.length), at }
+}
+
+// Where each box sits on a phone, for one mode. The grid turns on its side:
+// a box's column becomes its row, and its row its place in that row. Rows
+// the mode leaves empty are taken out. A row's boxes share its width evenly,
+// and a box alone in its row is centred at two thirds of the width, unless a
+// line passes through that row, in which case it keeps to its own lane so
+// the line has room beside it. The flow's own phone positions win over all
+// this, and one halfway between two places (col: 0.5) sits one lane wide,
+// centred under the gap between them, so lines from the boxes either side
+// pass it on both sides.
 export type PhoneSpot = { row: number; start: number; end: number }
 
-export function phoneLayout(flow: Pick<Flow, 'nodes' | 'edges' | 'phone'>): { tracks: number; spots: Map<string, PhoneSpot> } {
+export function phoneLayout(flow: Pick<Flow, 'nodes' | 'edges' | 'phone'>, mode?: string | null): { tracks: number; spots: Map<string, PhoneSpot> } {
+  const nodes = flow.nodes.filter((n) => inMode(n, mode))
+  const ids = new Set(nodes.map((n) => n.id))
+  const edges = flow.edges.filter(([from, to]) => ids.has(from) && ids.has(to))
   const disjoint = (a: FlowNode, b: FlowNode) => !!a.modes?.length && !!b.modes?.length && !a.modes.some((m) => b.modes!.includes(m))
   type Placed = { node: FlowNode; col: number; row: number; own: boolean }
-  const placed: Placed[] = flow.nodes.map((node) => {
+  const placed: Placed[] = nodes.map((node) => {
     const own = flow.phone?.[node.id]
     return own ? { node, col: own.col, row: own.row, own: true } : { node, col: node.row, row: node.col, own: false }
   })
-  // Boxes that never share a mode take turns in one place.
+  // Without a mode, boxes that never share one take turns in one place.
   for (const p of placed) {
     if (p.own) continue
     const partner = placed.find(
@@ -274,20 +377,34 @@ export function phoneLayout(flow: Pick<Flow, 'nodes' | 'edges' | 'phone'>): { tr
     if (partner) p.col = partner.col
   }
   const rowsUsed = [...new Set(placed.map((p) => p.row))].sort((a, b) => a - b)
-  const lanesUsed = [...new Set(placed.map((p) => p.col))].sort((a, b) => a - b)
+  const lanesUsed = [...new Set(placed.filter((p) => Number.isInteger(p.col)).map((p) => p.col))].sort((a, b) => a - b)
+  const between = placed.some((p) => !Number.isInteger(p.col))
   const slotsIn = (row: number) => [...new Set(placed.filter((p) => p.row === row).map((p) => p.col))].sort((a, b) => a - b)
   const widest = Math.max(lanesUsed.length, ...rowsUsed.map((r) => slotsIn(r).length))
   const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a)
+  const lcm = (a: number, b: number) => (a * b) / gcd(a, b)
   let tracks = 6
-  for (let n = 2; n <= widest; n++) tracks = (tracks * n) / gcd(tracks, n)
+  for (let n = 2; n <= widest; n++) tracks = lcm(tracks, n)
+  // A box halfway between two lanes starts half a lane in.
+  if (between) tracks = lcm(tracks, 2 * Math.max(2, lanesUsed.length))
 
   const rowOf = new Map(placed.map((p) => [p.node.id, p.row]))
   const crossed = new Set<number>()
-  for (const [from, to] of flow.edges) {
+  for (const [from, to] of edges) {
     const a = rowOf.get(from)
     const b = rowOf.get(to)
     if (a === undefined || b === undefined) continue
     for (const r of rowsUsed) if (r > Math.min(a, b) && r < Math.max(a, b)) crossed.add(r)
+  }
+  // How many lanes in from the left a place is, counting halfway places.
+  const laneIndex = (col: number) => {
+    const below = lanesUsed.filter((l) => l <= col)
+    const above = lanesUsed.filter((l) => l >= col)
+    if (!below.length || !above.length) return Math.max(0, Math.min(lanesUsed.length - 1, Math.round(col)))
+    const lo = below[below.length - 1]
+    const hi = above[0]
+    const i = lanesUsed.indexOf(lo)
+    return hi === lo ? i : i + (col - lo) / (hi - lo)
   }
 
   const spots = new Map<string, PhoneSpot>()
@@ -299,6 +416,9 @@ export function phoneLayout(flow: Pick<Flow, 'nodes' | 'edges' | 'phone'>): { tr
     if (slots.length > 1) {
       span = tracks / slots.length
       start = slots.indexOf(p.col) * span + 1
+    } else if (!Number.isInteger(p.col)) {
+      span = tracks / Math.max(2, lanesUsed.length)
+      start = laneIndex(p.col) * span + 1
     } else if (crossed.has(p.row) && lanesUsed.length > 1) {
       span = tracks / lanesUsed.length
       start = lanesUsed.indexOf(p.col) * span + 1

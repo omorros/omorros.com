@@ -40,6 +40,25 @@ async function stepToEnd(page: Page, story: Story) {
   await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeDisabled()
 }
 
+// Boxes that share a row line up by their tops, within a pixel, in every
+// mode. Rows are read from the grid itself, so this holds on a phone too.
+async function expectRowsAligned(page: Page, story: Story) {
+  for (const mode of modesOf(story)) {
+    if (mode.label) await page.getByRole('group', { name: 'Mode', exact: true }).getByRole('button', { name: mode.label }).click()
+    const ragged = await grid(page)
+      .locator('[data-node]:not([data-off])')
+      .evaluateAll((els) => {
+        const rows = new Map<string, number[]>()
+        for (const el of els) {
+          const row = getComputedStyle(el).gridRowStart
+          rows.set(row, [...(rows.get(row) ?? []), el.getBoundingClientRect().top])
+        }
+        return [...rows].filter(([, tops]) => Math.max(...tops) - Math.min(...tops) > 1).map(([row, tops]) => `row ${row}: ${tops.join(', ')}`)
+      })
+    expect(ragged, mode.label ?? 'the diagram').toEqual([])
+  }
+}
+
 async function expectDiagramFits(page: Page, story: Story) {
   await expect(grid(page).locator('[data-node]')).toHaveCount(story.flow.nodes.length)
   const boxes = await grid(page)
@@ -98,11 +117,21 @@ for (const project of projects) {
       await expectDiagramFits(page, story)
     })
 
+    test('boxes in one row line up by their tops on a laptop', async ({ page }) => {
+      await openDiagram(page, path)
+      await expectRowsAligned(page, story)
+    })
+
     test.describe('on a phone', () => {
       test.use(PHONE)
       test('the diagram fits on a phone', async ({ page }) => {
         await openDiagram(page, path)
         await expectDiagramFits(page, story)
+      })
+
+      test('boxes in one row line up by their tops on a phone', async ({ page }) => {
+        await openDiagram(page, path)
+        await expectRowsAligned(page, story)
       })
     })
 

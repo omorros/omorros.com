@@ -67,7 +67,9 @@ export type FlowEdge<N extends string = string, T extends string = string> =
   | readonly [NoInfer<N>, NoInfer<N>]
   | readonly [NoInfer<N>, NoInfer<N>, NoInfer<T>]
 
-// A cell on the phone grid, which reads top to bottom.
+// A cell on the phone grid, which reads top to bottom. A col halfway between
+// two whole ones (0.5) centres the box under the gap between them, one lane
+// wide, so lines from the boxes above it either side can pass it.
 export interface PhoneCell {
   col: number
   row: number
@@ -80,6 +82,11 @@ export interface Flow<N extends string = string, T extends string = string, M ex
   modes?: Record<M, FlowMode>
   nodes: readonly FlowNode<N, T, M>[]
   edges: readonly FlowEdge<N, T>[]
+  // Lines back to an earlier box, such as links going back on a queue. They
+  // are drawn, and turn ink once the box they leave has been reached, but
+  // nothing travels them and they play no part in the order of the steps.
+  // They run above the diagram, so both boxes sit in the top row.
+  loops?: readonly (readonly [NoInfer<N>, NoInfer<N>])[]
   zones?: readonly FlowZone<N>[]
   // Phone positions for boxes whose derived place reads badly. Without one,
   // a box's column becomes its row on the phone and its row its place in it.

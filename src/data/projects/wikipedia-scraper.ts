@@ -28,7 +28,7 @@ export default defineProject({
           { id: 'queue', label: 'Shared queue', note: 'Links waiting for a worker', detail: 'asyncio.Queue · no size limit', tone: 'url', col: 1, row: 0 },
           { id: 'workers', label: '100 workers', note: 'One thread, one event loop', detail: 'asyncio tasks', steps: ['take the next URL', 'skip it if seen', 'mark it seen'], tone: 'url', col: 2, row: 0 },
           { id: 'wiki', label: 'Wikipedia', note: 'Sends back the page', detail: 'aiohttp · 3 s timeout', live: '200 · text/html', tone: 'page', col: 3, row: 0, service: true },
-          { id: 'filter', label: 'Link filter', note: 'Unseen Wikipedia links go back on the queue', detail: 'BeautifulSoup · html.parser', steps: ['"//" links get https:', 'other sites dropped'], tone: 'links', col: 4, row: 0 },
+          { id: 'filter', label: 'Link filter', note: 'Unseen Wikipedia links go back on the queue', detail: 'BeautifulSoup · html.parser', steps: ['“//” links get https:', 'other sites dropped'], tone: 'links', col: 4, row: 0 },
           { id: 'seen', label: 'Seen set', note: 'Every URL a worker has taken', detail: 'one Python set, shared', tone: 'count', col: 2, row: 1 },
           { id: 'result', label: 'Stop at 20 s', note: 'Each worker checks the clock and returns', detail: 'unique URLs · 10 samples', steps: ['deadline passed', 'count printed'], tone: 'count', col: 4, row: 1 },
         ],
@@ -40,6 +40,8 @@ export default defineProject({
           ['workers', 'seen'],
           ['seen', 'result'],
         ],
+        // The links the filter keeps go back on the queue for the workers.
+        loops: [['filter', 'queue']],
       }),
       decisions: [
         {

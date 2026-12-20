@@ -1,11 +1,15 @@
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
-import { fan, lines, phoneLayout, roundedPath, route, steps, type Box, type Point } from '../../src/components/site/flow-diagram/geometry.ts'
+import { fan, gridLayout, lines, loopLines, passesBox, phoneLayout, roundedPath, route, steps, type Box, type Point } from '../../src/components/site/flow-diagram/geometry.ts'
 import { flowProblems } from '../../src/data/projects/validate.ts'
 import type { Project, Story } from '../../src/data/projects/schema.ts'
 import truevoice from '../../src/data/projects/truevoice.ts'
 import basket from '../../src/data/projects/basket.ts'
 import wikipedia from '../../src/data/projects/wikipedia-scraper.ts'
+import offbabel from '../../src/data/projects/offbabel.ts'
+import hamyway from '../../src/data/projects/hamyway-city.ts'
+import lantern from '../../src/data/projects/lantern.ts'
+import cnn from '../../src/data/projects/deep-learning-cnn-comparison.ts'
 
 // The diagram's geometry and its playing order, worked out without a browser.
 
@@ -75,6 +79,111 @@ describe('routing', () => {
     const [line] = lines([['a', 'b']], boxes, false, { x: 50, y: 40 }, 6)
     assert.doesNotMatch(line.d, /Q/)
   })
+
+  test('boxes that share a row by their tops are joined by a straight line, whichever is taller', () => {
+    const short: Box = { left: 0, top: 0, width: 100, height: 48 }
+    const tall: Box = { left: 200, top: 0, width: 100, height: 120 }
+    for (const [a, b] of [[short, tall], [tall, { ...short, left: 200 }]]) {
+      const boxes = new Map<string, Box>([['a', a], ['b', { ...b, left: 200 }]])
+      const [line] = lines([['a', 'b']], boxes, false, { x: 50, y: 40 }, 6)
+      assert.doesNotMatch(line.d, /Q/, line.d)
+    }
+  })
+
+  test('a line stays bent when running straight would pass through another box', () => {
+    // The target's middle is too near its top for the line to come in level,
+    // so only the source's end could move, and running level at the
+    // target's height would cut through the box in between.
+    const boxes = new Map<string, Box>([
+      ['a', { left: 0, top: 0, width: 100, height: 200 }],
+      ['wall', { left: 150, top: 110, width: 20, height: 40 }],
+      ['b', { left: 220, top: 100, width: 100, height: 60 }],
+    ])
+    const [line] = lines([['a', 'b']], boxes, false, { x: 50, y: 40 }, 6)
+    assert.match(line.d, /Q/)
+  })
+
+  test('a line that slides to run straight keeps its place among the lines on its side', () => {
+    // As in Hamyway: a tall box sends one line up to a box above the next
+    // one, and one line level into a short box whose middle is near the top.
+    const boxes = new Map<string, Box>([
+      ['read', { left: 0, top: 200, width: 150, height: 175 }],
+      ['jev', { left: 200, top: 0, width: 150, height: 110 }],
+      ['plan', { left: 200, top: 200, width: 150, height: 86 }],
+    ])
+    const [up, level] = lines([['read', 'jev'], ['read', 'plan']], boxes, false, { x: 50, y: 40 }, 6)
+    const startY = (d: string) => Number(/^M[\d.]+,([\d.]+)/.exec(d)![1])
+    assert.doesNotMatch(level.d, /Q/, level.d)
+    assert.ok(startY(up.d) < startY(level.d), `${up.d} should leave above ${level.d}`)
+  })
+
+  test('a straight line touching a box edge does not count as passing through it', () => {
+    const boxes = new Map<string, Box>([['x', { left: 10, top: 10, width: 50, height: 50 }]])
+    assert.equal(passesBox([0, 10], [100, 10], boxes, []), false)
+    assert.equal(passesBox([0, 30], [100, 30], boxes, []), true)
+    assert.equal(passesBox([0, 30], [100, 30], boxes, ['x']), false)
+  })
+})
+
+describe('loops', () => {
+  const queue: Box = { left: 200, top: 30, width: 100, height: 60 }
+  const filter: Box = { left: 800, top: 30, width: 100, height: 90 }
+  const middle: Box = { left: 500, top: 30, width: 100, height: 120 }
+  const boxes = new Map<string, Box>([['queue', queue], ['filter', filter], ['middle', middle]])
+
+  test('on a wide screen a loop leaves the top of its box, runs above the row and comes down into the earlier box', () => {
+    const [loop] = loopLines([['filter', 'queue']], boxes, false, 15, 6)
+    assert.equal(loop.key, 'filter>queue')
+    assert.match(loop.d, /^M850,30 /)
+    // Its arrowhead points down onto the middle of the queue's top.
+    assert.match(loop.head, /^M250,30 /)
+    const ys = [...loop.d.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map((m) => Number(m[2]))
+    assert.equal(Math.min(...ys), 15)
+  })
+
+  test('on a phone a loop runs down the left side, into the side of the earlier box', () => {
+    const phone = new Map<string, Box>([
+      ['queue', { left: 60, top: 100, width: 200, height: 60 }],
+      ['filter', { left: 16, top: 500, width: 150, height: 90 }],
+    ])
+    const [loop] = loopLines([['filter', 'queue']], phone, true, 8, 5)
+    assert.match(loop.d, /^M16,545 /)
+    assert.match(loop.head, /^M60,130 /)
+  })
+
+  test('a loop plays no part in the order of the steps', () => {
+    const f = flowOf(wikipedia)
+    assert.deepEqual(f.loops, [['filter', 'queue']])
+    assert.deepEqual(
+      steps(f.nodes, f.edges).map((s) => s.arrive),
+      [['start'], ['queue'], ['workers'], ['wiki', 'seen'], ['filter', 'result']],
+    )
+  })
+})
+
+describe('each mode drawn on its own', () => {
+  test("OffBabel's sign mode draws as one row of four, with no gaps where the speaking boxes were", () => {
+    const { cols, rows, at } = gridLayout(flowOf(offbabel).nodes, 'sign')
+    assert.equal(cols, 4)
+    assert.equal(rows, 1)
+    assert.deepEqual(['camera', 'sign', 'memory', 'progress'].map((id) => at.get(id)?.col), [0, 1, 2, 3])
+    assert.equal(at.has('mic'), false)
+  })
+
+  test("Hamyway's live call draws as one row of five", () => {
+    const { cols, rows } = gridLayout(flowOf(hamyway).nodes, 'call')
+    assert.deepEqual([cols, rows], [5, 1])
+    assert.deepEqual([gridLayout(flowOf(hamyway).nodes, 'case').cols, gridLayout(flowOf(hamyway).nodes, 'case').rows], [5, 2])
+  })
+
+  test('on a phone a mode with one box per row reads straight down the middle', () => {
+    for (const [p, mode] of [[offbabel, 'sign'], [hamyway, 'call']] as const) {
+      const { tracks, spots } = phoneLayout(flowOf(p), mode)
+      const all = [...spots.values()]
+      assert.deepEqual(all.map((s) => s.row), all.map((_, i) => i + 1), `${p.slug} rows`)
+      for (const s of all) assert.deepEqual([s.start, s.end], [tracks / 6 + 1, tracks / 6 + 1 + (tracks * 2) / 3], p.slug)
+    }
+  })
 })
 
 describe('playing order', () => {
@@ -130,6 +239,26 @@ describe('phone layout', () => {
     assert.equal(spots.get('date')!.end, classify.start)
   })
 
+  test('CNN on a phone: the baselines share a row and EfficientNetB0 sits under the gap between them, half the width', () => {
+    const { tracks, spots } = phoneLayout(flowOf(cnn))
+    const custom = spots.get('custom')!
+    const resnet = spots.get('resnet')!
+    const effnet = spots.get('effnet')!
+    assert.equal(custom.row, resnet.row)
+    assert.equal(effnet.row, custom.row + 1)
+    assert.deepEqual([effnet.start, effnet.end], [tracks / 4 + 1, (tracks * 3) / 4 + 1])
+    assert.equal(spots.get('pick')!.row, effnet.row + 1)
+  })
+
+  test('Lantern on a phone: the room graph keeps half the width under the listing agent', () => {
+    const { tracks, spots } = phoneLayout(flowOf(lantern))
+    const agent = spots.get('agent')!
+    const rooms = spots.get('rooms')!
+    assert.deepEqual([rooms.start, rooms.end], [agent.start, agent.end])
+    assert.equal(rooms.end - rooms.start, tracks / 2)
+    assert.equal(spots.get('route')!.row, rooms.row + 1)
+  })
+
   test('Wikipedia keeps the seen set clear of the line to the result', () => {
     const { spots } = phoneLayout(flowOf(wikipedia))
     const wiki = spots.get('wiki')!
@@ -147,7 +276,20 @@ describe('diagram checks', () => {
     ({ tones: { t: { mark: 'dot' } }, nodes: [box('a', 0, 0), box('b', 1, 0)], edges: [['a', 'b']], ...extra }) as unknown as Flow
 
   test('the migrated diagrams have no problems', () => {
-    for (const p of [truevoice, basket, wikipedia]) assert.deepEqual(flowProblems(p.slug, flowOf(p)), [])
+    for (const p of [truevoice, basket, wikipedia, offbabel, hamyway, lantern, cnn]) assert.deepEqual(flowProblems(p.slug, flowOf(p)), [])
+  })
+
+  test('a loop that goes forwards, or below the top row', () => {
+    const nodes = [box('a', 0, 0), box('b', 1, 0), box('c', 1, 1)]
+    const edges = [['a', 'b'], ['a', 'c']]
+    assert.ok(flowProblems('f', base({ nodes, edges, loops: [['a', 'b']] })).some((p) => /goes forwards/.test(p)))
+    assert.ok(flowProblems('f', base({ nodes, edges, loops: [['c', 'a']] })).some((p) => /must be in row 0/.test(p)))
+    assert.deepEqual(flowProblems('f', base({ nodes, edges, loops: [['b', 'a']] })).filter((p) => /loop/.test(p)), [])
+  })
+
+  test('a phone position between two columns must be a half', () => {
+    assert.ok(flowProblems('f', base({ phone: { a: { col: 0.3, row: 0 } } })).some((p) => /use whole numbers, or a half column/.test(p)))
+    assert.deepEqual(flowProblems('f', base({ phone: { a: { col: 0.5, row: 0 } } })), [])
   })
 
   test('two steps that wait for the reader in one mode', () => {

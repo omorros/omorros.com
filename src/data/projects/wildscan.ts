@@ -33,7 +33,7 @@ export default defineProject({
         nodes: [
           { id: 'scrape', label: 'Bright Data', note: 'Fetches the marketplace pages', detail: 'Web MCP · scrape_as_html', tone: 'listing', col: 0, row: 0, service: true },
           { id: 'triage', label: 'Triage', note: 'Keeps code words and risky categories', detail: 'string match · no model', steps: ['word list checked', 'category checked'], tone: 'listing', col: 1, row: 0 },
-          { id: 'linguist', label: 'Linguist', note: 'Translates it and finds code words', detail: 'GPT-4o · Claude when unsure', steps: ['translated', 'code word matched'], live: '"Genuine ivory"', tone: 'words', col: 2, row: 0 },
+          { id: 'linguist', label: 'Linguist', note: 'Translates it and finds code words', detail: 'GPT-4o · Claude when unsure', steps: ['translated', 'code word matched'], live: '“Genuine ivory”', tone: 'words', col: 2, row: 0 },
           { id: 'vision', label: 'Image analyst', note: 'Looks for wildlife products in the photos', detail: 'GPT-4o Vision · up to 3 photos', live: 'Two tusks on stands', tone: 'photo', col: 2, row: 1 },
           { id: 'species', label: 'Species check', note: 'Looks up the treaty and past seizures', detail: '53 species · 80 seizures', steps: ['species matched', 'words and photo agree'], live: 'Legal trade: no', tone: 'risk', col: 3, row: 0 },
           { id: 'score', label: 'Risk score', note: 'Adds up the points', detail: 'no model · red from 80', live: '81 RED ALERT', tone: 'risk', col: 4, row: 0 },

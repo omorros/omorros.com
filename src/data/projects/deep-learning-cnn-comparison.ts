@@ -44,6 +44,16 @@ export default defineProject({
           ['effnet', 'pick'],
           ['resnet', 'pick'],
         ],
+        // Three models in one row are too narrow on a phone to keep their
+        // names whole. The two baselines share a row, and EfficientNetB0 sits
+        // under the gap between them, where the line from Split comes down
+        // and the lines from the other two pass it on either side.
+        phone: {
+          custom: { col: 0, row: 3 },
+          resnet: { col: 1, row: 3 },
+          effnet: { col: 0.5, row: 4 },
+          pick: { col: 0, row: 5 },
+        },
         caption: 'Solid boxes are what I built. Dashed ones are the public datasets I started from.',
       }),
       decisions: [

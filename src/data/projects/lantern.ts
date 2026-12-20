@@ -32,7 +32,7 @@ export default defineProject({
           brief: { mark: 'dot' },
         },
         nodes: [
-          { id: 'stt', label: 'Speech to text', note: 'The caller, as it happens', detail: 'OpenAI · gpt-4o-mini-transcribe', live: '"The kitchen\'s on fire."', tone: 'call', col: 0, row: 1, service: true },
+          { id: 'stt', label: 'Speech to text', note: 'The caller, as it happens', detail: 'OpenAI · gpt-4o-mini-transcribe', live: '“The kitchen’s on fire.”', tone: 'call', col: 0, row: 1, service: true },
           { id: 'extract', label: 'GLiNER2', note: 'Finds the address, fire and casualty', detail: 'Pioneer · every fragment', live: 'Casualty: back bedroom', tone: 'call', col: 1, row: 1, service: true },
           { id: 'outside', label: 'Outside', note: 'Reads the street and the plot', detail: 'Google Maps · gpt-5', live: 'Door on the left, no rear access', tone: 'building', col: 2, row: 0 },
           { id: 'agent', label: 'Listing agent', note: 'Finds the house in old sold listings', detail: 'Holo 3.1 · Playwright', steps: ['listing found', 'floor plan pulled'], live: '12 photos and a floor plan', tone: 'building', col: 2, row: 2 },
@@ -50,6 +50,16 @@ export default defineProject({
           ['rooms', 'route'],
           ['route', 'brief'],
         ],
+        // On a phone the outside reader and the listing agent share a row,
+        // the room graph sits under the agent at half the width, and the
+        // address line runs straight down the gap between them into Route.
+        phone: {
+          outside: { col: 0, row: 2 },
+          agent: { col: 1, row: 2 },
+          rooms: { col: 1, row: 3 },
+          route: { col: 0, row: 4 },
+          brief: { col: 0, row: 5 },
+        },
       }),
       team: [
         { name: 'Mykyta Yakivets', url: 'https://www.linkedin.com/in/mykyta-yakivets/' },

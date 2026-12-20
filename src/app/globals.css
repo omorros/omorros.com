@@ -179,9 +179,10 @@ html:not(.dark) .theme-to-light {
   border-color: rgb(var(--red));
   box-shadow: inset 0 0 0 1px rgb(var(--red));
 }
-/* Boxes, lines and zones the picked mode does not use keep their place. */
+/* Boxes the picked mode does not use are not drawn and keep no place: each
+   mode is laid out on its own (gridLayout and phoneLayout). */
 [data-flow] [data-off] {
-  visibility: hidden;
+  display: none;
 }
 [data-flow] [data-reveal] {
   opacity: 0;

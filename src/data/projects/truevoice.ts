@@ -44,7 +44,7 @@ export default defineProject({
           { id: 'call', label: 'Video call', note: 'Each device captures once, uses it twice', detail: 'WebRTC · STUN and TURN', live: 'Connecting…', say: 'Each device captures its microphone once and uses it twice.', tone: 'audio', col: 0, row: 0, modes: ['telehealth'] },
           { id: 'room', label: 'Laptop mic', note: 'One mic on the desk for both voices', detail: 'audio only', say: 'One laptop mic on the desk hears both voices.', tone: 'audio', col: 0, row: 2, modes: ['inperson'] },
           { id: 'api', label: 'Backend', note: 'Sends every frame two ways', detail: 'FastAPI · 16 kHz · 40 ms frames', say: 'The backend sends every frame two ways, as 16\u00a0kHz audio in 40\u00a0ms frames.', tone: 'audio', col: 1, row: 1 },
-          { id: 'stt', label: 'Speechmatics', note: 'Live medical transcript', detail: 'who spoke: by device, or by voice', live: '"I\'m fine, honestly."',
+          { id: 'stt', label: 'Speechmatics', note: 'Live medical transcript', detail: 'who spoke: by device, or by voice', live: '“I’m fine, honestly.”',
             say: {
               telehealth: 'Speechmatics writes a live medical transcript, and Thymia reads the signals in the voice.',
               inperson: 'Speechmatics writes a live medical transcript and tells the two voices apart, and Thymia reads the signals in the voice.',
@@ -52,7 +52,7 @@ export default defineProject({
             tone: 'words', col: 2, row: 0, service: true },
           { id: 'voice', label: 'Thymia', note: 'Signals in the voice', detail: 'Helios · Apollo · Psyche', live: 'distress: high', tone: 'voice', col: 2, row: 2, service: true },
           { id: 'match', label: 'Mismatch check', note: 'Both within a minute', steps: ['phrase matched', 'voice over threshold'], say: 'A flag needs both within the same minute: a phrase like “I’m fine”, and a voice signal over its threshold.', tone: 'flag', col: 3, row: 1, focal: true },
-          { id: 'gp', label: "Doctor's screen", note: 'A live flag with a note', detail: 'Claude Haiku · 2\u00a0s limit', live: 'Says fine, sounds distressed', say: 'The doctor’s screen shows the flag, with a one-line note Claude Haiku has two seconds to write. The report waits until the doctor asks.', tone: 'flag', col: 4, row: 1, focal: true },
+          { id: 'gp', label: 'Doctor’s screen', note: 'A live flag with a note', detail: 'Claude Haiku · 2\u00a0s limit', live: 'Says fine, sounds distressed', say: 'The doctor’s screen shows the flag, with a one-line note Claude Haiku has two seconds to write. The report waits until the doctor asks.', tone: 'flag', col: 4, row: 1, focal: true },
           { id: 'report', label: 'Report', note: 'When the doctor asks', detail: 'Claude Sonnet', live: 'Summary ready', say: 'When the doctor asks, Claude Sonnet writes the summary.', onRequest: 'Ask for the report', tone: 'flag', col: 4, row: 2 },
         ],
         edges: [
