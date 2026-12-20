@@ -6,7 +6,7 @@ export default defineProject({
   tags: ['Python', 'Tavily', 'ClickHouse', 'Next.js'],
   link: 'https://github.com/omorros/Basket',
   slug: 'basket',
-  lastModified: '2026-12-13',
+  lastModified: '2026-12-20',
   category: 'hackathon',
   event: 'Tokens LDN Multi-Agent Hackathon · London',
   date: '2026-06-26',

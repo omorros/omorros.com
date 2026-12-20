@@ -162,7 +162,8 @@ test.describe('About', () => {
     await expect(page).toHaveTitle(`About | ${siteConfig.name}`)
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `${siteConfig.url}/about`)
     const jsonLd = await page.locator('script[type="application/ld+json"]').allTextContents()
-    expect(jsonLd.some((text) => text.includes('"WebPage"') && text.includes(`${siteConfig.url}/about`))).toBe(true)
+    // About is the site's profile page (seo.spec.ts checks its main entity).
+    expect(jsonLd.some((text) => text.includes('"ProfilePage"') && text.includes(`${siteConfig.url}/about`))).toBe(true)
     const sitemap = await (await request.get('/sitemap.xml')).text()
     expect(sitemap).toContain(`<loc>${siteConfig.url}/about</loc>`)
   })

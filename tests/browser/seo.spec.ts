@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { journal } from '@/data/journal'
+import { pages } from '@/data/pages'
 import { groups, hackathonProjects, projects } from '@/data/projects'
 import { siteConfig } from '@/lib/constants'
 import { AI_CRAWLERS } from '@/lib/crawlers'
@@ -73,18 +74,76 @@ test('every share card the pages point to is a PNG that exists', async ({ reques
   }
 })
 
-test('Home describes Oriol for search engines, with his photo', async ({ page }) => {
-  await page.goto('/', { waitUntil: 'domcontentloaded' })
+// Every structured data node on a page, from every block.
+async function graphOf(page: Page, path: string) {
+  await page.goto(path, { waitUntil: 'domcontentloaded' })
   const blocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((b) => JSON.parse(b))
-  const nodes = blocks.flatMap((b) => b['@graph'] ?? [b])
+  return blocks.flatMap((b) => b['@graph'] ?? [b])
+}
+
+test('Home describes Oriol for search engines, with his photo, names and profiles', async ({ page }) => {
+  const nodes = await graphOf(page, '/')
   const person = nodes.find((n) => n['@type'] === 'Person')
   expect(person.name).toBe(siteConfig.name)
+  expect([person.givenName, person.familyName]).toEqual(['Oriol', 'Morros Vilaseca'])
   expect(person.image).toBe(`${SITE}/images/oriol-home.jpg`)
+  expect(person.sameAs).toEqual(expect.arrayContaining([siteConfig.links.github, siteConfig.links.linkedin]))
+  expect(person.worksFor.name).toBe('Really Good Culture')
   expect(nodes.find((n) => n['@type'] === 'WebSite').url).toBe(`${SITE}/`)
-  const profile = nodes.find((n) => n['@type'] === 'ProfilePage')
-  expect(profile.primaryImageOfPage.url).toBe(`${SITE}/images/oriol-home.jpg`)
+  // Home is a page about Oriol; their profile page is About.
+  expect(nodes.filter((n) => n['@type'] === 'ProfilePage')).toEqual([])
+  const home = nodes.find((n) => n['@type'] === 'WebPage')
+  expect(home.about['@id']).toBe(person['@id'])
   expect((await page.request.get('/images/oriol-home.jpg')).status()).toBe(200)
 })
+
+test('About is the profile page, with Oriol as its main entity', async ({ page }) => {
+  const nodes = await graphOf(page, '/about')
+  const person = nodes.find((n) => n['@type'] === 'Person')
+  const profile = nodes.find((n) => n['@type'] === 'ProfilePage')
+  expect(profile.url).toBe(`${SITE}/about`)
+  expect(profile.mainEntity['@id']).toBe(person['@id'])
+  expect(profile.dateModified).toBe(pages.find((p) => p.path === '/about')!.lastModified)
+})
+
+// Pages inside a section carry a trail of two steps, the section's index then
+// the page itself, as the running head files them. Top-level pages carry none.
+const TRAILS: [path: string, parent: string, parentPath: string, name: string][] = [
+  ['/hackathons', 'Projects', '/projects', 'Hackathons'],
+  ['/open-source', 'Work', '/work', 'Open Source'],
+  ...projects.map((p): [string, string, string, string] => [`/projects/${p.slug}`, 'Projects', '/projects', p.title]),
+  ...journal.map((e): [string, string, string, string] => [`/journal/${e.slug}`, 'Journal', '/journal', e.title]),
+]
+
+for (const [path, parent, parentPath, name] of TRAILS) {
+  test(`${path}: the breadcrumb runs ${parent}, then ${name}`, async ({ page }) => {
+    const nodes = await graphOf(page, path)
+    const trail = nodes.find((n) => n['@type'] === 'BreadcrumbList')
+    const steps = trail.itemListElement as { position: number; name: string; item: string }[]
+    expect(steps).toEqual([
+      { '@type': 'ListItem', position: 1, name: parent, item: `${SITE}${parentPath}` },
+      { '@type': 'ListItem', position: 2, name, item: `${SITE}${path}` },
+    ])
+    const pageNode = nodes.find((n) => n['@id'] === `${SITE}${path}#webpage`)
+    expect(pageNode.breadcrumb['@id']).toBe(trail['@id'])
+  })
+}
+
+test('top-level pages have no breadcrumb', async ({ page }) => {
+  for (const path of ['/', '/about', '/projects', '/work', '/journal']) {
+    const nodes = await graphOf(page, path)
+    expect(nodes.filter((n) => n['@type'] === 'BreadcrumbList'), path).toEqual([])
+  }
+})
+
+for (const entry of journal) {
+  test(`${entry.title}: the story names its author and its date`, async ({ page }) => {
+    const nodes = await graphOf(page, `/journal/${entry.slug}`)
+    const post = nodes.find((n) => n['@type'] === 'BlogPosting')
+    expect(post.author).toMatchObject({ '@type': 'Person', name: siteConfig.name, url: `${SITE}/` })
+    expect(post.dateModified).toBe(entry.lastModified)
+  })
+}
 
 // A listing page's structured data names every item the page links to, once
 // each, and nothing else.
@@ -112,6 +171,7 @@ for (const project of projects) {
     expect(code.abstract).toBe(project.caseStudy.story.insight)
     expect(webPage.dateModified).toBe(project.lastModified)
     expect(code.dateCreated).toBe(project.date)
+    expect(code.author).toMatchObject({ '@type': 'Person', name: siteConfig.name, url: `${SITE}/` })
     const team = project.caseStudy.story.team ?? []
     expect((code.contributor ?? []).map((c: { name: string }) => c.name)).toEqual(team.map((m) => m.name))
   })
@@ -123,6 +183,16 @@ test('the sitemap lists every public page, and not the hidden travel page', asyn
   const expected = PAGES.map((p) => (p.path === '/' ? `${SITE}/` : `${SITE}${p.path}`))
   expect([...locs].sort()).toEqual([...expected].sort())
   expect(xml).not.toContain('/journal/travel')
+})
+
+test('the sitemap gives each page the date its data gives it', async ({ request }) => {
+  const xml = await (await request.get('/sitemap.xml')).text()
+  const dates = Object.fromEntries(
+    [...xml.matchAll(/<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)].map((m) => [new URL(m[1]).pathname, m[2]]),
+  )
+  for (const p of pages) expect(dates[p.path], p.path).toBe(p.lastModified)
+  for (const p of projects) expect(dates[`/projects/${p.slug}`], p.slug).toBe(p.lastModified)
+  for (const e of journal) expect(dates[`/journal/${e.slug}`], e.slug).toBe(e.lastModified)
 })
 
 test('the sitemap dates each listing page by its newest project', async ({ request }) => {

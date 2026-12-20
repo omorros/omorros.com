@@ -9,7 +9,7 @@ export default defineProject({
   tags: ['React Native', 'FastAPI', 'Python', 'Computer Vision'],
   link: 'https://github.com/omorros/SnapShelf',
   slug: 'snapshelf',
-  lastModified: '2026-12-13',
+  lastModified: '2026-12-20',
   category: 'personal',
   date: '2025-12',
   endDate: '2026-04',

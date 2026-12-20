@@ -6,7 +6,7 @@ export default defineProject({
   tags: ['Python', 'asyncio', 'aiohttp', 'BeautifulSoup'],
   link: 'https://github.com/omorros/wikipedia_scraper',
   slug: 'wikipedia-scraper',
-  lastModified: '2026-12-13',
+  lastModified: '2026-12-20',
   category: 'personal',
   date: '2025-12',
   caseStudy: {

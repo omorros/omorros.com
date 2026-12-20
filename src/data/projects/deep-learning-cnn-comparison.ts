@@ -6,7 +6,7 @@ export default defineProject({
   tags: ['Jupyter Notebook', 'Python', 'TensorFlow', 'Deep Learning'],
   link: 'https://github.com/omorros/SnapShelf/tree/main/research/01-cnn-comparison',
   slug: 'deep-learning-cnn-comparison',
-  lastModified: '2026-12-13',
+  lastModified: '2026-12-20',
   category: 'personal',
   date: '2026-01',
   endDate: '2026-04',

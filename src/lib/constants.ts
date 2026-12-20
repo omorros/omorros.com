@@ -6,7 +6,7 @@ export const siteConfig = {
   url: 'https://www.omorros.com',
   links: {
     github: 'https://github.com/omorros',
-    linkedin: 'https://linkedin.com/in/oriolmorros',
+    linkedin: 'https://www.linkedin.com/in/oriolmorros',
     email: 'hola@omorros.com',
   },
 }

@@ -6,7 +6,7 @@ export default defineProject({
   tags: ['Python', 'React', 'Local LLM', 'MediaPipe'],
   link: 'https://github.com/omorros/OffBabel',
   slug: 'offbabel',
-  lastModified: '2026-12-13',
+  lastModified: '2026-12-20',
   category: 'hackathon',
   event: 'Localhost: On-Device Agent Hackathon · London',
   date: '2026-06-20',

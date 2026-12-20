@@ -8,8 +8,19 @@ const STATIC_PATHS = ['/', '/about', '/projects', '/work', '/open-source', '/jou
 const HIDDEN_PATHS = ['/journal/travel']
 // Pages that list items for search engines, and the links that count as items.
 const COLLECTIONS = { '/projects': /^\/projects\//, '/hackathons': /^\/projects\//, '/journal': /^\/journal\// }
+// Pages that sit inside a section and so carry a breadcrumb trail: the
+// section's index, then the page (see breadcrumb in src/lib/structured-data.ts).
+const BREADCRUMB_PARENTS = [
+  [/^\/projects\/[a-z0-9-]+$/, '/projects'],
+  [/^\/hackathons$/, '/projects'],
+  [/^\/open-source$/, '/work'],
+  [/^\/journal\/[a-z0-9-]+$/, '/journal'],
+]
 let EXPECTED_PATHS = []
 const collectionCounts = {}
+// Each sitemap entry's lastmod by path, so the dates in a page's structured
+// data can be checked against it.
+const sitemapDates = {}
 
 const CRAWLERS = {
   Googlebot:
@@ -226,6 +237,7 @@ async function auditSitemap() {
     if (url) {
       expect(!url.search, `${label}: loc must not contain a query`)
       foundPaths.push(url.pathname)
+      if (lastModified) sitemapDates[url.pathname] = lastModified
     }
   })
 
@@ -300,14 +312,31 @@ function auditJsonLd(path, documents) {
   if (pageNodes[0]) {
     expect(pageNodes[0].url === pageUrl, `${label}: wrong page URL`)
     expect(pageNodes[0]['@id'] === `${pageUrl}#webpage`, `${label}: unstable page @id`)
+    // The page's own date is the one the sitemap gives it, so the two never
+    // tell search engines different things.
+    expect(
+      pageNodes[0].dateModified === sitemapDates[path],
+      `${label}: dateModified (${pageNodes[0].dateModified}) differs from the sitemap (${sitemapDates[path]})`,
+    )
   }
 
-  if (path === '/') {
-    expect(nodesOfType(nodes, 'ProfilePage').length === 1, `${label}: missing ProfilePage`)
+  auditBreadcrumb(path, label, nodes, pageNodes[0])
+
+  // About is the profile page; Home is a page about the same person.
+  expect(
+    nodesOfType(nodes, 'ProfilePage').length === (path === '/about' ? 1 : 0),
+    `${label}: ProfilePage belongs on /about alone`,
+  )
+  if (path === '/about') {
     expect(
       pageNodes[0]?.mainEntity?.['@id'] === personId,
       `${label}: ProfilePage mainEntity must reference Person`,
     )
+    return
+  }
+  if (path === '/') {
+    expect(hasType(pageNodes[0], 'WebPage'), `${label}: Home must be a WebPage`)
+    expect(pageNodes[0]?.about?.['@id'] === personId, `${label}: Home must be about the Person`)
     return
   }
 
@@ -339,6 +368,7 @@ function auditJsonLd(path, documents) {
     if (software[0]) {
       expect(software[0].url === pageUrl, `${label}: wrong software URL`)
       expect(software[0].author?.['@id'] === personId, `${label}: wrong software author`)
+      expect(software[0].author?.name === 'Oriol Morros Vilaseca', `${label}: software author has no name`)
       expect(
         typeof software[0].codeRepository === 'string' &&
           software[0].codeRepository.startsWith('https://github.com/'),
@@ -354,11 +384,34 @@ function auditJsonLd(path, documents) {
     if (posts[0]) {
       expect(posts[0].url === pageUrl, `${label}: wrong BlogPosting URL`)
       expect(posts[0].author?.['@id'] === personId, `${label}: wrong BlogPosting author`)
+      expect(posts[0].author?.name === 'Oriol Morros Vilaseca', `${label}: BlogPosting author has no name`)
+      expect(posts[0].author?.url === canonicalUrl('/'), `${label}: BlogPosting author has no URL`)
     }
     return
   }
 
   expect(nodesOfType(nodes, 'WebPage').length === 1, `${label}: expected one WebPage`)
+}
+
+// A page inside a section has one two-step trail, its section's index then
+// itself, and the page node points at it. Every other page has none.
+function auditBreadcrumb(path, label, nodes, pageNode) {
+  const lists = nodesOfType(nodes, 'BreadcrumbList')
+  const parent = BREADCRUMB_PARENTS.find(([pattern]) => pattern.test(path))?.[1]
+  if (!parent) {
+    expect(lists.length === 0, `${label}: a top-level page must not have a breadcrumb`)
+    return
+  }
+  expect(lists.length === 1, `${label}: expected one BreadcrumbList`)
+  const list = lists[0]
+  if (!list) return
+  const items = Array.isArray(list.itemListElement) ? list.itemListElement : []
+  expect(items.length === 2, `${label}: breadcrumb must have two steps`)
+  expect(items.every((item, index) => item.position === index + 1), `${label}: breadcrumb positions are not contiguous`)
+  expect(items.every((item) => typeof item.name === 'string' && item.name.trim()), `${label}: breadcrumb step has no name`)
+  expect(items[0]?.item === canonicalUrl(parent), `${label}: breadcrumb must start at ${parent}`)
+  expect(items.at(-1)?.item === canonicalUrl(path), `${label}: breadcrumb must end at the page`)
+  expect(pageNode?.breadcrumb?.['@id'] === list['@id'], `${label}: page node does not point at its breadcrumb`)
 }
 
 function expectedOgType(path) {

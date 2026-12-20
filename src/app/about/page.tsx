@@ -4,7 +4,7 @@ import { PlateImage } from '@/components/site/Plate'
 import { Column, PageTitle, Wide } from '@/components/site/ui'
 import { placeYears, places, type Place } from '@/data/places'
 import { createPageMetadata } from '@/lib/metadata'
-import { getWebPageJsonLd } from '@/lib/structured-data'
+import { getProfilePageJsonLd } from '@/lib/structured-data'
 
 // Told from Oriol's own two sentences on the page.
 const description =
@@ -16,10 +16,9 @@ export const metadata = createPageMetadata({
   path: '/about',
 })
 
-const aboutJsonLd = getWebPageJsonLd({
+const aboutJsonLd = getProfilePageJsonLd({
   name: 'About | Oriol Morros Vilaseca',
   description,
-  path: '/about',
 })
 
 // A photo of one place with its years beside its name, on a dotted row.

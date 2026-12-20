@@ -6,7 +6,7 @@ export default defineProject({
   tags: ['Python', 'C++', 'ESP32-S3', 'FastAPI'],
   link: 'https://github.com/omorros/Echo',
   slug: 'echo',
-  lastModified: '2026-12-13',
+  lastModified: '2026-12-20',
   category: 'hackathon',
   event: 'Superlinked × Alibaba Cloud Qwen Hackathon · London',
   date: '2026-08-14',

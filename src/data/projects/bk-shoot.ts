@@ -6,7 +6,7 @@ export default defineProject({
   tags: ['Arduino', 'C++', 'Android', 'Bluetooth'],
   link: 'https://github.com/omorros/bk-shoot',
   slug: 'bk-shoot',
-  lastModified: '2026-12-13',
+  lastModified: '2026-12-20',
   category: 'personal',
   date: '2021-04',
   caseStudy: {

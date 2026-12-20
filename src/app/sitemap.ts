@@ -1,24 +1,12 @@
 import { MetadataRoute } from 'next'
 import { siteConfig } from '@/lib/constants'
-import { groups, hackathonProjects, projects, type Project } from '@/data/projects'
+import { projects } from '@/data/projects'
 import { journal } from '@/data/journal'
+import { pages } from '@/data/pages'
 
-// The newest of a page's own date and the projects it lists, so adding or
-// editing a project also dates the page that shows its card.
-function newest(pageDate: string, list: Project[]) {
-  return [pageDate, ...list.map((p) => p.lastModified)].sort().at(-1)!
-}
-
-const staticPages = [
-  { path: '/', lastModified: '2026-12-20' },
-  { path: '/about', lastModified: '2026-12-20' },
-  { path: '/projects', lastModified: newest('2026-10-25', [...groups.featured, ...groups.more]) },
-  { path: '/hackathons', lastModified: newest('2026-10-25', hackathonProjects) },
-  { path: '/work', lastModified: '2026-10-11' },
-  { path: '/open-source', lastModified: '2026-08-16' },
-  { path: '/journal', lastModified: '2026-10-10' },
-] as const
-
+// Every public page with the date it last changed in a way that matters to
+// search engines (see src/data/pages.ts for what counts). No priority or
+// change frequency: Google ignores both.
 export default function sitemap(): MetadataRoute.Sitemap {
   const projectPages = projects.map((p) => ({
     url: `${siteConfig.url}/projects/${p.slug}`,
@@ -31,7 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }))
 
   return [
-    ...staticPages.map(({ path, lastModified }) => ({
+    ...pages.map(({ path, lastModified }) => ({
       url: new URL(path, `${siteConfig.url}/`).toString(),
       lastModified,
     })),

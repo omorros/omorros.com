@@ -6,7 +6,7 @@ export default defineProject({
   tags: ['TypeScript', 'Next.js', 'Python', 'Claude API'],
   link: 'https://github.com/omorros/TrueVoice',
   slug: 'truevoice',
-  lastModified: '2026-12-13',
+  lastModified: '2026-12-20',
   category: 'hackathon',
   event: 'Voice AI Hack · London',
   date: '2026-04-18',

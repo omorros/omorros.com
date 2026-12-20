@@ -76,7 +76,7 @@ export const journal: JournalEntry[] = [
   {
     slug: 'eat-hack',
     title: 'EAT HACK',
-    lastModified: '2026-10-10',
+    lastModified: '2026-12-20',
     tagline:
       "How Gianni and I put on the world's first AI and eating hackathon in three weeks.",
     cardImage: '/images/journal/eat-hack/card.jpg',
@@ -154,7 +154,7 @@ export const journal: JournalEntry[] = [
   {
     slug: 'social-media',
     title: '1.5M Followers',
-    lastModified: '2026-08-16',
+    lastModified: '2026-12-20',
     tagline:
       'How I grew a TikTok to 1.5 million followers, before software.',
     cardImage: '/images/journal/tiktok/profile.png',
@@ -185,7 +185,7 @@ export const journal: JournalEntry[] = [
   {
     slug: 'basketball',
     title: 'Basketball',
-    lastModified: '2026-08-16',
+    lastModified: '2026-12-20',
     tagline: "Seven years in Bàsquet Manresa's academy, then a scholarship in England.",
     cardImage: '/images/journal/basketball/aru-dunk-bench.jpg',
     cardFocus: '40% center',

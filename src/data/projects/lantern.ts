@@ -6,7 +6,7 @@ export default defineProject({
   tags: ['Python', 'Next.js', 'FastAPI', 'OpenAI'],
   link: 'https://github.com/omorros/Lantern',
   slug: 'lantern',
-  lastModified: '2026-12-13',
+  lastModified: '2026-12-20',
   category: 'hackathon',
   event: '{Tech: Europe} × VEED Hackathon · London',
   date: '2026-08-22',

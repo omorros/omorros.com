@@ -6,7 +6,7 @@ export default defineProject({
   tags: ['TypeScript', 'Next.js', 'Claude API', 'ElevenLabs'],
   link: 'https://github.com/arvin-shafiei/hamyway-city',
   slug: 'hamyway-city',
-  lastModified: '2026-12-13',
+  lastModified: '2026-12-20',
   category: 'hackathon',
   event: 'Dwelly Real-World Agents Hackathon · London',
   date: '2026-10-10',

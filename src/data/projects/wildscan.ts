@@ -6,7 +6,7 @@ export default defineProject({
   tags: ['Python', 'LangGraph', 'Next.js', 'PostGIS'],
   link: 'https://github.com/omorros/WILDSCAN',
   slug: 'wildscan',
-  lastModified: '2026-12-13',
+  lastModified: '2026-12-20',
   category: 'hackathon',
   event: 'Unicorn Mafia × Techbible Hack Night · London',
   date: '2026-03-30',
