@@ -8,7 +8,7 @@ const LINK =
   'underline decoration-under decoration-1 underline-offset-[.2em] transition-[text-decoration-color] duration-150 hover:decoration-ink'
 
 // A cell's value: plain text, the team with each name linked where it has a
-// link, or one link that opens in a new tab, marked with an arrow. Cells are
+// link, each prize on a line of its own, or one link that opens in a new tab, marked with an arrow. Cells are
 // narrow, so each name stays on one line and tech names keep their hyphens
 // (keepTogether), instead of wrapping as 'Lu / Min' or 'GPT- / 4o'.
 function FactValue({ cell }: { cell: FactCell }) {
@@ -18,6 +18,18 @@ function FactValue({ cell }: { cell: FactCell }) {
       <span key={m.name}>
         {i > 0 && (i === last ? ' and ' : ', ')}
         {m.url ? <A href={m.url}>{oneLine(m.name)}</A> : oneLine(m.name)}
+      </span>
+    ))
+  }
+  // A prize too long for a phone's narrow cell wraps under itself, indented,
+  // and keeps its last two words together, so two prizes never read as three
+  // ('EXO Labs / Track Winner'). Screen readers and copied text still get the
+  // value as one line, the prizes joined with 'and'.
+  if (cell.prizes) {
+    return cell.prizes.map((w, i) => (
+      <span key={w} className="block pl-[.8em] -indent-[.8em]">
+        {i > 0 && <span className="sr-only"> and </span>}
+        {keepTogether(w).replace(/ (?=\S+$)/, '\u00a0')}
       </span>
     ))
   }

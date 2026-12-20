@@ -1,7 +1,9 @@
+import { DotRow } from '@/components/site/DotRow'
 import { JsonLd } from '@/components/site/JsonLd'
 import { Plate, PlateImage } from '@/components/site/Plate'
 import { Column, PageTitle, Wide } from '@/components/site/ui'
 import { journal } from '@/data/journal'
+import { monthYear } from '@/lib/format'
 import { createPageMetadata } from '@/lib/metadata'
 import { getCollectionJsonLd } from '@/lib/structured-data'
 
@@ -27,7 +29,7 @@ const journalJsonLd = getCollectionJsonLd({
 })
 
 // The stories as square plates, three across in the 960px column, each with
-// its title and its line under it. On phones they stack.
+// its title, the month it went up and its line under it. On phones they stack.
 export default function JournalPage() {
   return (
     <main className="pt-16 sm:pt-[110px]">
@@ -57,7 +59,11 @@ export default function JournalPage() {
               />
             }
           >
-            <p className="plate-name">{e.title}</p>
+            <DotRow
+              name={<span className="plate-name">{e.title}</span>}
+              value={<time dateTime={e.published}>{monthYear(e.published)}</time>}
+              className="py-[.22em]"
+            />
             {e.tagline && <p className="mt-0.5 text-muted">{e.tagline}</p>}
           </Plate>
         ))}

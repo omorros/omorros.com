@@ -9,7 +9,7 @@ import {
   groups,
   hackathonProjects,
   listItem,
-  prizeLine,
+  prizeLineWhole,
   projectHref,
   winsRanking,
   type Project,
@@ -123,7 +123,7 @@ export default function ProjectsPage() {
           <ul className="mt-[1.1em] max-sm:[&_.dot-leader]:hidden max-sm:[&_.dot-row]:block max-sm:[&_.dot-tail]:block max-sm:[&_.dot-value]:whitespace-normal max-sm:[&>li+li]:mt-[.35em]">
             {wins.map((p) => (
               <li key={p.slug}>
-                <DotRow name={p.title} value={prizeLine(p)} href={`/projects/${p.slug}`} className="py-[.22em]" />
+                <DotRow name={p.title} value={prizeLineWhole(p)} href={`/projects/${p.slug}`} className="py-[.22em]" />
               </li>
             ))}
           </ul>

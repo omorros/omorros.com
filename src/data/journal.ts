@@ -1,4 +1,4 @@
-// Personal journal entries. Undated stories, each with its own page at
+// Personal journal entries. Stories, newest first, each with its own page at
 // /journal/<slug>. Cards on the index are square photos, like the Life
 // section. Body text is plain paragraphs written in Oriol's own voice.
 
@@ -40,6 +40,9 @@ export interface JournalMarginSticker extends JournalSticker {
 export interface JournalEntry {
   slug: string
   title: string
+  // When the story first went up on the site (YYYY-MM-DD), from the git
+  // history. Shows as month and year on the card and the story page.
+  published: string
   // Last significant content, structured-data, or link update (YYYY-MM-DD).
   lastModified: string
   // One line under the title on the index card and the story page.
@@ -81,6 +84,7 @@ export const journal: JournalEntry[] = [
   {
     slug: 'eat-hack',
     title: 'EAT HACK',
+    published: '2026-10-10',
     lastModified: '2026-12-20',
     tagline:
       'How Gianni and I put on the world’s first AI and eating hackathon in three weeks.',
@@ -159,6 +163,7 @@ export const journal: JournalEntry[] = [
   {
     slug: 'social-media',
     title: '1.5M Followers',
+    published: '2026-07-19',
     lastModified: '2026-12-20',
     tagline:
       'How I grew a TikTok to 1.5 million followers, before software.',
@@ -193,6 +198,7 @@ export const journal: JournalEntry[] = [
   {
     slug: 'basketball',
     title: 'Basketball',
+    published: '2026-07-04',
     lastModified: '2026-12-20',
     tagline: 'Seven years in Bàsquet Manresa’s academy, then a scholarship in England.',
     cardImage: '/images/journal/basketball/aru-dunk-bench.jpg',

@@ -11,7 +11,7 @@ const WINS = [
   ['Lantern', 'Overall Winner and Best Use of fal'],
   ['TrueVoice', 'Overall Winner'],
   ['WILDSCAN', 'Overall Winner'],
-  ['OffBabel', 'Cosine and EXO Labs Track Winner'],
+  ['OffBabel', 'Cosine Track Winner and EXO Labs Track Winner'],
   ['Echo', 'Track Winner'],
   ['Basket', 'Track Winner'],
   ['Hamyway City', 'People’s Choice'],

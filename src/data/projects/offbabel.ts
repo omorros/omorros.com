@@ -86,7 +86,7 @@ export default defineProject({
     },
     awards: [
       {
-        title: 'Cosine and EXO Labs Track Winner - On-Device Agent Hackathon',
+        title: 'Cosine Track Winner and EXO Labs Track Winner - On-Device Agent Hackathon',
         prizes: ['Cosine Track Winner', 'EXO Labs Track Winner'],
         description: 'OffBabel won two of the event’s tracks, Cosine and EXO Labs.',
       },

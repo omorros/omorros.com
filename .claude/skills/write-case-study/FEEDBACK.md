@@ -84,6 +84,10 @@ Left out by default (see the rules).
   about it and beside the code link (SnapShelf's test set on Hugging Face).
 - **Names as they are.** "Oriol Morros Vilaseca" stays in page titles, and
   "RGC" and "Really Good Culture" stay as the copy has them.
+- **Each prize reads as its own win.** Never merge two prize names into one
+  phrase ("Cosine and EXO Labs Track Winner" read as one prize). An overall
+  win is not a track win: the award line says which track the team entered,
+  never that it won that track.
 
 ## The diagram archetype (rated 10/10 by Oriol)
 
@@ -230,3 +234,12 @@ scroll.
   The diagram is drawn in ink with one red mark per hop, plays once and
   rests, and prints its own key. Tones lost their colours and legend and
   gained a bar or dot mark; boxes gained `say`, `onRequest` and `focal`.
+- 2026-12-20: OffBabel's two track wins printed as "Cosine and EXO Labs
+  Track Winner", which read as one prize. Every prize now keeps its own
+  name, the Result cell gives each its own line, and the listing pages wrap
+  between prizes, never inside one.
+- 2026-12-20: TrueVoice's award line said "first place ... in the Voice &
+  Medical track", next to "Overall Winner". Oriol: the event had an overall
+  winner above the track winners, and TrueVoice won overall after entering
+  the Voice & Medical track. The line now says first place overall, built
+  for that track.

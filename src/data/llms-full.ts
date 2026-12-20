@@ -5,7 +5,7 @@ import { placeYears, places } from '@/data/places'
 import { awardLines, factsCells, projects, type FactCell, type Project } from '@/data/projects'
 import { roles, type Role } from '@/data/work'
 import { siteConfig } from '@/lib/constants'
-import { capitalise, rangeLabel, sinceLabel } from '@/lib/format'
+import { capitalise, monthYear, rangeLabel, sinceLabel } from '@/lib/format'
 
 // The whole site as one plain text file, served at /llms-full.txt by
 // src/app/llms-full.txt/route.ts, so an assistant can read every case study
@@ -130,6 +130,7 @@ function captions(photos: JournalPhoto[] = []) {
 function story(e: JournalEntry) {
   return [
     `### [${e.title}](${absolute(`/journal/${e.slug}`)})`,
+    `Published ${monthYear(e.published)}.`,
     ...(e.tagline ? [e.tagline] : []),
     ...e.body.map(linked),
     ...captions(e.photos),

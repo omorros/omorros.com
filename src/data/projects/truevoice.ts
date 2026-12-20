@@ -97,7 +97,7 @@ export default defineProject({
       {
         title: 'Overall Winner - Voice AI Hack London',
         prizes: ['Overall Winner'],
-        description: 'First place across the full event in the Voice & Medical track sponsored by Thymia and Speechmatics.'
+        description: 'First place overall, across the whole event. We built it for the Voice & Medical track, sponsored by Thymia and Speechmatics.'
       }
     ]
   }

@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { journal } from '@/data/journal'
 import { projects, type Project } from '@/data/projects'
+import { monthYear } from '@/lib/format'
 import { PHONE, sidewaysScroll } from './helpers'
 
 // The case study page, the Journal index and the Journal story, as the
@@ -250,7 +251,11 @@ test.describe('the Journal', () => {
     await page.goto('/journal')
     const plates = page.locator('main a.plate')
     await expect(plates).toHaveCount(journal.length)
-    for (const e of journal) await expect(page.locator(`main a[href="/journal/${e.slug}"]`)).toContainText(e.title)
+    for (const e of journal) {
+      const plate = page.locator(`main a[href="/journal/${e.slug}"]`)
+      await expect(plate).toContainText(e.title)
+      await expect(plate.locator(`time[datetime="${e.published}"]`)).toHaveText(monthYear(e.published))
+    }
     const boxes = await plates.locator('img').evaluateAll((imgs) =>
       imgs.map((i) => i.parentElement!.getBoundingClientRect().toJSON() as DOMRect),
     )

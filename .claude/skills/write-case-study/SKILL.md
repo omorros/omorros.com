@@ -51,7 +51,7 @@ Always ask for, unless already given:
 | `story.decisions` | Decisions we made / I made, the trade-off in grey under each | Two or three. `why` says what was done and why; `tradeoff` says honestly what it cost. |
 | `story.moment` | Its own section | Only a true story from Oriol or the notes. None: leave it out and ask. |
 | `story.limits` | What it isn't | Almost never: only a limit a reader would not assume. |
-| `awards` | Result in the facts grid (the prizes, or every award title when there are none), and each `description` as a grey line under the grid | `title` (no year: the When cell has it), plain `description`, exact prize names in `prizes` (they feed Result, the wins rows and the win count). Verified like everything else. |
+| `awards` | Result in the facts grid (the prizes, or every award title when there are none), and each `description` as a grey line under the grid | `title` (no year: the When cell has it), plain `description`, exact prize names in `prizes` (they feed Result, the wins rows and the win count), one per prize, never merged. An overall win is not a track win: say which track the team entered, not that it won it. Verified like everything else. |
 | `dataset` | The Data cell in the facts grid, beside Code | Every public dataset the project published (SnapShelf's test set on Hugging Face). `label` is the link text. |
 
 ## 3. Voice

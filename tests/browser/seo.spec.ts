@@ -141,6 +141,7 @@ for (const entry of journal) {
     const nodes = await graphOf(page, `/journal/${entry.slug}`)
     const post = nodes.find((n) => n['@type'] === 'BlogPosting')
     expect(post.author).toMatchObject({ '@type': 'Person', name: siteConfig.name, url: `${SITE}/` })
+    expect(post.datePublished).toBe(entry.published)
     expect(post.dateModified).toBe(entry.lastModified)
   })
 }

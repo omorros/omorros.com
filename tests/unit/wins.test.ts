@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { hackathonProjects, prizeLine, winsRanking, type Project } from '../../src/data/projects/index.ts'
+import { hackathonProjects, prizeLine, prizeLineWhole, winsRanking, type Project } from '../../src/data/projects/index.ts'
 import { hackathonsLead, winsHeading, winsYears } from '../../src/data/hackathons.ts'
 
 // The hackathon wins as /projects and /hackathons tell them: in what order,
@@ -53,7 +53,8 @@ test('ranking leaves the list it was given in its own order', () => {
 
 test('prizes are joined with "and", and a shared track ending is said once', () => {
   assert.equal(prizeLine(named('Lantern')), 'Overall Winner and Best Use of fal')
-  assert.equal(prizeLine(named('OffBabel')), 'Cosine and EXO Labs Track Winner')
+  assert.equal(prizeLine(named('OffBabel')), 'Cosine Track Winner and EXO Labs Track Winner')
+  assert.equal(prizeLineWhole(named('OffBabel')), 'Cosine\u00a0Track\u00a0Winner and EXO\u00a0Labs\u00a0Track\u00a0Winner')
   assert.equal(prizeLine(named('Basket')), 'Track Winner')
   assert.equal(prizeLine(named('Hamyway City')), 'People’s Choice')
   assert.equal(prizeLine(win('Mixed', '2026-01-01', ['Cosine Track Winner', 'Best Use of fal'])), 'Cosine Track Winner and Best Use of fal')

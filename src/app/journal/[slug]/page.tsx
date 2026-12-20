@@ -4,9 +4,10 @@ import Image from 'next/image'
 import { JsonLd } from '@/components/site/JsonLd'
 import { Linked } from '@/components/site/Linked'
 import { PhotoRows, pairUp, type RowPhoto } from '@/components/site/PhotoRows'
-import { Column, DisplayTitle, PlainLink, Wide } from '@/components/site/ui'
+import { Column, DisplayTitle, Muted, PlainLink, Wide } from '@/components/site/ui'
 import { VideoEmbed } from '@/components/site/VideoEmbed'
 import { journal, type JournalMarginSticker, type JournalPhoto } from '@/data/journal'
+import { monthYear } from '@/lib/format'
 import { createPageMetadata } from '@/lib/metadata'
 import { getJournalEntryJsonLd } from '@/lib/structured-data'
 
@@ -120,6 +121,9 @@ export default async function JournalEntryPage({ params }: PageProps) {
           )}
         </div>
         {entry.tagline && <p className="mt-[.3em]">{entry.tagline}</p>}
+        <Muted className="mt-[.3em]">
+          <time dateTime={entry.published}>{monthYear(entry.published)}</time>
+        </Muted>
       </Column>
 
       {entry.videoUrl && (

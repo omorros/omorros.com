@@ -3,7 +3,7 @@ import { DotRow } from '@/components/site/DotRow'
 import { JsonLd } from '@/components/site/JsonLd'
 import { Plate, PlateImage } from '@/components/site/Plate'
 import { HACKATHON_COUNT, HACKATHON_WINS, hackathonsLead } from '@/data/hackathons'
-import { cardImage, eventName, hackathonProjects, listItem, prizeLine, winsRanking } from '@/data/projects'
+import { cardImage, eventName, hackathonProjects, listItem, prizeLineWhole, winsRanking } from '@/data/projects'
 import { rangeLabel } from '@/lib/format'
 import { createPageMetadata } from '@/lib/metadata'
 import { getCollectionJsonLd } from '@/lib/structured-data'
@@ -64,7 +64,7 @@ export default function HackathonsPage() {
                 value={rangeLabel(p.date, p.endDate)}
                 className="py-[.22em]"
               />
-              <p>{prizeLine(p)}</p>
+              <p>{prizeLineWhole(p)}</p>
               <Muted>{eventName(p)}</Muted>
             </Plate>
           )

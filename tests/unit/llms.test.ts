@@ -7,6 +7,7 @@ import { llmsTxt, summary } from '../../src/data/llms.ts'
 import { llmsFullTxt } from '../../src/data/llms-full.ts'
 import { awardLines, projects } from '../../src/data/projects/index.ts'
 import { roles } from '../../src/data/work.ts'
+import { monthYear } from '../../src/lib/format.ts'
 
 // The two files for AI assistants: /llms.txt, the index, and /llms-full.txt,
 // every case study and story in full. Both come from the site's data, so these
@@ -96,6 +97,7 @@ test('llms-full.txt gives a result as the page does, the first award only, and n
 
 test('llms-full.txt holds every journal story and every role, with full addresses for site links', () => {
   for (const e of journal) {
+    assert.ok(full.includes(`Published ${monthYear(e.published).replace('\u00a0', ' ')}.`), `${e.title}: its date`)
     for (const paragraph of [...e.body, ...(e.bodyAfter ?? [])]) {
       assert.ok(full.includes(absolute(paragraph)), `${e.title}: ${paragraph.slice(0, 40)}`)
     }

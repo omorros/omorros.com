@@ -61,6 +61,8 @@ test('the result names the prizes when there are any', () => {
   ]
   const won = project({ story: { facts: [] }, awards }, { date: '2026-04' })
   assert.equal(factsCells(won).find((c) => c.label === 'Result')?.value, 'Overall Winner and Best Use of fal')
+  assert.deepEqual(factsCells(won).find((c) => c.label === 'Result')?.prizes, ['Overall Winner', 'Best Use of fal'])
+  assert.equal(factsCells(truevoice).find((c) => c.label === 'Result')?.prizes, undefined)
 })
 
 test('with no prizes, the result names the first award only, its dash printed as a comma', () => {

@@ -30,6 +30,7 @@ export {
   listItem,
   PLACEHOLDER_IMAGE,
   prizeLine,
+  prizeLineWhole,
   prizes,
   shareImage,
   winsRanking,

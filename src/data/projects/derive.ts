@@ -1,4 +1,4 @@
-import { rangeLabel } from '@/lib/format'
+import { oneLine, rangeLabel } from '@/lib/format'
 import type { Img, Project } from './schema'
 
 // Values a project shows in more than one place, decided once: its card
@@ -39,17 +39,19 @@ export function eventAndPlace(p: Project) {
   return `${name}, ${where}`
 }
 
-const TRACK = ' Track Winner'
-
 // Every prize on one line, joined with 'and': 'Overall Winner and Best Use of
-// fal'. When every prize is a track win, the ending is said once: 'Cosine and
-// EXO Labs Track Winner'. Empty when the project won nothing.
+// fal'. Each prize keeps its own name, so two track wins read as two:
+// 'Cosine Track Winner and EXO Labs Track Winner'. Empty when the project won
+// nothing.
 export function prizeLine(p: Project): string {
-  const won = prizes(p)
-  if (won.length > 1 && won.every((w) => w.endsWith(TRACK))) {
-    return `${won.map((w) => w.slice(0, -TRACK.length)).join(' and ')}${TRACK}`
-  }
-  return won.join(' and ')
+  return prizes(p).join(' and ')
+}
+
+// The prize line as the listing pages print it, each prize on one line, so a
+// narrow screen breaks between two prizes and never inside one ('EXO Labs
+// Track / Winner').
+export function prizeLineWhole(p: Project): string {
+  return prizes(p).map(oneLine).join(' and ')
 }
 
 // Overall wins first, then track wins, then the rest, such as a public vote.
@@ -76,6 +78,10 @@ export interface FactCell {
   // Only on the Team cell: each teammate, so their names can link one by one.
   // value holds the same names as plain text.
   team?: { name: string; url?: string }[]
+  // Only on a Result cell with more than one prize: each prize, so the grid
+  // can give each its own line and two wins read as two. value holds the same
+  // prizes joined with 'and'.
+  prizes?: string[]
 }
 
 // Names as a sentence lists them: 'Bill', 'Joan and Indigo', 'Ana, Ben and Cai'.
@@ -131,7 +137,7 @@ export function factsCells(p: Project): FactCell[] {
   return [
     ...(where ? [{ label: 'Event', value: where }] : []),
     { label: 'When', value: rangeLabel(p.date, p.endDate) },
-    ...(won ? [{ label: 'Result', value: won }] : []),
+    ...(won ? [{ label: 'Result', value: won, ...(prizes(p).length > 1 && { prizes: prizes(p) }) }] : []),
     ...(team && team.length > 0 ? [{ label: 'Team', value: nameList(team), team }] : []),
     ...cs.story.facts,
     ...(p.link ? [{ label: 'Code', value: 'GitHub', url: p.link }] : []),
