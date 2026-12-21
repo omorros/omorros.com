@@ -67,6 +67,29 @@ test('the footer shows GitHub, LinkedIn, the email and the Dark switch', async (
   await expectWord(page, 'Dark')
 })
 
+// Centred like a book's colophon: one sentence with no arrows, and the mode
+// switch under it, in the middle of the page, where a book prints its page
+// number. On a phone the sentence wraps and stays centred.
+for (const viewport of [
+  { width: 1280, height: 800 },
+  { width: 375, height: 812 },
+]) {
+  test(`at ${viewport.width} wide the footer is one centred sentence with the switch under it`, async ({ browser }) => {
+    const page = await browser.newPage({ viewport })
+    await page.goto('/projects')
+    await expect(footer(page).locator('p')).toHaveText('Find me on GitHub and LinkedIn, or email hola@omorros.com.')
+    await expect(footer(page)).not.toContainText('↗')
+    const text = (await footer(page).locator('p').boundingBox())!
+    const button = (await modeWord(page).boundingBox())!
+    const middle = viewport.width / 2
+    expect(Math.abs(text.x + text.width / 2 - middle)).toBeLessThan(2)
+    expect(await footer(page).locator('p').evaluate((el) => getComputedStyle(el).textAlign)).toBe('center')
+    expect(Math.abs(button.x + button.width / 2 - middle)).toBeLessThan(2)
+    expect(button.y).toBeGreaterThan(text.y + text.height)
+    await page.close()
+  })
+}
+
 test.describe('with a dark system setting and nothing stored', () => {
   test.use({ colorScheme: 'dark' })
 

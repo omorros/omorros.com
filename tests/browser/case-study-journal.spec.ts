@@ -29,7 +29,7 @@ test.describe('the case study header', () => {
     expect(await perRow(facts(page))).toBe(3)
     const code = facts(page).filter({ hasText: 'Code' }).getByRole('link', { name: 'GitHub' })
     await expect(code).toHaveAttribute('target', '_blank')
-    await expect(facts(page).filter({ hasText: 'Code' })).toContainText('↗')
+    await expect(facts(page).filter({ hasText: 'Code' })).not.toContainText('↗')
     await expect(facts(page).filter({ hasText: 'Team' }).getByRole('link')).toHaveCount(2)
   })
 
