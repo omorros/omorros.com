@@ -80,6 +80,56 @@ test('changing mode while it plays ends it, and the band shows the new paper', a
   await expect(band(page)).toBeVisible()
 })
 
+test('on a slow connection the page shows half a second after the first paint, without it', async ({ page }) => {
+  // The site's code arrives two seconds late, as on a weak signal.
+  await page.route((url) => url.pathname.startsWith('/_next/static/') && url.pathname.endsWith('.js'), async (route) => {
+    await new Promise((r) => setTimeout(r, 2000))
+    await route.continue()
+  })
+  await page.addInitScript(() => {
+    const w = window as unknown as { painted?: number; lifted?: number }
+    new PerformanceObserver((l) => l.getEntries().forEach((e) => (w.painted ??= e.startTime))).observe({ type: 'paint', buffered: true })
+    new MutationObserver(() => {
+      if (document.documentElement && !document.documentElement.hasAttribute('data-intro') && w.painted) w.lifted ??= performance.now()
+    }).observe(document, { attributes: true, subtree: true, attributeFilter: ['data-intro'] })
+  })
+  await page.goto('/', { waitUntil: 'commit' })
+  await expect.poll(() => page.evaluate(() => (window as unknown as { lifted?: number }).lifted), { timeout: 4000 }).toBeDefined()
+  const { painted, lifted } = await page.evaluate(() => {
+    const w = window as unknown as { painted: number; lifted: number }
+    return { painted: w.painted, lifted: w.lifted }
+  })
+  expect(lifted - painted).toBeLessThan(800)
+  await page.waitForLoadState('load')
+  await page.waitForTimeout(500)
+  await expect(ink(page)).toHaveCount(0)
+  expect(await playing(page)).toBe(false)
+})
+
+test('it plays when a browser bar floats over the foot of the page, as Safari does on an iPhone', async ({ page }) => {
+  // The page ends 80 pixels above the bottom of the window.
+  await page.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => {
+      document.body.style.minHeight = 'calc(100svh - 80px)'
+    })
+  })
+  await page.goto('/')
+  await expect(ink(page)).toHaveCount(1)
+  await expect.poll(() => playing(page), { timeout: 4000 }).toBe(false)
+  await expect(ink(page)).toHaveCount(0)
+  await expect(band(page)).toHaveAttribute('data-state', 'drawn')
+})
+
+test('it plays on a phone held on its side, where Home fits as a spread', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 750, height: 342 }, isMobile: true, hasTouch: true })
+  const page = await context.newPage()
+  await page.goto('/')
+  await expect(ink(page)).toHaveCount(1)
+  await expect.poll(() => playing(page), { timeout: 4000 }).toBe(false)
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0)
+  await context.close()
+})
+
 test('with reduced motion it does not play', async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: 'reduce' })
   const page = await context.newPage()

@@ -5,14 +5,11 @@ import { boxOf, createScene, inOutCubic, outQuint, span, type Scene } from '@/li
 import { NIGHT, PALETTE, bandSheet, bandView, bouquet, drop, type Palette } from '@/lib/marble/ops'
 import { createMarble, density, type Marble } from '@/lib/marble/render'
 
-// Past this many ms since the page began loading, the landing is skipped: the
-// page has waited under its cover long enough.
-const LATE = 1500
-
 declare global {
   interface Window {
-    // The timer the head script sets to lift the cover if this never runs.
-    omorrosIntro?: number
+    // Set once the landing has begun, so the head script's timer leaves the
+    // cover to it.
+    omorrosIntro?: boolean
   }
 }
 
@@ -28,7 +25,7 @@ export function Intro() {
     const root = document.documentElement
     window.clearTimeout(leaving)
     if (root.dataset.intro === undefined) return
-    window.clearTimeout(window.omorrosIntro)
+    window.omorrosIntro = true
     const stop = play(root)
     // Leaving Home mid-way lifts the cover, a moment later, so that React
     // running this twice in development plays it rather than lifting it.
@@ -54,12 +51,13 @@ function lift(root: HTMLElement) {
 function play(root: HTMLElement): () => void {
   let frame = 0
   let watch: MutationObserver | null = null
+  let resized: (() => void) | null = null
   const owned: (Marble | null)[] = []
   let canvas: HTMLCanvasElement | null = null
   const stop = () => {
     cancelAnimationFrame(frame)
     watch?.disconnect()
-    removeEventListener('resize', end)
+    if (resized) removeEventListener('resize', resized)
     canvas?.remove()
     canvas = null
     for (const m of owned) m?.dispose()
@@ -77,7 +75,7 @@ function play(root: HTMLElement): () => void {
       if (root.classList.contains('dark') !== dark) end()
     })
     watch.observe(root, { attributes: true, attributeFilter: ['class'] })
-    start(root, owned, end, (f) => (frame = f), (c) => (canvas = c))
+    resized = start(root, owned, end, (f) => (frame = f), (c) => (canvas = c)) ?? null
   } catch {
     end()
   }
@@ -90,14 +88,15 @@ function start(
   end: () => void,
   setFrame: (frame: number) => void,
   setCanvas: (canvas: HTMLCanvasElement) => void,
-) {
+): (() => void) | undefined {
 
-  // It lands on the band, so the band must sit at the bottom of the window,
-  // as it does on Home unless the window is too short for it.
+  // It lands on the band, so the whole band must be in the window. On Home it
+  // sits at the bottom of the screen, or just above a browser bar that floats
+  // over the page, as Safari's does on an iPhone.
   const W = innerWidth
   const H = innerHeight
   const band = document.querySelector<HTMLElement>('[data-endpaper]')?.getBoundingClientRect()
-  if (performance.now() > LATE || !band || Math.abs(band.bottom - H) > 1 || band.width < W - 1) {
+  if (!band || band.top < 0 || band.bottom > H + 1 || band.width < W - 1) {
     end()
     return
   }
@@ -152,7 +151,14 @@ function start(
     }
   }
   setFrame(requestAnimationFrame(tick))
-  addEventListener('resize', end)
+  // A browser bar growing or shrinking changes the window's height but leaves
+  // the band where it is, so only a new width or a band that moved ends it.
+  const resized = () => {
+    const now = document.querySelector<HTMLElement>('[data-endpaper]')?.getBoundingClientRect()
+    if (innerWidth !== W || !now || Math.abs(now.top - band.top) > 1) end()
+  }
+  addEventListener('resize', resized)
+  return resized
 }
 
 // The band's paper, painted exactly as the endpaper paints it, into a plain

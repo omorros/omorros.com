@@ -7,14 +7,19 @@ import { drop, vortex, wave, type Op } from './ops'
 // components/site/Intro.tsx draws it.
 
 // Runs in <head> before the first paint and decides whether the landing
-// plays: only when the first page a tab opens on the site is Home, and
-// without reduced motion. Any first page counts as opening the site, so
-// someone who came in on another page never gets it later. It marks <html>
-// with data-intro, which hides the page under a sheet of its own
-// colour (globals.css) until Intro.tsx plays it; if that has not started by
-// 1.5 s, the timer lifts the sheet anyway.
+// plays: only when the first page a tab opens on the site is Home, without
+// reduced motion and without the data saver on. Any first page counts as
+// opening the site, so someone who came in on another page never gets it
+// later. It marks <html> with data-intro, which hides the page under a sheet
+// of its own colour (globals.css) until Intro.tsx plays it. On wifi or 4G the
+// code that plays it is there within about a third of a second of the first
+// paint. On a slow connection it is not, so half a second after the first
+// paint the sheet lifts unless the landing has begun (Intro.tsx sets
+// window.omorrosIntro), and the page shows without it, rather than staying
+// blank.
 export const INTRO_KEY = 'omorros-landed'
-export const introScript = `try{var r=document.documentElement;if(!sessionStorage.getItem('${INTRO_KEY}')){sessionStorage.setItem('${INTRO_KEY}','1');if(location.pathname==='/'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){r.setAttribute('data-intro','');window.omorrosIntro=setTimeout(function(){r.removeAttribute('data-intro')},1500)}}}catch(e){}`
+export const INTRO_WAIT = 500
+export const introScript = `try{var r=document.documentElement,c=navigator.connection;if(!sessionStorage.getItem('${INTRO_KEY}')){sessionStorage.setItem('${INTRO_KEY}','1');if(location.pathname==='/'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(c&&c.saveData)){r.setAttribute('data-intro','');requestAnimationFrame(function(){setTimeout(function(){if(!window.omorrosIntro)r.removeAttribute('data-intro')},${INTRO_WAIT})})}}}catch(e){}`
 
 export type Point = { x: number; y: number }
 export type Box = { x0: number; x1: number; y0: number; y1: number }
@@ -188,7 +193,9 @@ export function createScene({ width: W, height: H, bandTop, bandHeight }: Stage)
     [T.fall, () => springs(38, 0.62)],
     [T.impact, () => {
       // The tear hits the band: most of its speed goes into spreading sideways,
-      // most of all at its foot.
+      // most of all at its foot. The top keeps more of its fall than the foot,
+      // shading down its height, so no point falls past its neighbour and the
+      // edge never folds back on itself.
       springs(17, 0.6)
       target = BAND
       fall = 0
@@ -196,8 +203,9 @@ export function createScene({ width: W, height: H, bandTop, bandHeight }: Stage)
       const box = bounds()
       splash = { box, x: c.x - S / 2, y: c.y - S / 2 }
       for (const p of points) {
-        p.vy *= p.y < c.y ? 0.6 : 0.15
-        p.vx += Math.sign(p.x - c.x) * 900 * clamp((p.y - box.y0) / (box.y1 - box.y0), 0.2, 1)
+        const down = clamp((p.y - box.y0) / (box.y1 - box.y0), 0, 1)
+        p.vy *= 0.6 - 0.45 * down
+        p.vx += Math.sign(p.x - c.x) * 900 * clamp(down, 0.2, 1)
       }
     }],
   ]
@@ -221,12 +229,15 @@ export function createScene({ width: W, height: H, bandTop, bandHeight }: Stage)
     S,
     T,
     points: points as readonly Point[],
-    // The outline to draw: the points, eased onto the band's own edge over
-    // the last 220 ms, so the landing ends exactly on the band.
+    // The outline to draw: the points, with the splash's edge kept smooth,
+    // eased onto the band's own edge over the last 220 ms, so the landing
+    // ends exactly on the band.
     shown(): Point[] {
       const e = inOutCubic(span(clock, T.end - 220, 220))
-      if (e === 0) return points
-      return points.map((p, i) => ({ x: p.x + (BAND[i].x - p.x) * e, y: p.y + (BAND[i].y - p.y) * e }))
+      const soft = span(clock, T.impact, 60) * (1 - e)
+      const edge = soft > 0 ? smooth(points, soft) : points
+      if (e === 0) return edge
+      return edge.map((p, i) => ({ x: p.x + (BAND[i].x - p.x) * e, y: p.y + (BAND[i].y - p.y) * e }))
     },
     band: BAND as readonly Point[],
     merge,
@@ -257,6 +268,23 @@ export function createScene({ width: W, height: H, bandTop, bandHeight }: Stage)
 }
 
 export type Scene = ReturnType<typeof createScene>
+
+// Irons out kinks in a closed outline without shrinking it: each point moves
+// towards the middle of its neighbours, then back out a little (Taubin's
+// smoothing), twice. `amount`, 0 to 1, scales it.
+export function smooth(points: readonly Point[], amount: number): Point[] {
+  const n = points.length
+  let out = points.map((p) => ({ x: p.x, y: p.y }))
+  for (let pass = 0; pass < 4; pass++) {
+    const k = amount * (pass % 2 ? -0.53 : 0.5)
+    out = out.map((p, i) => {
+      const a = out[(i - 1 + n) % n]
+      const b = out[(i + 1) % n]
+      return { x: p.x + k * ((a.x + b.x) / 2 - p.x), y: p.y + k * ((a.y + b.y) / 2 - p.y) }
+    })
+  }
+  return out
+}
 
 export function boxOf(points: readonly Point[]): Box {
   const xs = points.map((p) => p.x)
