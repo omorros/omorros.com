@@ -13,26 +13,34 @@ async function pngSize(res: APIResponse) {
   return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) }
 }
 
-test('the favicon is an SVG "o" that switches to light ink on a dark system', async ({ request }) => {
-  const res = await request.get('/icon.svg')
-  expect(res.status()).toBe(200)
-  expect(res.headers()['content-type']).toContain('image/svg+xml')
-  const svg = await res.text()
-  expect(svg).toContain('viewBox="0 0 32 32"')
-  expect(svg).toMatch(/<path[^>]* d="M/)
-  expect(svg).toContain('#1C1C1C')
-  expect(svg).toMatch(/@media \(prefers-color-scheme: dark\)\s*\{[^}]*#E8E8E6/)
+// The favicon is a square cut from the marbled paper of the endpaper
+// (src/lib/marble), painted by scripts/render-icons.mjs. A blank square
+// would compress to a few hundred bytes; the paper takes thousands.
+test('the favicon is a square of the marbled paper, at 32 and 192 pixels', async ({ request }) => {
+  for (const [path, side] of [['/icon1.png', 32], ['/icon2.png', 192]] as const) {
+    const res = await request.get(path)
+    expect(await pngSize(res), path).toEqual({ width: side, height: side })
+    expect((await res.body()).length, path).toBeGreaterThan(1500)
+  }
 })
 
-test('every page links the SVG favicon and the home screen icon, and the old PNG icon is gone', async ({ page, request }) => {
+test('every page links both favicons and the home screen icon, and the old icons are gone', async ({ page, request }) => {
   await page.goto('/')
-  await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute('href', /^\/icon\.svg/)
-  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute('href', /^\/apple-icon/)
+  const icons = page.locator('link[rel="icon"][type="image/png"]')
+  await expect(icons).toHaveCount(2)
+  await expect(icons.nth(0)).toHaveAttribute('href', /^\/icon1\.png/)
+  await expect(icons.nth(0)).toHaveAttribute('sizes', '32x32')
+  await expect(icons.nth(1)).toHaveAttribute('href', /^\/icon2\.png/)
+  await expect(icons.nth(1)).toHaveAttribute('sizes', '192x192')
+  await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute('href', /^\/apple-icon\.png/)
+  expect((await request.get('/icon.svg')).status()).toBe(404)
   expect((await request.get('/icon')).status()).toBe(404)
 })
 
-test('the home screen icon is a 180 by 180 PNG', async ({ request }) => {
-  expect(await pngSize(await request.get('/apple-icon'))).toEqual({ width: 180, height: 180 })
+test('the home screen icon is the same paper, a 180 by 180 PNG', async ({ request }) => {
+  const res = await request.get('/apple-icon.png')
+  expect(await pngSize(res)).toEqual({ width: 180, height: 180 })
+  expect((await res.body()).length).toBeGreaterThan(1500)
 })
 
 test('the site share card is a 1200 by 630 PNG', async ({ request }) => {

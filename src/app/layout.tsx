@@ -9,6 +9,7 @@ import { themeScript } from '@/lib/theme'
 import { JsonLd } from '@/components/site/JsonLd'
 import { RunningHead } from '@/components/site/RunningHead'
 import { Footer } from '@/components/site/Footer'
+import { Endpaper } from '@/components/site/Endpaper'
 
 const garamond = EB_Garamond({
   subsets: ['latin', 'latin-ext'],
@@ -38,8 +39,8 @@ export default function RootLayout({
   // The theme script adds the dark class to <html> before React hydrates,
   // hence suppressHydrationWarning. The body is a column at least as tall as
   // the window, and each page's one <main> takes the space left over, so the
-  // footer sits at the bottom of the window on a short page and simply
-  // follows the content on a long one.
+  // footer and the marbled endpaper under it sit at the bottom of the window
+  // on a short page and simply follow the content on a long one.
   return (
     <html lang="en-GB" className={garamond.variable} suppressHydrationWarning>
       <head>
@@ -51,6 +52,7 @@ export default function RootLayout({
         <RunningHead />
         {children}
         <Footer />
+        <Endpaper />
         <Analytics />
         <SpeedInsights />
       </body>

@@ -115,7 +115,8 @@ for (const { path, title, section } of PAGES) {
   })
 }
 
-// A page shorter than the window keeps its footer at the bottom of it.
+// A page shorter than the window keeps its footer, and the endpaper under
+// it, at the bottom of the window.
 // home-about-work.spec.ts checks the same for Home, and short screens.
 for (const viewport of [
   { width: 1280, height: 800 },
@@ -125,10 +126,12 @@ for (const viewport of [
     test.use({ viewport })
 
     for (const path of ['/open-source', '/no-such-page']) {
-      test(`${path} has its footer at the bottom of the window`, async ({ page }) => {
+      test(`${path} has its footer and the endpaper at the bottom of the window`, async ({ page }) => {
         await page.goto(path)
-        const bottom = await page.getByRole('contentinfo').evaluate((f) => f.getBoundingClientRect().bottom)
-        expect(Math.abs(viewport.height - bottom)).toBeLessThanOrEqual(1)
+        const foot = await page.getByRole('contentinfo').evaluate((f) => f.getBoundingClientRect().bottom)
+        const paper = await page.locator('[data-endpaper]').evaluate((e) => e.getBoundingClientRect().toJSON())
+        expect(Math.abs(paper.top - foot)).toBeLessThanOrEqual(1)
+        expect(Math.abs(viewport.height - paper.bottom)).toBeLessThanOrEqual(1)
         expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0)
       })
     }

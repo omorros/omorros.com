@@ -61,8 +61,8 @@ test.describe('Home', () => {
       .toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/)
   })
 
-  // One screen with the footer at the bottom of the window, on a laptop and
-  // on a phone held upright.
+  // One screen with the footer and the endpaper at the bottom of the window,
+  // on a laptop and on a phone held upright.
   for (const viewport of [
     { width: 1280, height: 800 },
     { width: 375, height: 812 },
@@ -70,13 +70,15 @@ test.describe('Home', () => {
     test.describe(`at ${viewport.width} by ${viewport.height}`, () => {
       test.use({ viewport })
 
-      test('fits one screen with the footer at its bottom', async ({ page }) => {
+      test('fits one screen, with the footer and then the endpaper at its bottom', async ({ page }) => {
         await page.goto('/')
         const overflow = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)
         expect(overflow).toBeLessThanOrEqual(0)
         const foot = await box(footer(page))
-        expect(viewport.height - foot.bottom).toBeGreaterThanOrEqual(0)
-        expect(viewport.height - foot.bottom).toBeLessThanOrEqual(4)
+        const paper = await box(page.locator('[data-endpaper]'))
+        expect(Math.abs(paper.top - foot.bottom)).toBeLessThanOrEqual(1)
+        expect(viewport.height - paper.bottom).toBeGreaterThanOrEqual(0)
+        expect(viewport.height - paper.bottom).toBeLessThanOrEqual(4)
       })
     })
   }

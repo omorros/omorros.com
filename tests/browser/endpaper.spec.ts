@@ -1,0 +1,76 @@
+import { expect, test, type Page } from '@playwright/test'
+import { PHONE, sidewaysScroll } from './helpers'
+
+// The back endpaper: a band of marbled paper under the footer on every page
+// (src/components/site/Endpaper.tsx). The browser paints it with WebGL2 once,
+// a screen before it is reached, and it stays still.
+
+const band = (page: Page) => page.locator('[data-endpaper]')
+const footer = (page: Page) => page.getByRole('contentinfo')
+
+// The share of the band's pixels within a small distance of each colour.
+function colourShares(page: Page) {
+  return band(page).evaluate((el) => {
+    const source = el.querySelector('canvas')!
+    const copy = document.createElement('canvas')
+    copy.width = source.width
+    copy.height = source.height
+    const ctx = copy.getContext('2d')!
+    ctx.drawImage(source, 0, 0)
+    const { data } = ctx.getImageData(0, 0, copy.width, copy.height)
+    const near = (i: number, [r, g, b]: number[]) => Math.abs(data[i] - r) + Math.abs(data[i + 1] - g) + Math.abs(data[i + 2] - b) < 40
+    let red = 0
+    let paper = 0
+    for (let i = 0; i < data.length; i += 4) {
+      if (near(i, [164, 38, 44])) red++
+      if (near(i, [239, 231, 214])) paper++
+    }
+    const n = data.length / 4
+    return { red: red / n, paper: paper / n }
+  })
+}
+
+for (const path of ['/', '/projects', '/journal/eat-hack', '/no-such-page']) {
+  test(`${path} ends on the endpaper, edge to edge under the footer, hidden from screen readers`, async ({ page }) => {
+    await page.goto(path)
+    await expect(band(page)).toHaveAttribute('aria-hidden', 'true')
+    const paper = (await band(page).boundingBox())!
+    const foot = (await footer(page).boundingBox())!
+    expect(paper.x).toBe(0)
+    expect(paper.width).toBe(1280)
+    expect(paper.height).toBe(112)
+    expect(Math.abs(paper.y - (foot.y + foot.height))).toBeLessThanOrEqual(1)
+    expect(await sidewaysScroll(page)).toBe(0)
+  })
+}
+
+test('on a phone the band is 80 pixels tall and fits the screen', async ({ browser }) => {
+  const page = await browser.newPage(PHONE)
+  await page.goto('/')
+  const paper = (await band(page).boundingBox())!
+  expect(paper.width).toBe(375)
+  expect(paper.height).toBe(80)
+  expect(await sidewaysScroll(page)).toBe(0)
+  await page.close()
+})
+
+test('it is painted a screen before it is reached, in red and paper, and stays still', async ({ page }) => {
+  await page.goto('/projects')
+  await expect(band(page)).toHaveAttribute('data-state', 'waiting')
+  const top = (await band(page).boundingBox())!.y
+  await page.evaluate((y) => window.scrollTo(0, y - 1.5 * innerHeight), top)
+  await expect(band(page)).toHaveAttribute('data-state', 'drawn', { timeout: 20_000 })
+  await band(page).scrollIntoViewIfNeeded()
+  const first = await colourShares(page)
+  expect(first.red).toBeGreaterThan(0.1)
+  expect(first.paper).toBeGreaterThan(0.1)
+  await page.waitForTimeout(800)
+  expect(await colourShares(page)).toEqual(first)
+})
+
+test('in dark mode the paper is dimmed a little, not inverted', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto('/')
+  expect(await page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(true)
+  expect(await band(page).evaluate((el) => getComputedStyle(el).filter)).toBe('brightness(0.8)')
+})
