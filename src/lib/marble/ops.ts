@@ -106,6 +106,16 @@ export function bouquet(sheet: Sheet): Op[] {
 export const ICON_SHEET: Sheet = { seed: 11, width: 1000, height: 1000, margin: 100, vortices: [[700, 300, 2, 120]] }
 // The favicon's square on that sheet: x, y, width, height.
 export const ICON_VIEW = [380, 330, 170, 170] as const
+// The squares the tab's favicon cycles through, the favicon first: red and
+// cream flames, a big ink swirl, cream with a red sweep, deep red with ink,
+// and cream with red waves. Large shapes, so each still reads at 16 pixels.
+export const ICON_FRAMES = [
+  ICON_VIEW,
+  [120, 330, 170, 170],
+  [230, 670, 170, 170],
+  [560, 560, 170, 170],
+  [670, 330, 170, 170],
+] as const
 
 // How many CSS pixels one sheet unit takes in the endpaper band.
 export const BAND_SCALE = 0.6

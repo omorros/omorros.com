@@ -47,6 +47,39 @@ test('favicon.ico is there for apps and crawlers that ask for it by name, at 16,
   expect([0, 1, 2].map((i) => bytes.readUInt8(6 + 16 * i))).toEqual([16, 32, 48])
 })
 
+test('the favicon frames are five different 32 pixel squares of the paper, the favicon first', async ({ request }) => {
+  const frames = []
+  for (let n = 0; n < 5; n++) {
+    const res = await request.get(`/favicon/${n}.png`)
+    expect(await pngSize(res), `frame ${n}`).toEqual({ width: 32, height: 32 })
+    const bytes = await res.body()
+    expect(bytes.length, `frame ${n}`).toBeGreaterThan(1500)
+    frames.push(bytes.toString('base64'))
+  }
+  expect(new Set(frames).size).toBe(5)
+  expect(frames[0]).toBe((await (await request.get('/icon1.png')).body()).toString('base64'))
+})
+
+test('the tab favicon switches to the next frame every second, on every icon link', async ({ page }) => {
+  await page.goto('/projects')
+  // Every icon link (favicon.ico, the 32 and the 192 pixel PNGs) shows the
+  // same frame.
+  const shown = () => page.locator('link[rel="icon"]').evaluateAll((links) => [...new Set(links.map((l) => l.getAttribute('href')))])
+  expect((await shown()).some((href) => href?.startsWith('/favicon/'))).toBe(false)
+  await expect.poll(shown, { timeout: 1600, intervals: [100] }).toEqual(['/favicon/1.png'])
+  await expect.poll(shown, { timeout: 1600, intervals: [100] }).toEqual(['/favicon/2.png'])
+})
+
+test('with reduced motion the favicon stays still', async ({ browser }) => {
+  const page = await browser.newPage({ reducedMotion: 'reduce' })
+  await page.goto('/projects')
+  await page.waitForTimeout(1600)
+  const hrefs = await page.locator('link[rel="icon"]').evaluateAll((links) => links.map((l) => l.getAttribute('href')))
+  expect(hrefs.length).toBeGreaterThan(0)
+  expect(hrefs.some((href) => href?.startsWith('/favicon/'))).toBe(false)
+  await page.close()
+})
+
 test('the home screen icon is the same paper, a 180 by 180 PNG', async ({ request }) => {
   const res = await request.get('/apple-icon.png')
   expect(await pngSize(res)).toEqual({ width: 180, height: 180 })
