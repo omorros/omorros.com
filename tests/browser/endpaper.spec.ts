@@ -45,7 +45,7 @@ for (const path of ['/', '/projects', '/journal/eat-hack', '/no-such-page']) {
 }
 
 test('on a phone the band is 80 pixels tall and fits the screen', async ({ browser }) => {
-  const page = await browser.newPage(PHONE)
+  const page = await browser.newPage({ ...PHONE, viewport: { width: 375, height: 812 } })
   await page.goto('/')
   const paper = (await band(page).boundingBox())!
   expect(paper.width).toBe(375)
@@ -53,6 +53,23 @@ test('on a phone the band is 80 pixels tall and fits the screen', async ({ brows
   expect(await sidewaysScroll(page)).toBe(0)
   await page.close()
 })
+
+// The band gives up height in a shorter window so Home still fits, down to
+// 56 pixels (48 on a phone).
+for (const [width, height, tall] of [
+  [1280, 700, 84],
+  [1280, 600, 56],
+  [1280, 500, 56],
+  [375, 700, 66],
+  [375, 520, 48],
+]) {
+  test(`in a ${width} by ${height} window the band is ${tall} pixels tall`, async ({ browser }) => {
+    const page = await browser.newPage({ viewport: { width, height } })
+    await page.goto('/open-source')
+    expect(Math.round((await band(page).boundingBox())!.height)).toBe(tall)
+    await page.close()
+  })
+}
 
 test('it is painted a screen before it is reached, in red and paper, and stays still', async ({ page }) => {
   await page.goto('/projects')

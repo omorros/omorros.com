@@ -83,6 +83,42 @@ test.describe('Home', () => {
     })
   }
 
+  // Oriol: Home must not scroll, also in a browser window that is not full
+  // screen. The space around the column, the footer's padding and the
+  // endpaper all give way before the page scrolls.
+  for (const [width, height] of [
+    [1920, 1000],
+    [1440, 760],
+    [1366, 640],
+    [1280, 680],
+    [1280, 600],
+    [1024, 600],
+    [1280, 540],
+    [768, 1000],
+    [414, 700],
+    [390, 664],
+    [375, 560],
+    [375, 548],
+  ]) {
+    test.describe(`in a ${width} by ${height} window`, () => {
+      test.use({ viewport: { width, height } })
+
+      test('does not scroll, and the rows, the footer and the endpaper all fit', async ({ page }) => {
+        await page.goto('/')
+        expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0)
+        expect(await sidewaysScroll(page)).toBe(0)
+        const title = await box(page.getByRole('heading', { level: 1 }))
+        expect(title.top).toBeGreaterThanOrEqual(24)
+        const foot = await box(footer(page))
+        const paper = await box(page.locator('[data-endpaper]'))
+        const rows = contents(page)
+        for (let i = 0; i < ROWS.length; i++) expect((await box(rows.nth(i))).bottom, ROWS[i].name).toBeLessThanOrEqual(foot.top)
+        expect(Math.abs(paper.top - foot.bottom)).toBeLessThanOrEqual(1)
+        expect(Math.abs(height - paper.bottom)).toBeLessThanOrEqual(1)
+      })
+    })
+  }
+
   // Review Focus 3: on short screens the page scrolls, and the footer stays
   // under the rows instead of covering them.
   for (const viewport of [

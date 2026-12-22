@@ -11,7 +11,8 @@ const BUDGET = 1.2e9
 // The back endpaper: a band of marbled paper under the footer on every page,
 // the way a book closes on the paper inside its back cover. The browser
 // marbles it (lib/marble) once, as the band nears the screen, and it stays
-// still. Decoration only, so it is hidden from screen readers. Without
+// still. 112 pixels tall (80 on a phone) in a full-height window, it gives up
+// height in a shorter one, so Home still fits. Decoration only, so it is hidden from screen readers. Without
 // WebGL2 there is no band.
 export function Endpaper() {
   const box = useRef<HTMLDivElement>(null)
@@ -27,6 +28,7 @@ export function Endpaper() {
     let ops: Op[] = []
     let view: View = [0, 0, 1, 1]
     let near = false
+    let last = ''
     const state = (s: 'waiting' | 'drawn' | 'off') => (el.dataset.state = s)
 
     // Fits the canvas to the band, marbles a new sheet when the width needs
@@ -49,6 +51,7 @@ export function Endpaper() {
       view = [(sheet.width - w) / 2, 0, w, height / BAND_SCALE]
       // On a screen of one pixel per point, average four samples a pixel.
       marble!.draw(view, density < 1.5 ? 2 : 1)
+      last = `${width}x${height}`
       state('drawn')
       return true
     }
@@ -66,11 +69,12 @@ export function Endpaper() {
     )
     seen.observe(el)
 
-    let lastWidth = el.getBoundingClientRect().width
+    // The band is as wide as the window and its height follows the window's
+    // too: repaint when either changes.
     const resized = new ResizeObserver(() => {
-      const width = el.getBoundingClientRect().width
-      if (width === lastWidth || !near) return
-      lastWidth = width
+      const { width, height } = el.getBoundingClientRect()
+      if (`${width}x${height}` === last || !near) return
+      last = `${width}x${height}`
       if (!paint()) state('off')
     })
     resized.observe(el)
@@ -92,7 +96,7 @@ export function Endpaper() {
       ref={box}
       aria-hidden="true"
       data-endpaper=""
-      className="h-20 shrink-0 bg-[rgb(239_231_214)] data-[state=off]:hidden dark:brightness-[.8] sm:h-28"
+      className="h-[clamp(48px,calc(12.5svh_-_21.5px),80px)] shrink-0 bg-[rgb(239_231_214)] data-[state=off]:hidden dark:brightness-[.8] sm:h-[clamp(56px,calc(28svh_-_112px),112px)]"
     />
   )
 }
