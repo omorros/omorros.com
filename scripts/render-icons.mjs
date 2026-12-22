@@ -4,7 +4,9 @@
 //   node scripts/render-icons.mjs
 //
 // writes src/app/icon1.png (32 px, for tabs), src/app/icon2.png (192 px, for
-// search results and Android) and src/app/apple-icon.png (180 px). The paper
+// search results and Android), src/app/apple-icon.png (180 px) and
+// src/app/favicon.ico (16, 32 and 48 px, for apps and crawlers that ask for
+// that file by name). The paper
 // is painted by the site's own WebGL code in the Chrome on this machine, so
 // run it again after changing the sheet or the square it is cut from.
 
@@ -34,7 +36,8 @@ await page.route('http://marble.local/**', (route) => {
 })
 await page.goto('http://marble.local/')
 
-for (const { file, size } of ICONS) {
+// The paper cut to a square of this many pixels, as PNG bytes.
+const paint = async (size) => {
   const png = await page.evaluate(async (size) => {
     const { bouquet, ICON_SHEET, ICON_VIEW } = await import('/ops.js')
     const { createMarble } = await import('/render.js')
@@ -44,9 +47,37 @@ for (const { file, size } of ICONS) {
     if (!marble) throw new Error('no WebGL2')
     // Many samples a pixel, so the small icons are smooth, not speckled.
     marble.draw(ICON_VIEW, size < 64 ? 8 : 3)
-    return canvas.toDataURL('image/png').split(',')[1]
+    const data = canvas.toDataURL('image/png').split(',')[1]
+    marble.dispose()
+    return data
   }, size)
-  await writeFile(new URL(file, root), Buffer.from(png, 'base64'))
+  return Buffer.from(png, 'base64')
+}
+
+for (const { file, size } of ICONS) {
+  await writeFile(new URL(file, root), await paint(size))
   console.log(file, size)
 }
+
+// An .ico file holding PNGs: a six-byte header, a 16-byte entry for each
+// image, then the images.
+const sizes = [16, 32, 48]
+const images = []
+for (const size of sizes) images.push(await paint(size))
+const header = Buffer.alloc(6 + 16 * sizes.length)
+header.writeUInt16LE(1, 2)
+header.writeUInt16LE(sizes.length, 4)
+let offset = header.length
+sizes.forEach((size, i) => {
+  const at = 6 + 16 * i
+  header.writeUInt8(size, at)
+  header.writeUInt8(size, at + 1)
+  header.writeUInt16LE(1, at + 4)
+  header.writeUInt16LE(32, at + 6)
+  header.writeUInt32LE(images[i].length, at + 8)
+  header.writeUInt32LE(offset, at + 12)
+  offset += images[i].length
+})
+await writeFile(new URL('src/app/favicon.ico', root), Buffer.concat([header, ...images]))
+console.log('src/app/favicon.ico', sizes.join(', '))
 await browser.close()

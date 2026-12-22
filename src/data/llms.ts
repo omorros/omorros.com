@@ -32,13 +32,12 @@ function projectList() {
 export function summary() {
   return `# Oriol Morros Vilaseca
 
-> Personal website of Oriol Morros, an AI engineer in London building retail intelligence tools at Really Good Culture. BSc Software Engineering with First-Class Honours from ARU Cambridge. Grew up in Manresa, near Barcelona, moved to England in 2023.
+> Personal website of Oriol Morros, an AI engineer in London building retail intelligence tools at Really Good Culture. Grew up in Manresa, near Barcelona, moved to England in 2023.
 
 Key facts:
 
 - Full name: Oriol Morros Vilaseca. Goes by Oriol Morros.
 - AI Engineer at Really Good Culture in London (since July 2026).
-- BSc (Hons) Software Engineering, First-Class Honours, Anglia Ruskin University Cambridge (2023 to 2026), completed while playing as a basketball scholarship athlete.
 - Previously: Software Engineer at Eli by Techbible (May to September 2026), building infrastructure for AI agents to manage SaaS and payments; Digital Technician at the University of Cambridge (April 2025 to June 2026); rebuilt the Festival Sant Fruitós website on Next.js (February to April 2026); 18 merged pull requests in IBM MCP Context Forge, IBM's open source gateway for the Model Context Protocol (February to April 2026).
 ${hackathonRecord()}
 - Hosting: co-hosted EAT HACK, the world's first AI and eating hackathon, with Gianni Austin at Really Good Culture in London on 3 October 2026, with 50 builders selected from over 200 applications and 18 FMCG brand partners.

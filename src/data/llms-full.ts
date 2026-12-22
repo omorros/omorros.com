@@ -147,6 +147,7 @@ export function llmsFullTxt() {
     work(),
     about(),
     `## [Projects](${absolute('/projects')})`,
+    `The hackathon builds and their prizes also have a page of their own: ${absolute('/hackathons')}.`,
     ...projects.map(caseStudy),
     `## [Journal](${absolute('/journal')})`,
     ...journal.map(story),

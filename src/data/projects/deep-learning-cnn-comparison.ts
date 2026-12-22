@@ -16,9 +16,9 @@ export default defineProject({
       facts: [
         { label: 'Stack', value: 'Python, TensorFlow, Keras, scikit-learn, Google Colab' },
         { label: 'Dataset', value: '120,842 images, 14 classes' },
-        { label: 'Research', value: 'BSc dissertation, Anglia Ruskin' },
+        { label: 'Research', value: 'BSc dissertation' },
       ],
-      context: 'Bigger image models usually score higher, but they cost more to store and run, and on a phone that matters. This was the first of two experiments in my BSc dissertation at Anglia Ruskin, the research behind SnapShelf. Its job was to choose the classifier for the second, where a detector finds each item in a kitchen photo and the classifier names it.',
+      context: 'Bigger image models usually score higher, but they cost more to store and run, and on a phone that matters. This was the first of two experiments in my BSc dissertation, the research behind SnapShelf. Its job was to choose the classifier for the second, where a detector finds each item in a kitchen photo and the classifier names it.',
       flow: defineFlow({
         tones: {
           images: { mark: 'dot' },

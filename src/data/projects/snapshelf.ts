@@ -27,11 +27,11 @@ export default defineProject({
       insight: 'Choose the model in the kitchen, not in the lab.',
       facts: [
         { label: 'Stack', value: 'React Native, FastAPI, PostgreSQL, GPT-5.2, YOLOv8, TensorFlow' },
-        { label: 'Research', value: 'BSc dissertation, Anglia Ruskin' },
+        { label: 'Research', value: 'BSc dissertation' },
         { label: 'Training data', value: '120,842 images, three public datasets merged' },
         { label: 'Test set', value: '120 kitchen photos I took, on Hugging Face', url: TEST_SET },
       ],
-      context: 'A lot of food waste at home happens because people forget what they have, and inventory apps fail because typing everything in is too much work. SnapShelf swaps the typing for a photo, which only works if the app can read a real photo of real shopping. I started it as a personal project, then took the chance to research that question for my BSc dissertation at Anglia Ruskin. In the first experiment I trained three CNNs on 120,842 images, merged from three public datasets with the duplicates removed. In the second I compared whole pipelines on 120 kitchen photos I took myself. SnapShelf is built on the approach that won.',
+      context: 'A lot of food waste at home happens because people forget what they have, and inventory apps fail because typing everything in is too much work. SnapShelf swaps the typing for a photo, which only works if the app can read a real photo of real shopping. I started it as a personal project, then took the chance to research that question for my BSc dissertation. In the first experiment I trained three CNNs on 120,842 images, merged from three public datasets with the duplicates removed. In the second I compared whole pipelines on 120 kitchen photos I took myself. SnapShelf is built on the approach that won.',
       flow: defineFlow({
         modes: {
           photo: { label: 'Photo', note: 'Snap the shopping, and the vision model lists every item in it.' },

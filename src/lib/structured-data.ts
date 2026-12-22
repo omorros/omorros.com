@@ -108,19 +108,6 @@ export function getSiteJsonLd(): JsonLdObject {
           name: 'Really Good Culture',
           url: 'https://reallygoodculture.com',
         },
-        alumniOf: {
-          '@type': 'CollegeOrUniversity',
-          name: 'Anglia Ruskin University',
-        },
-        hasCredential: {
-          '@type': 'EducationalOccupationalCredential',
-          name: 'BSc (Hons) Software Engineering, First-Class Honours',
-          credentialCategory: "Bachelor's degree",
-          recognizedBy: {
-            '@type': 'CollegeOrUniversity',
-            name: 'Anglia Ruskin University',
-          },
-        },
         knowsAbout: [
           'AI agents',
           'Software engineering',

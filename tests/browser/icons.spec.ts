@@ -37,6 +37,16 @@ test('every page links both favicons and the home screen icon, and the old icons
   expect((await request.get('/icon')).status()).toBe(404)
 })
 
+test('favicon.ico is there for apps and crawlers that ask for it by name, at 16, 32 and 48 pixels', async ({ request }) => {
+  const res = await request.get('/favicon.ico')
+  expect(res.status()).toBe(200)
+  const bytes = await res.body()
+  // An icon file: type 1, then how many images it holds, and each one's width.
+  expect(bytes.readUInt16LE(2)).toBe(1)
+  expect(bytes.readUInt16LE(4)).toBe(3)
+  expect([0, 1, 2].map((i) => bytes.readUInt8(6 + 16 * i))).toEqual([16, 32, 48])
+})
+
 test('the home screen icon is the same paper, a 180 by 180 PNG', async ({ request }) => {
   const res = await request.get('/apple-icon.png')
   expect(await pngSize(res)).toEqual({ width: 180, height: 180 })
