@@ -125,7 +125,7 @@ export function Endpaper() {
       ref={box}
       aria-hidden="true"
       data-endpaper=""
-      className="relative h-[clamp(48px,calc(12.5svh_-_21.5px),80px)] shrink-0 bg-[rgb(239_231_214)] data-[state=off]:hidden dark:bg-[rgb(30_33_46)] sm:h-[clamp(56px,calc(28svh_-_112px),112px)]"
+      className="relative h-[clamp(48px,calc(12.5svh_-_21.5px),80px)] shrink-0 bg-[rgb(239_231_214)] data-[state=off]:hidden dark:bg-[rgb(30_33_46)] sm:h-[clamp(56px,calc(28svh_-_112px),112px)] short:!h-12"
     />
   )
 }

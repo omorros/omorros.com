@@ -78,7 +78,8 @@ export default defineProject({
     tables: [
       {
         title: 'Results on 18,141 test images',
-        headers: ['Model', 'Test accuracy', 'Parameters', 'Size', 'Training time'],
+        // A soft hyphen lets the one long header break on a 320px phone.
+        headers: ['Model', 'Test accuracy', 'Param\u00adeters', 'Size', 'Training time'],
         rows: [
           ['Custom CNN', '98.34%', '4.96M', '56.9 MB', 'about 24.8 h'],
           ['EfficientNetB0', '99.75%', '4.07M', '40.0 MB', '10.96 h'],

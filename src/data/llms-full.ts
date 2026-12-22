@@ -83,7 +83,9 @@ function howItWorks(p: Project) {
 
 // A table as Markdown, with any pipe in a cell escaped.
 function table(t: { title: string; headers: string[]; rows: string[][] }) {
-  const row = (cells: string[]) => `| ${cells.map((c) => c.replaceAll('|', '\\|')).join(' | ')} |`
+  // A header may mark where it breaks on a phone with a soft hyphen, which a
+  // table in plain text has no use for.
+  const row = (cells: string[]) => `| ${cells.map((c) => c.replaceAll('|', '\\|').replaceAll('\u00ad', '')).join(' | ')} |`
   return [`#### ${t.title}`, [row(t.headers), row(t.headers.map(() => '---')), ...t.rows.map(row)].join('\n')].join(
     '\n\n',
   )
