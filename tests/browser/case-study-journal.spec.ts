@@ -131,6 +131,20 @@ test.describe('the case study body', () => {
     expect(await page.locator('main table').evaluate((t) => getComputedStyle(t).borderTopWidth)).toBe('0px')
   })
 
+  test('on the narrowest phone, 320px, every results table fits without a sideways swipe', async ({ browser }) => {
+    const page = await browser.newPage({ ...PHONE, viewport: { width: 320, height: 640 } })
+    for (const slug of projects.filter((p) => p.caseStudy.tables?.length).map((p) => p.slug)) {
+      await page.goto(`/projects/${slug}`)
+      for (const table of await page.locator('main table').all()) {
+        const [inner, outer] = await table.evaluate((t) => [t.scrollWidth, t.parentElement!.clientWidth - 48])
+        expect(inner, slug).toBeLessThanOrEqual(outer)
+      }
+      // A number keeps its unit.
+      expect(await page.locator('main table td').allTextContents()).not.toContainEqual(expect.stringMatching(/\d [A-Za-z%]/))
+    }
+    await page.close()
+  })
+
   // Only the diagrams and the BK-Shoot cover move on their own. A case
   // study's clip waits for its button, with no control bar over the picture,
   // and shows the native controls once it plays.

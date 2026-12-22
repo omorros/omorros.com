@@ -57,13 +57,14 @@ test('on a phone the band is 80 pixels tall and fits the screen', async ({ brows
 })
 
 // The band gives up height in a shorter window so Home still fits, down to
-// 56 pixels (48 on a phone).
+// 56 pixels (48 on a phone, upright or on its side).
 for (const [width, height, tall] of [
   [1280, 700, 84],
   [1280, 600, 56],
   [1280, 500, 56],
   [375, 700, 66],
   [375, 520, 48],
+  [750, 342, 48],
 ]) {
   test(`in a ${width} by ${height} window the band is ${tall} pixels tall`, async ({ browser }) => {
     const page = await browser.newPage({ viewport: { width, height } })

@@ -99,6 +99,12 @@ test.describe('Home', () => {
     [390, 664],
     [375, 560],
     [375, 548],
+    // Phones on their side, where Home opens as a spread.
+    [667, 375],
+    [750, 342],
+    [812, 375],
+    [844, 390],
+    [932, 430],
   ]) {
     test.describe(`in a ${width} by ${height} window`, () => {
       test.use({ viewport: { width, height } })

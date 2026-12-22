@@ -1,4 +1,5 @@
 import type { Config } from 'tailwindcss'
+import plugin from 'tailwindcss/plugin'
 
 // Every colour is an RGB triplet in a CSS variable (globals.css), so dark
 // mode swaps them in one place and the alpha modifiers (bg-ink/10) still work.
@@ -51,6 +52,11 @@ const config: Config = {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // short: a phone held on its side, too short for Home's column, footer
+    // and band one above the other, so Home opens like a book's spread
+    // instead. A variant, not a screen, so the max-sm: helpers keep working.
+    plugin(({ addVariant }) => addVariant('short', '@media (orientation: landscape) and (max-height: 480px)')),
+  ],
 }
 export default config
