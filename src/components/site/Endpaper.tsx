@@ -80,11 +80,18 @@ export function Endpaper() {
     resized.observe(el)
 
     // A change of mode repaints the band in the other paper, under a copy of
-    // the old one that fades out with the page's colours.
+    // the old one that fades out with the page's colours. When the mode
+    // switch's ink brings the new page in, the ink is the change.
     const mode = new MutationObserver(() => {
       if (dark() === night) return
       night = dark()
       if (!marble || el.dataset.state !== 'drawn') return
+      if (document.documentElement.hasAttribute('data-flood')) {
+        marble.colours(night ? NIGHT : PALETTE)
+        last = ''
+        if (!paint()) state('off')
+        return
+      }
       const old = document.createElement('canvas')
       old.width = cv.width
       old.height = cv.height

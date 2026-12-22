@@ -116,7 +116,7 @@ test.describe('with a dark system setting and nothing stored', () => {
   test('choosing Light is remembered over the system setting', async ({ page }) => {
     await page.goto('/projects')
     await modeWord(page).click()
-    expect(await isDark(page)).toBe(false)
+    await expect.poll(() => isDark(page)).toBe(false)
     await expectWord(page, 'Dark')
     await page.reload()
     expect(await isDark(page)).toBe(false)
@@ -127,8 +127,10 @@ test.describe('with a dark system setting and nothing stored', () => {
 test('clicking the word switches the mode, and the mode survives a reload', async ({ page }) => {
   await page.goto('/projects')
   expect(await isDark(page)).toBe(false)
+  // The mode changes a frame after the press, once the browser has the old
+  // page for the ink to spread over.
   await modeWord(page).click()
-  expect(await isDark(page)).toBe(true)
+  await expect.poll(() => isDark(page)).toBe(true)
   await expectWord(page, 'Light')
   expect(await page.evaluate((key) => localStorage.getItem(key), THEME_KEY)).toBe('dark')
 
@@ -138,6 +140,6 @@ test('clicking the word switches the mode, and the mode survives a reload', asyn
 
   // The fade class only lasts for the switch.
   await modeWord(page).click()
-  expect(await isDark(page)).toBe(false)
+  await expect.poll(() => isDark(page)).toBe(false)
   await expect.poll(() => page.evaluate(() => document.documentElement.classList.contains('theme-fade'))).toBe(false)
 })

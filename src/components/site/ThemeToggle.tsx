@@ -1,5 +1,7 @@
 'use client'
 
+import type { MouseEvent } from 'react'
+import { FLOOD_MS, floodFrames } from '@/lib/flood'
 import { THEME_KEY } from '@/lib/theme'
 
 const FADE_MS = 150
@@ -43,16 +45,41 @@ function Moon() {
 // shows the right one from the class on <html>, so it is correct on the first
 // paint and the server and client render the same thing. Each carries the
 // words for what a press does, for screen readers.
+//
+// A press drops ink: the other mode spreads from the switch over the page
+// (lib/flood.ts), in browsers with view transitions. Otherwise, and with
+// reduced motion, the colours fade across.
 export function ThemeToggle() {
-  const toggle = () => {
+  const toggle = (event: MouseEvent<HTMLButtonElement>) => {
     const root = document.documentElement
     const dark = !root.classList.contains('dark')
-    root.classList.add('theme-fade')
-    root.classList.toggle('dark', dark)
-    window.setTimeout(() => root.classList.remove('theme-fade'), FADE_MS)
     try {
       localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light')
     } catch {}
+
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      root.classList.add('theme-fade')
+      root.classList.toggle('dark', dark)
+      window.setTimeout(() => root.classList.remove('theme-fade'), FADE_MS)
+      return
+    }
+    // From the middle of the switch, or of the window for a key press.
+    const box = event.currentTarget.getBoundingClientRect()
+    const x = event.detail ? box.left + box.width / 2 : innerWidth / 2
+    const y = event.detail ? box.top + box.height / 2 : innerHeight / 2
+    root.dataset.flood = ''
+    const change = document.startViewTransition(() => {
+      root.classList.toggle('dark', dark)
+    })
+    change.ready
+      .then(() =>
+        root.animate(
+          { clipPath: floodFrames(x, y, innerWidth, innerHeight) },
+          { duration: FLOOD_MS, easing: 'linear', pseudoElement: '::view-transition-new(root)' },
+        ),
+      )
+      .catch(() => {})
+    change.finished.finally(() => delete root.dataset.flood)
   }
 
   return (

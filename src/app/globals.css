@@ -104,6 +104,14 @@ html[data-intro] [data-endpaper] {
   visibility: hidden;
 }
 
+/* The mode switch's ink (ThemeToggle.tsx): the new page is revealed by its
+   clip path alone, over the old one, with no cross-fade. */
+html[data-flood]::view-transition-old(root),
+html[data-flood]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 /* The footer's mode switch draws the mode the page is in. Both drawings
    are in the page and the class on <html> picks one, so the right one shows
    on the first paint with no script and nothing to hydrate. */

@@ -63,7 +63,31 @@ test('changing mode afterwards only changes the band, it does not play again', a
   await page.goto('/')
   await expect.poll(() => playing(page), { timeout: 4000 }).toBe(false)
   await page.getByRole('button', { name: 'Dark mode' }).click()
-  expect(await page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(true)
+  await expect.poll(() => page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(true)
   expect(await playing(page)).toBe(false)
   await expect(ink(page)).toHaveCount(0)
+})
+
+// The mode switch drops ink: the other mode spreads from the switch over the
+// page (src/lib/flood.ts), in a view transition.
+test('the mode switch floods the page with the other mode from the switch, then lets go', async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: 'no-preference' })
+  const page = await context.newPage()
+  await page.goto('/projects')
+  await page.getByRole('button', { name: 'Dark mode' }).click()
+  expect(await page.evaluate(() => document.documentElement.hasAttribute('data-flood'))).toBe(true)
+  await expect.poll(() => page.evaluate(() => document.documentElement.hasAttribute('data-flood')), { timeout: 3000 }).toBe(false)
+  expect(await page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(true)
+  expect(await page.evaluate(() => localStorage.getItem('omorros-theme'))).toBe('dark')
+  await context.close()
+})
+
+test('with reduced motion the mode switch fades the colours instead', async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: 'reduce' })
+  const page = await context.newPage()
+  await page.goto('/projects')
+  await page.getByRole('button', { name: 'Dark mode' }).click()
+  expect(await page.evaluate(() => document.documentElement.hasAttribute('data-flood'))).toBe(false)
+  expect(await page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(true)
+  await context.close()
 })
