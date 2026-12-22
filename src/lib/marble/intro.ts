@@ -7,12 +7,14 @@ import { drop, vortex, wave, type Op } from './ops'
 // components/site/Intro.tsx draws it.
 
 // Runs in <head> before the first paint and decides whether the landing
-// plays: on Home, on the first page a tab opens, without reduced motion. It
-// marks <html> with data-intro, which hides the page under a sheet of its own
+// plays: only when the first page a tab opens on the site is Home, and
+// without reduced motion. Any first page counts as opening the site, so
+// someone who came in on another page never gets it later. It marks <html>
+// with data-intro, which hides the page under a sheet of its own
 // colour (globals.css) until Intro.tsx plays it; if that has not started by
 // 1.5 s, the timer lifts the sheet anyway.
 export const INTRO_KEY = 'omorros-landed'
-export const introScript = `try{var r=document.documentElement;if(location.pathname==='/'&&!sessionStorage.getItem('${INTRO_KEY}')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){sessionStorage.setItem('${INTRO_KEY}','1');r.setAttribute('data-intro','');window.omorrosIntro=setTimeout(function(){r.removeAttribute('data-intro')},1500)}}catch(e){}`
+export const introScript = `try{var r=document.documentElement;if(!sessionStorage.getItem('${INTRO_KEY}')){sessionStorage.setItem('${INTRO_KEY}','1');if(location.pathname==='/'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){r.setAttribute('data-intro','');window.omorrosIntro=setTimeout(function(){r.removeAttribute('data-intro')},1500)}}}catch(e){}`
 
 export type Point = { x: number; y: number }
 export type Box = { x0: number; x1: number; y0: number; y1: number }

@@ -50,6 +50,36 @@ test('it plays only on Home, not when someone arrives on another page', async ({
   await expect(ink(page)).toHaveCount(0)
 })
 
+test('coming in on another page counts as opening the site, so Home never plays it later', async ({ page }) => {
+  await page.goto('/projects')
+  await page.goto('/')
+  expect(await playing(page)).toBe(false)
+  await expect(ink(page)).toHaveCount(0)
+})
+
+test('if the graphics fail as Home opens, it steps aside and shows the page', async ({ page }) => {
+  // A context that is lost as it is made hands back no shaders.
+  await page.addInitScript(() => {
+    WebGL2RenderingContext.prototype.createShader = () => null
+  })
+  await page.goto('/')
+  await expect.poll(() => playing(page), { timeout: 1000 }).toBe(false)
+  await expect(ink(page)).toHaveCount(0)
+  await expect(page.locator('h1')).toBeVisible()
+  await expect(page.getByText("This page couldn't load")).toHaveCount(0)
+  expect(await page.evaluate(() => getComputedStyle(document.body, '::after').content)).toBe('none')
+})
+
+test('changing mode while it plays ends it, and the band shows the new paper', async ({ page }) => {
+  await page.goto('/')
+  await expect(ink(page)).toHaveCount(1)
+  await page.getByRole('button', { name: 'Dark mode' }).click()
+  await expect.poll(() => playing(page), { timeout: 1000 }).toBe(false)
+  await expect(ink(page)).toHaveCount(0)
+  await expect.poll(() => page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(true)
+  await expect(band(page)).toBeVisible()
+})
+
 test('with reduced motion it does not play', async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: 'reduce' })
   const page = await context.newPage()
@@ -89,5 +119,23 @@ test('with reduced motion the mode switch fades the colours instead', async ({ b
   await page.getByRole('button', { name: 'Dark mode' }).click()
   expect(await page.evaluate(() => document.documentElement.hasAttribute('data-flood'))).toBe(false)
   expect(await page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(true)
+  await context.close()
+})
+
+test('pressing the switch again while the ink spreads keeps the ink, and lands back on the first mode', async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: 'no-preference' })
+  const page = await context.newPage()
+  await page.goto('/projects')
+  const flooding = () => page.evaluate(() => document.documentElement.hasAttribute('data-flood'))
+  await page.getByRole('button', { name: 'Dark mode' }).focus()
+  await page.keyboard.press('Enter')
+  await page.waitForTimeout(150)
+  await page.keyboard.press('Enter')
+  await page.waitForTimeout(150)
+  // The first transition has finished, skipped by the second, which still
+  // runs with the ink and not the browser's plain cross-fade.
+  expect(await flooding()).toBe(true)
+  await expect.poll(flooding, { timeout: 3000 }).toBe(false)
+  expect(await page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(false)
   await context.close()
 })

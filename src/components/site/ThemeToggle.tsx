@@ -6,6 +6,11 @@ import { THEME_KEY } from '@/lib/theme'
 
 const FADE_MS = 150
 
+// The switch's latest view transition. A second press while the ink is still
+// spreading starts a new one, and the first then finishes at once: only the
+// latest may take the flood mark off.
+let latest: ViewTransition | null = null
+
 // A small line drawing of the mode the page is in: a sun by day, a moon by
 // night. Strokes take the text colour, so the drawing is ink in both modes.
 const STROKE = {
@@ -79,7 +84,12 @@ export function ThemeToggle() {
         ),
       )
       .catch(() => {})
-    change.finished.finally(() => delete root.dataset.flood)
+    latest = change
+    change.finished.finally(() => {
+      if (latest !== change) return
+      delete root.dataset.flood
+      latest = null
+    })
   }
 
   return (

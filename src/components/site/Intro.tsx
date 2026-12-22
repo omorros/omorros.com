@@ -47,13 +47,18 @@ function lift(root: HTMLElement) {
   root.style.removeProperty('--intro-cover')
 }
 
-// Plays the landing and returns a function that stops it.
+// Plays the landing and returns a function that stops it. Anything that goes
+// wrong on the way, such as a graphics card that fails as the page opens,
+// ends it and shows the page, rather than leaving the cover up or the page
+// broken: the landing is a flourish, the page is what matters.
 function play(root: HTMLElement): () => void {
   let frame = 0
+  let watch: MutationObserver | null = null
   const owned: (Marble | null)[] = []
   let canvas: HTMLCanvasElement | null = null
   const stop = () => {
     cancelAnimationFrame(frame)
+    watch?.disconnect()
     removeEventListener('resize', end)
     canvas?.remove()
     canvas = null
@@ -64,6 +69,28 @@ function play(root: HTMLElement): () => void {
     stop()
     lift(root)
   }
+  try {
+    // A change of mode mid-way ends it: the band then shows the new paper
+    // under the ink of the switch.
+    const dark = root.classList.contains('dark')
+    watch = new MutationObserver(() => {
+      if (root.classList.contains('dark') !== dark) end()
+    })
+    watch.observe(root, { attributes: true, attributeFilter: ['class'] })
+    start(root, owned, end, (f) => (frame = f), (c) => (canvas = c))
+  } catch {
+    end()
+  }
+  return stop
+}
+
+function start(
+  root: HTMLElement,
+  owned: (Marble | null)[],
+  end: () => void,
+  setFrame: (frame: number) => void,
+  setCanvas: (canvas: HTMLCanvasElement) => void,
+) {
 
   // It lands on the band, so the band must sit at the bottom of the window,
   // as it does on Home unless the window is too short for it.
@@ -72,7 +99,7 @@ function play(root: HTMLElement): () => void {
   const band = document.querySelector<HTMLElement>('[data-endpaper]')?.getBoundingClientRect()
   if (performance.now() > LATE || !band || Math.abs(band.bottom - H) > 1 || band.width < W - 1) {
     end()
-    return stop
+    return
   }
 
   const palette: Palette = root.classList.contains('dark') ? NIGHT : PALETTE
@@ -85,16 +112,21 @@ function play(root: HTMLElement): () => void {
   owned.push(merge)
   if (!paper || !merge) {
     end()
-    return stop
+    return
   }
 
-  canvas = document.createElement('canvas')
+  const canvas = document.createElement('canvas')
   canvas.setAttribute('aria-hidden', 'true')
   canvas.className = 'pointer-events-none fixed inset-0 z-[51] h-full w-full'
   canvas.width = Math.round(W * dpr)
   canvas.height = Math.round(H * dpr)
+  setCanvas(canvas)
   document.body.appendChild(canvas)
-  const g = canvas.getContext('2d')!
+  const g = canvas.getContext('2d')
+  if (!g) {
+    end()
+    return
+  }
   g.scale(dpr, dpr)
   const inks = palette.map(([r, gr, b]) => `rgb(${r} ${gr} ${b})`)
 
@@ -102,22 +134,25 @@ function play(root: HTMLElement): () => void {
   // stepping aside, so the hand-over never shows.
   const handOver = () => {
     const real = document.querySelector<HTMLElement>('[data-endpaper]')
-    if (real && real.dataset.state === 'waiting') frame = requestAnimationFrame(handOver)
+    if (real && real.dataset.state === 'waiting') setFrame(requestAnimationFrame(handOver))
     else end()
   }
 
-  let start: number | null = null
+  let begun: number | null = null
   const tick = (now: number) => {
-    start ??= now
-    const t = now - start
-    scene.advance(Math.min(t, scene.T.end))
-    draw(g, scene, Math.min(t, scene.T.end), { W, H, inks, paper, mixer, merge })
-    root.style.setProperty('--intro-cover', String(1 - outQuint(span(t, scene.T.impact - 60, 420))))
-    frame = requestAnimationFrame(t < scene.T.end ? tick : handOver)
+    try {
+      begun ??= now
+      const t = now - begun
+      scene.advance(Math.min(t, scene.T.end))
+      draw(g, scene, Math.min(t, scene.T.end), { W, H, inks, paper, mixer, merge })
+      root.style.setProperty('--intro-cover', String(1 - outQuint(span(t, scene.T.impact - 60, 420))))
+      setFrame(requestAnimationFrame(t < scene.T.end ? tick : handOver))
+    } catch {
+      end()
+    }
   }
-  frame = requestAnimationFrame(tick)
+  setFrame(requestAnimationFrame(tick))
   addEventListener('resize', end)
-  return stop
 }
 
 // The band's paper, painted exactly as the endpaper paints it, into a plain
@@ -132,11 +167,13 @@ function paintBand(width: number, height: number, palette: Palette, owned: (Marb
   const marble = createMarble(gl, ops, palette)
   if (!marble) return null
   marble.draw(bandView(sheet, width, height), d < 1.5 ? 2 : 1)
+  owned.push(marble)
   const out = document.createElement('canvas')
   out.width = gl.width
   out.height = gl.height
-  out.getContext('2d')!.drawImage(gl, 0, 0)
-  owned.push(marble)
+  const g = out.getContext('2d')
+  if (!g) return null
+  g.drawImage(gl, 0, 0)
   return out
 }
 

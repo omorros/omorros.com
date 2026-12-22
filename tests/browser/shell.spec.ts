@@ -138,8 +138,11 @@ test('clicking the word switches the mode, and the mode survives a reload', asyn
   expect(await isDark(page)).toBe(true)
   await expectWord(page, 'Light')
 
-  // The fade class only lasts for the switch.
+  // The fade, or the ink in browsers with view transitions, only lasts for
+  // the switch.
   await modeWord(page).click()
   await expect.poll(() => isDark(page)).toBe(false)
-  await expect.poll(() => page.evaluate(() => document.documentElement.classList.contains('theme-fade'))).toBe(false)
+  await expect
+    .poll(() => page.evaluate(() => ['theme-fade', 'data-flood'].some((k) => document.documentElement.classList.contains(k) || document.documentElement.hasAttribute(k))))
+    .toBe(false)
 })

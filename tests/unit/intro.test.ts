@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createScene, introScript } from '../../src/lib/marble/intro.ts'
+import { INTRO_KEY, createScene, introScript } from '../../src/lib/marble/intro.ts'
 import { DROP, NIGHT, PALETTE, VORTEX, WAVE } from '../../src/lib/marble/ops.ts'
 
 // The landing on Home (src/lib/marble/intro.ts): three pops, the merge, a tear
@@ -89,9 +89,28 @@ test('the night paper is the same four colours with paper and ink swapped', () =
   assert.deepEqual(NIGHT, [PALETTE[2], PALETTE[1], PALETTE[0], PALETTE[3]])
 })
 
-test('the head script plays it only on Home, once a tab, and never with reduced motion', () => {
-  assert.match(introScript, /location\.pathname==='\/'/)
-  assert.match(introScript, /sessionStorage\.getItem/)
-  assert.match(introScript, /prefers-reduced-motion: reduce/)
+// Runs the head script against a stand-in page: the path, whether this tab
+// has already opened the site, and the reduced motion setting.
+function head(path: string, opened: boolean, reduce = false) {
+  const attributes = new Set<string>()
+  const stored = new Map(opened ? [[INTRO_KEY, '1']] : [])
+  const page = {
+    document: { documentElement: { setAttribute: (k: string) => attributes.add(k), removeAttribute: (k: string) => attributes.delete(k) } },
+    location: { pathname: path },
+    sessionStorage: { getItem: (k: string) => stored.get(k) ?? null, setItem: (k: string, v: string) => stored.set(k, v) },
+    matchMedia: () => ({ matches: reduce }),
+    window: {} as { omorrosIntro?: number },
+    setTimeout: () => 7,
+  }
+  new Function(...Object.keys(page), introScript)(...Object.values(page))
+  return { plays: attributes.has('data-intro'), opened: stored.has(INTRO_KEY), failsafe: page.window.omorrosIntro }
+}
+
+test('the head script plays it only when a tab opens the site on Home, without reduced motion', () => {
+  assert.deepEqual(head('/', false), { plays: true, opened: true, failsafe: 7 })
+  assert.deepEqual(head('/', true), { plays: false, opened: true, failsafe: undefined })
+  assert.deepEqual(head('/', false, true), { plays: false, opened: true, failsafe: undefined })
+  // Opening the site on another page counts too, so Home later never plays it.
+  assert.deepEqual(head('/projects', false), { plays: false, opened: true, failsafe: undefined })
   assert.match(introScript, /setTimeout\(function\(\)\{r\.removeAttribute\('data-intro'\)\},1500\)/)
 })
