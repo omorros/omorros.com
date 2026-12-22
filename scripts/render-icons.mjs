@@ -6,11 +6,12 @@
 // writes src/app/icon1.png (32 px, for tabs), src/app/icon2.png (192 px, for
 // search results and Android), src/app/apple-icon.png (180 px) and
 // src/app/favicon.ico (16, 32 and 48 px, for apps and crawlers that ask for
-// that file by name). The paper
+// that file by name), and public/favicon/0.png to 4.png, the 32 px frames the
+// tab's favicon cycles through (components/site/FaviconFrames.tsx). The paper
 // is painted by the site's own WebGL code in the Chrome on this machine, so
 // run it again after changing the sheet or the square it is cut from.
 
-import { readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { stripTypeScriptTypes } from 'node:module'
 import { chromium } from '@playwright/test'
 
@@ -36,21 +37,22 @@ await page.route('http://marble.local/**', (route) => {
 })
 await page.goto('http://marble.local/')
 
-// The paper cut to a square of this many pixels, as PNG bytes.
-const paint = async (size) => {
-  const png = await page.evaluate(async (size) => {
-    const { bouquet, ICON_SHEET, ICON_VIEW } = await import('/ops.js')
+// The paper cut to a square of this many pixels, as PNG bytes: the
+// favicon's square, or frame n of the ones it cycles through.
+const paint = async (size, frame = 0) => {
+  const png = await page.evaluate(async ([size, frame]) => {
+    const { bouquet, ICON_SHEET, ICON_FRAMES } = await import('/ops.js')
     const { createMarble } = await import('/render.js')
     const canvas = document.createElement('canvas')
     canvas.width = canvas.height = size
     const marble = createMarble(canvas, bouquet(ICON_SHEET))
     if (!marble) throw new Error('no WebGL2')
     // Many samples a pixel, so the small icons are smooth, not speckled.
-    marble.draw(ICON_VIEW, size < 64 ? 8 : 3)
+    marble.draw(ICON_FRAMES[frame], size < 64 ? 8 : 3)
     const data = canvas.toDataURL('image/png').split(',')[1]
     marble.dispose()
     return data
-  }, size)
+  }, [size, frame])
   return Buffer.from(png, 'base64')
 }
 
@@ -80,4 +82,11 @@ sizes.forEach((size, i) => {
 })
 await writeFile(new URL('src/app/favicon.ico', root), Buffer.concat([header, ...images]))
 console.log('src/app/favicon.ico', sizes.join(', '))
+
+const { ICON_FRAMES } = await import(`data:text/javascript,${encodeURIComponent(files['/ops.js'])}`)
+await mkdir(new URL('public/favicon/', root), { recursive: true })
+for (let n = 0; n < ICON_FRAMES.length; n++) {
+  await writeFile(new URL(`public/favicon/${n}.png`, root), await paint(32, n))
+  console.log(`public/favicon/${n}.png`, 32)
+}
 await browser.close()

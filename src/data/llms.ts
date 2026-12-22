@@ -40,7 +40,7 @@ Key facts:
 - AI Engineer at Really Good Culture in London (since July 2026).
 - Previously: Software Engineer at Eli by Techbible (May to September 2026), building infrastructure for AI agents to manage SaaS and payments; Digital Technician at the University of Cambridge (April 2025 to June 2026); rebuilt the Festival Sant Fruitós website on Next.js (February to April 2026); 18 merged pull requests in IBM MCP Context Forge, IBM's open source gateway for the Model Context Protocol (February to April 2026).
 ${hackathonRecord()}
-- Hosting: co-hosted EAT HACK, the world's first AI and eating hackathon, with Gianni Austin at Really Good Culture in London on 3 October 2026, with 50 builders selected from over 200 applications and 18 FMCG brand partners.
+- Hosting: co-hosted EAT HACK, the world's first AI and eating hackathon, with Gianni Austin and Sophie Yau at Really Good Culture in London on 3 October 2026, with 50 builders selected from over 200 applications and 18 FMCG brand partners.
 - Before software (2020 to 2023): grew the Spanish-language TikTok account @uriisss_ to 1.5 million followers and almost 40 million likes, with 86 million video views in the best month, then built e-commerce businesses with influencers in Spain.
 - Basketball: seven years in the youth academy of Bàsquet Manresa (ACB club, now BAXI Manresa), competed in Catalan and Spanish national championships and the Minicopa Endesa; scholarship athlete at university in England.
 - From Manresa, Catalonia, Spain (2005 to 2023); Cambridge, England (2023 to 2026); London (since 2026).

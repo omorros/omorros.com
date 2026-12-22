@@ -11,6 +11,7 @@ import { JsonLd } from '@/components/site/JsonLd'
 import { RunningHead } from '@/components/site/RunningHead'
 import { Footer } from '@/components/site/Footer'
 import { Endpaper } from '@/components/site/Endpaper'
+import { FaviconFrames } from '@/components/site/FaviconFrames'
 
 const garamond = EB_Garamond({
   subsets: ['latin', 'latin-ext'],
@@ -55,6 +56,7 @@ export default function RootLayout({
         {children}
         <Footer />
         <Endpaper />
+        <FaviconFrames />
         <Analytics />
         <SpeedInsights />
       </body>

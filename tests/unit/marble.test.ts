@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { BAND_SCALE, COMB, DROP, ICON_SHEET, VORTEX, WAVE, bandSheet, bouquet } from '../../src/lib/marble/ops.ts'
+import { BAND_SCALE, COMB, DROP, ICON_FRAMES, ICON_SHEET, ICON_VIEW, VORTEX, WAVE, bandSheet, bouquet } from '../../src/lib/marble/ops.ts'
 
 // The marbled paper (src/lib/marble): the same sheet every time, drops over
 // the whole sheet, and few enough operations for the graphics chip.
@@ -43,4 +43,14 @@ test('a band sheet fits its band at the fixed scale and steps in widths of 400 u
 
 test('even a 4K-wide band stays under 2,048 operations, the smallest texture WebGL2 allows', () => {
   assert.ok(bouquet(bandSheet(3840, 112)).length < 2048)
+})
+
+test('the favicon cycles through five squares of its sheet, its own square first, none the same', () => {
+  assert.equal(ICON_FRAMES.length, 5)
+  assert.deepEqual(ICON_FRAMES[0], ICON_VIEW)
+  assert.equal(new Set(ICON_FRAMES.map((v) => v.join())).size, ICON_FRAMES.length)
+  for (const [x, y, w, h] of ICON_FRAMES) {
+    assert.ok(x >= 0 && y >= 0 && x + w <= ICON_SHEET.width && y + h <= ICON_SHEET.height)
+    assert.equal(w, h)
+  }
 })
