@@ -61,3 +61,9 @@ test('an image in the project folder that the project does not use', () => {
     'public/images/a/old.jpg is not used by "a"; delete it or put it on the page',
   ])
 })
+
+test("the card video's end frame counts as used", () => {
+  const root = site({ 'a.ts': projectFile }, ['/images/a/once.mp4', '/images/a/last.jpg'])
+  const clip = project('a', { cardVideo: '/images/a/once.mp4', cardVideoEnd: '/images/a/last.jpg' })
+  assert.deepEqual(fileProblems([clip], root), [])
+})

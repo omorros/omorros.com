@@ -1,4 +1,4 @@
-// Personal journal entries. Undated stories, each with its own page at
+// Personal journal entries. Stories, newest first, each with its own page at
 // /journal/<slug>. Cards on the index are square photos, like the Life
 // section. Body text is plain paragraphs written in Oriol's own voice.
 
@@ -14,6 +14,9 @@ export interface JournalPhoto {
   caption?: string
   // Takes a row on its own. Use for wide group shots.
   wide?: boolean
+  // A screen capture rather than a photo, so it gets a hairline frame
+  // (components/site/screen.ts).
+  screen?: boolean
 }
 
 // A decorative sticker, placed loosely like a sticker on a laptop.
@@ -37,12 +40,17 @@ export interface JournalMarginSticker extends JournalSticker {
 export interface JournalEntry {
   slug: string
   title: string
+  // When the story first went up on the site (YYYY-MM-DD), from the git
+  // history. Shows as month and year on the card and the story page.
+  published: string
   // Last significant content, structured-data, or link update (YYYY-MM-DD).
   lastModified: string
   // One line under the title on the index card and the story page.
   tagline?: string
   // Square photo for the index card.
   cardImage: string
+  // The card image is a screen capture, so it gets a hairline frame.
+  cardScreen?: boolean
   // 1200x630 PNG used when the page is shared. Falls back to the site card.
   shareImage?: string
   shareImageAlt?: string
@@ -76,9 +84,10 @@ export const journal: JournalEntry[] = [
   {
     slug: 'eat-hack',
     title: 'EAT HACK',
-    lastModified: '2026-10-10',
+    published: '2026-10-10',
+    lastModified: '2026-12-20',
     tagline:
-      "How Gianni and I put on the world's first AI and eating hackathon in three weeks.",
+      'How Gianni and I put on the world’s first AI and eating hackathon in three weeks.',
     cardImage: '/images/journal/eat-hack/card.jpg',
     shareImage: '/images/journal/eat-hack/share.png',
     shareImageAlt:
@@ -87,7 +96,7 @@ export const journal: JournalEntry[] = [
     videoPoster: '/images/journal/eat-hack/video-poster.jpg',
     videoCaption: 'The recap video.',
     body: [
-      "On Saturday 3 October 2026, I co-hosted my first hackathon with my friend and colleague [Gianni Austin](https://www.linkedin.com/in/gianni-austin). We ran EAT HACK, the world's first AI and eating hackathon, at [Really Good Culture](https://reallygoodculture.com). 50 people, selected from over 200 applications, came into our London office to build AI for the human side and the future of retail.",
+      'On Saturday 3 October 2026, I co-hosted my first hackathon with my friend and colleague [Gianni Austin](https://www.linkedin.com/in/gianni-austin). We ran EAT HACK, the world’s first AI and eating hackathon, at [Really Good Culture](https://reallygoodculture.com). 50 people, selected from over 200 applications, came into our London office to build AI for the human side and the future of retail.',
       'It started with a chat over coffee. Gianni works in growth and wanted to do something bigger than LinkedIn, something in person. I had been to [loads of hackathons](/projects) as a builder. Somewhere in that conversation we landed on hosting our own, and we started planning it straight away.',
       'We pitched it to our co-founders, got the budget approved within a few days, and then had three weeks to make it happen. Neither of us could work on it full time. Gianni was working in a growth role part-time, and I was a full-time AI engineer with my own deliveries and deadlines. Those weeks were intense: cold outreach, branding, design, printing, logistics, timings, more than a few late nights, and even more coffee.',
       'We even had to change the format after we had announced it. The original plan gave builders points for trying products and filming reviews, but after feedback and some reflection we realised it was not worth it, so we pivoted. The day ended up with two tracks: Human Truth, on why people choose what they choose, and Retail Futures, on what retail should do next.',
@@ -154,10 +163,12 @@ export const journal: JournalEntry[] = [
   {
     slug: 'social-media',
     title: '1.5M Followers',
-    lastModified: '2026-08-16',
+    published: '2026-07-19',
+    lastModified: '2026-12-20',
     tagline:
       'How I grew a TikTok to 1.5 million followers, before software.',
     cardImage: '/images/journal/tiktok/profile.png',
+    cardScreen: true,
     body: [
       'I started posting on [TikTok](https://www.tiktok.com/@uriisss_) as @uriisss_ back in 2020, all of it in Spanish. The account really took off between 2022 and 2023, and it was not luck: I studied how the algorithm worked, what made people engage, and treated every video as an experiment, until I understood what it took to go viral almost every time. In a matter of months it grew to 1.5 million followers and almost 40 million likes.',
       'At its peak the numbers stopped feeling real. In my best month, February, my videos got 86 million views in 28 days.',
@@ -173,20 +184,23 @@ export const journal: JournalEntry[] = [
         width: 828,
         height: 785,
         caption: 'The account at 1.5M followers and 39.4M likes.',
+        screen: true,
       },
       {
         src: '/images/journal/tiktok/analytics-feb.png',
         width: 853,
         height: 812,
         caption: 'My best month: 86 million video views in 28 days.',
+        screen: true,
       },
     ],
   },
   {
     slug: 'basketball',
     title: 'Basketball',
-    lastModified: '2026-08-16',
-    tagline: "Seven years in Bàsquet Manresa's academy, then a scholarship in England.",
+    published: '2026-07-04',
+    lastModified: '2026-12-20',
+    tagline: 'Seven years in Bàsquet Manresa’s academy, then a scholarship in England.',
     cardImage: '/images/journal/basketball/aru-dunk-bench.jpg',
     cardFocus: '40% center',
     body: [

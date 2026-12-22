@@ -1,21 +1,21 @@
 import type { Metadata } from 'next'
-import { Inter } from 'next/font/google'
+import { EB_Garamond } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import './globals.css'
 import { siteConfig } from '@/lib/constants'
 import { getSiteJsonLd } from '@/lib/structured-data'
+import { themeScript } from '@/lib/theme'
+import { introScript } from '@/lib/marble/intro'
 import { JsonLd } from '@/components/site/JsonLd'
-import { Nav } from '@/components/site/Nav'
-import { NavigationTracker } from '@/components/site/BackLink'
-import { NightMode } from '@/components/site/NightMode'
-import { nightScript } from '@/lib/night'
+import { RunningHead } from '@/components/site/RunningHead'
 import { Footer } from '@/components/site/Footer'
+import { Endpaper } from '@/components/site/Endpaper'
 
-const inter = Inter({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-inter',
+const garamond = EB_Garamond({
+  subsets: ['latin', 'latin-ext'],
+  weight: ['400', '500'],
+  variable: '--font-garamond',
   display: 'swap',
 })
 
@@ -37,19 +37,24 @@ export default function RootLayout({
 }: {
   children: React.ReactNode
 }) {
+  // The theme script adds the dark class to <html> before React hydrates,
+  // hence suppressHydrationWarning. The body is a column at least as tall as
+  // the window, and each page's one <main> takes the space left over, so the
+  // footer and the marbled endpaper under it sit at the bottom of the window
+  // on a short page and simply follow the content on a long one.
   return (
-    <html lang="en-GB" className={inter.variable} suppressHydrationWarning>
+    <html lang="en-GB" className={garamond.variable} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: nightScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: introScript }} />
         <link rel="describedby" href={`${siteConfig.url}/llms.txt`} />
       </head>
-      <body className="font-sans text-base antialiased text-gray-800">
+      <body className="flex min-h-svh flex-col bg-bg font-serif text-body leading-[1.45] text-ink antialiased [&>main]:flex-1">
         <JsonLd data={siteJsonLd} />
-        <NightMode />
-        <Nav />
-        <NavigationTracker />
+        <RunningHead />
         {children}
         <Footer />
+        <Endpaper />
         <Analytics />
         <SpeedInsights />
       </body>

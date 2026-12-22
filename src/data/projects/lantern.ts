@@ -6,7 +6,7 @@ export default defineProject({
   tags: ['Python', 'Next.js', 'FastAPI', 'OpenAI'],
   link: 'https://github.com/omorros/Lantern',
   slug: 'lantern',
-  lastModified: '2026-12-13',
+  lastModified: '2026-12-20',
   category: 'hackathon',
   event: '{Tech: Europe} × VEED Hackathon · London',
   date: '2026-08-22',
@@ -14,7 +14,7 @@ export default defineProject({
     thumbnail: { src: '/images/lantern/team-veed.jpg', alt: 'The three Lantern teammates with their arms around each other under the VEED neon sign' },
     cardImage: { src: '/images/lantern/team-veed.jpg', alt: 'The three Lantern teammates with their arms around each other under the VEED neon sign' },
     photos: [
-      { src: '/images/lantern/presenting.jpg', alt: "Presenting Lantern beside a screen showing photos of a building's rooms" },
+      { src: '/images/lantern/presenting.jpg', alt: 'Presenting Lantern beside a screen showing photos of a building’s rooms' },
       { src: '/images/lantern/team-building.jpg', alt: 'The team building Lantern around a table of laptops and drinks' },
       { src: '/images/lantern/h-company.jpg', alt: 'With Abai, a friend from H Company who was at the hackathon, both giving a thumbs up' },
       { src: '/images/lantern/working.jpg', alt: 'Working on Lantern on a laptop during the hackathon' },
@@ -27,12 +27,12 @@ export default defineProject({
       context: 'Firefighters often go into a burning building blind: no floor plan, no idea where the fire started or which room the person they are looking for is in. Yet the outside of almost every UK building is on Street View, and the inside of many homes was photographed for an old property listing. Lantern joins the two during the 999 call. Size-up is the fire service word for the quick read of a building on arrival; we moved it to before the truck leaves.',
       flow: defineFlow({
         tones: {
-          call: { swatch: 'blue', label: 'The call' },
-          building: { swatch: 'violet', label: 'The building' },
-          brief: { swatch: 'amber', label: 'The brief' },
+          call: { mark: 'bar' },
+          building: { mark: 'dot' },
+          brief: { mark: 'dot' },
         },
         nodes: [
-          { id: 'stt', label: 'Speech to text', note: 'The caller, as it happens', detail: 'OpenAI · gpt-4o-mini-transcribe', live: '"The kitchen\'s on fire."', tone: 'call', col: 0, row: 1, service: true },
+          { id: 'stt', label: 'Speech to text', note: 'The caller, as it happens', detail: 'OpenAI · gpt-4o-mini-transcribe', live: '“The kitchen’s on fire.”', tone: 'call', col: 0, row: 1, service: true },
           { id: 'extract', label: 'GLiNER2', note: 'Finds the address, fire and casualty', detail: 'Pioneer · every fragment', live: 'Casualty: back bedroom', tone: 'call', col: 1, row: 1, service: true },
           { id: 'outside', label: 'Outside', note: 'Reads the street and the plot', detail: 'Google Maps · gpt-5', live: 'Door on the left, no rear access', tone: 'building', col: 2, row: 0 },
           { id: 'agent', label: 'Listing agent', note: 'Finds the house in old sold listings', detail: 'Holo 3.1 · Playwright', steps: ['listing found', 'floor plan pulled'], live: '12 photos and a floor plan', tone: 'building', col: 2, row: 2 },
@@ -50,7 +50,16 @@ export default defineProject({
           ['rooms', 'route'],
           ['route', 'brief'],
         ],
-        caption: 'Solid boxes are what we built. Dashed ones are outside services.',
+        // On a phone the outside reader and the listing agent share a row,
+        // the room graph sits under the agent at half the width, and the
+        // address line runs straight down the gap between them into Route.
+        phone: {
+          outside: { col: 0, row: 2 },
+          agent: { col: 1, row: 2 },
+          rooms: { col: 1, row: 3 },
+          route: { col: 0, row: 4 },
+          brief: { col: 0, row: 5 },
+        },
       }),
       team: [
         { name: 'Mykyta Yakivets', url: 'https://www.linkedin.com/in/mykyta-yakivets/' },

@@ -5,9 +5,10 @@ description: Use when writing or rewriting a project page on omorros.com (src/da
 
 # Writing a case study
 
-Every project page tells one project as a story: an insight, why it matters,
-an animated diagram of how it works, the decisions and what they cost, and a
-true moment from the build. TrueVoice (`src/data/projects/truevoice.ts`) is
+Every project page tells one project as a story: the facts at the top, why
+it matters, an animated diagram of how it works, the decisions and what they
+cost, and a true moment from the build. Its insight line stays in the data
+for search engines. TrueVoice (`src/data/projects/truevoice.ts`) is
 the reference; read it before writing. Every fact on the page has a source.
 Oriol approves the draft before anything is committed.
 
@@ -40,18 +41,18 @@ Always ask for, unless already given:
 | Field | Shows as | Write it as |
 |---|---|---|
 | `description` | Under the title, on cards, in search | One sentence: what it does and for whom, readable by a recruiter. Never starts with the stack. |
-| `story.insight` | Big line under the title | One sentence that carries the whole idea ("Patients minimise. Voices don't."). |
-| `event`, `awards[].prizes` | Event and Result at a glance | Derived. Event reads `Name · Place`. Never add Event or Result to `facts` (the build fails). |
-| `date`, `endDate` | Month and year in the meta line, on cards and the share image | From the verified notes or the git history, never guessed. `YYYY-MM-DD` for a hackathon day, `YYYY-MM`, or `YYYY` only when no month is verified; `endDate: 'YYYY-MM'` for a build that ran over months. The event and award titles leave the year out. |
-| `story.facts` | The rest of at a glance | Stack (five or six items), plus another fact only when it helps (Dataset, Platform). Never Built in: build time ranges from a day to months of evenings (the build fails). A fact about a public dataset links it (`url`). |
-| `story.team` | Team at a glance | `{ name, url? }` per teammate. Leave it out for a solo build. It switches the page to "we". |
+| `story.insight` | Not on the page: the structured data search engines read | One sentence that carries the whole idea ("Patients minimise. Voices don't."). |
+| `event`, `awards[].prizes` | Event and Result in the facts grid | Derived. Event reads `Name · Place` and shows as "Voice AI Hack, London". Never add Event or Result to `facts` (the build fails). |
+| `date`, `endDate` | When in the facts grid, and the date on its plate or row | From the verified notes or the git history, never guessed. `YYYY-MM-DD` for a hackathon day, `YYYY-MM`, or `YYYY` only when no month is verified; `endDate: 'YYYY-MM'` for a build that ran over months. The event and award titles leave the year out. |
+| `story.facts` | The rest of the facts grid | Stack (five or six items), plus another fact only when it helps (Dataset, Platform). Never Built in: build time ranges from a day to months of evenings (the build fails). A fact about a public dataset links it (`url`). |
+| `story.team` | Team in the facts grid | `{ name, url? }` per teammate. Leave it out for a solo build. It switches the page to "we". |
 | `story.context` | Why it matters | Three or four sentences of human or scientific context. |
 | `story.flow` | How it works | Section 4. |
-| `story.decisions` | Decisions we made / I made | Two or three. `why` says what was done and why; `tradeoff` says honestly what it cost. |
+| `story.decisions` | Decisions we made / I made, the trade-off in grey under each | Two or three. `why` says what was done and why; `tradeoff` says honestly what it cost. |
 | `story.moment` | Its own section | Only a true story from Oriol or the notes. None: leave it out and ask. |
 | `story.limits` | What it isn't | Almost never: only a limit a reader would not assume. |
-| `awards` | Under the description | `title` (no year: the date shows beside it), plain `description`, exact prize names in `prizes` (they feed the ticker and the win count). Verified like everything else. |
-| `dataset` | A link under the description, beside the code | Every public dataset the project published (SnapShelf's test set on Hugging Face). `label` is the link text. |
+| `awards` | Result in the facts grid (the prizes, or every award title when there are none), and each `description` as a grey line under the grid | `title` (no year: the When cell has it), plain `description`, exact prize names in `prizes` (they feed Result, the wins rows and the win count), one per prize, never merged. An overall win is not a track win: say which track the team entered, not that it won it. Verified like everything else. |
+| `dataset` | The Data cell in the facts grid, beside Code | Every public dataset the project published (SnapShelf's test set on Hugging Face). `label` is the link text. |
 
 ## 3. Voice
 
@@ -66,13 +67,15 @@ Always ask for, unless already given:
 
 Import `defineFlow` with `defineProject` from `./schema`.
 
-- Five to eight boxes on a grid of at most 5 columns by 3 rows, read left to right. Lines go to a later column, or down within one. Phones turn the rows into columns about 100px wide, so prefer two rows, and keep every word in a box short enough to fit (the browser checks fail on text that spills out). A non-breaking space keeps a number with its unit (`2\u00a0s`).
-- Solid boxes are what the team built. `service: true` (dashed) marks outside services.
-- Each box: `label` (what it is), `note` (what it does, one line), `detail` (small mono line: formats, models, limits), `steps` (two or three that tick on), `live` (what the box puts out when the scene reaches it, as the product really shows it: a transcript line, a score, a status the screen displays).
-- `tones`: three or four kinds of thing that travel (TrueVoice: audio, words, voice, flag). Label the ones a reader must tell apart; they become the legend, which lists only tones that travel along a line. Swatches: grey, blue, violet, amber, green, rose.
-- Modes: when a visitor picks between paths that really differ in the code (TrueVoice telehealth or in person, OffBabel speak or sign), declare `modes` (label and a one-line note, in tab order) and list on each box the modes it belongs to; boxes that list none are shared. The diagram gets a tab per mode, fades what the mode does not use and plays only its path. Two stages of one pipeline, or chains that always run together, are not modes. A shared box whose example output differs by mode gives `live` per mode (`{ speak: 'missed 1x' }`).
-- Zones: `zones: [{ label: 'EXO', nodes: [...] }]` shades boxes that share a place, such as what runs on one machine. The boxes must fill a rectangle of cells on their own.
-- Caption: "Solid boxes are what we built. Dashed ones are outside services." ("I" for solo.) With no dashed box, say so instead ("Every box is something I built.").
+- Five to eight boxes on a grid of at most 5 columns by 3 rows, read left to right. Lines go to a later column, or down within one. Below 768px the grid turns on its side and reads top to bottom: columns become rows, and the boxes in a row share its width. When a box's derived place reads badly there, give it one in `phone: { <id>: { col, row } }` (TrueVoice keeps Speechmatics and Thymia side by side). Keep every word in a box short enough to fit (the browser checks fail on text that spills out). A non-breaking space keeps a number with its unit (`2\u00a0s`).
+- Solid boxes are what the team built. `service: true` (dashed) marks outside services. `focal: true` gives the box the story turns on a slightly heavier edge.
+- Each box: `label` (what it is), `note` (what it does, one line, shown in the box), `steps` (two or three that appear in turn), `live` (what the box puts out when the moment reaches it, as the product really shows it: a transcript line, a score, a status the screen displays), `detail` (formats, models, limits: the narration prints it in mono after the step's sentence, and leaves it out when the sentence already says it).
+- `say`: the narration sentence for the step the box arrives in. Without one, the narration reads the box's label and note. When several boxes arrive together, one sentence on one of them covers all.
+- `onRequest`: only for a step the real product runs when asked (TrueVoice's report, "Ask for the report"). Autoplay stops before it, and the text becomes the control that plays it.
+- `tones`: the kinds of thing that travel (TrueVoice: audio, words, voice, flag), each with its `mark`: `'bar'` for a line that carries words, `'dot'` for everything else. A line takes its source box's tone unless it names one. There are no colours and no legend: the diagram is drawn in ink, with red only where the moment is.
+- Modes: when a visitor picks between paths that really differ in the code (TrueVoice telehealth or in person, OffBabel speak or sign), declare `modes` (label and a one-line note, in the order the words show) and list on each box the modes it belongs to; boxes that list none are shared. The diagram gets a word per mode above it, hides the boxes the mode does not use and plays only its path. Two stages of one pipeline, or chains that always run together, are not modes. A shared box whose note, sentence or example output differs by mode gives `note`, `say` or `live` per mode (`{ speak: 'missed 1x' }`).
+- Zones: `zones: [{ label: 'EXO', nodes: [...] }]` draws a grey area with its label behind boxes that share a place, such as what runs on one machine. The boxes must fill a rectangle of cells on their own.
+- The key prints itself: under a diagram with at least one dashed box it reads "Solid boxes are what we built, dashed ones are outside services." ("I" for a solo build), and with no dashed box it is left out. Never write it into `caption`, which is an optional sentence about the whole diagram, read before it plays.
 
 ## 5. Images
 
@@ -80,7 +83,7 @@ Import `defineFlow` with `defineProject` from `./schema`.
 - `photos`: two, three or four event photos, not repeating the hero; a single extra photo is left out, since it cannot make a grid. `screenshots`: product shots for the gallery at the bottom.
 - Local files only, in `public/images/<slug>/`, resized: `sips --resampleWidth 1600 -s format jpeg -s formatOptions 80 in.png --out out.jpg` (keep the original when that makes it bigger). Strip location data from phone photos. A file the page no longer uses is deleted: the build fails on leftovers.
 - Every image gets its own `alt` that describes what is in the picture.
-- `cardFocus` (a CSS object-position such as `'center 35%'`) when the card crop cuts a face.
+- `cardFocus` (a CSS object-position such as `'center 35%'`) when the plate's crop cuts a face.
 - Leave out any image that contradicts the product.
 
 ## 6. Check, look, report
@@ -91,7 +94,7 @@ server runs, build in a git worktree instead.
 1. `npx tsc --noEmit` and `npm test`.
 2. `npm run build`: runs validation and the file checks. Fix every message.
 3. `npm run test:browser`: every story page gets the case study checks.
-4. Look at the page yourself, at 1280 and 375 wide (Playwright screenshots). The tests prove the diagram fits; only looking shows whether it reads well and whether the card crop works.
+4. Look at the page yourself, at 1280 and 375 wide (Playwright screenshots). The tests prove the diagram fits; only looking shows whether it reads well and whether the plate's crop works.
 
 Then report to Oriol and wait: insight, facts, decisions and moment as
 written; the fact sheet; what was dropped from the old page and why; the

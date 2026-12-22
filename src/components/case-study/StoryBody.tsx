@@ -1,52 +1,56 @@
 import { FlowDiagram } from '@/components/site/flow-diagram'
+import { Column, SectionTitle } from '@/components/site/ui'
 import type { Story } from '@/data/projects'
-import { SectionHeading } from './SectionHeading'
 
-// The story: why it matters, how it works, the decisions, a moment
-// from the build, and limits only when a reader would not assume them.
-// Team builds speak as "we", solo builds as "I".
+// Sections are set apart by space alone: 64px on phones, 96px from 640px.
+export const SECTION = 'mt-16 sm:mt-24'
+
+// The story: why it matters, how it works, the decisions, a moment from the
+// build, and limits only when a reader would not assume them. Team builds
+// speak as "we", solo builds as "I", in the headings and in the diagram's key.
+// The insight line stays in the data but is not shown.
 export function StoryBody({ story }: { story: Story }) {
+  const team = Boolean(story.team?.length)
   return (
-    <>
-      <section className="mt-14">
-        <SectionHeading>Why it matters</SectionHeading>
-        <p className="max-w-measure text-foreground-muted">{story.context}</p>
+    <Column>
+      <section className={SECTION}>
+        <SectionTitle>Why it matters</SectionTitle>
+        <p className="mt-[.7em]">{story.context}</p>
       </section>
 
-      <section className="mt-14">
-        <SectionHeading>How it works</SectionHeading>
-        <FlowDiagram flow={story.flow} />
+      {/* The diagram breaks out of the text column to its own width. */}
+      <section className={SECTION}>
+        <SectionTitle>How it works</SectionTitle>
+        <FlowDiagram flow={story.flow} team={team} />
       </section>
 
-      <section className="mt-14">
-        <SectionHeading>{story.team ? 'Decisions we made' : 'Decisions I made'}</SectionHeading>
-        <ol className="space-y-7">
+      <section className={SECTION}>
+        <SectionTitle>{team ? 'Decisions we made' : 'Decisions I made'}</SectionTitle>
+        <ol className="mt-[.7em] space-y-[1.6em]">
           {story.decisions.map((d) => (
-            <li key={d.title} className="max-w-measure">
-              <p className="font-medium text-foreground">{d.title}</p>
-              <p className="mt-1 text-foreground-muted">{d.why}</p>
-              <p className="mt-2 text-sm text-foreground-faint">
-                <span className="font-medium text-foreground-muted">Trade-off.</span>{' '}
-                {d.tradeoff}
-              </p>
+            <li key={d.title}>
+              <h3 className="font-medium">{d.title}</h3>
+              <p className="mt-[.35em]">{d.why}</p>
+              {/* The muted colour marks the trade-off, so it needs no label. */}
+              <p className="mt-[.35em] text-muted">{d.tradeoff}</p>
             </li>
           ))}
         </ol>
       </section>
 
       {story.moment && (
-        <section className="mt-14">
-          <SectionHeading>{story.moment.title}</SectionHeading>
-          <p className="max-w-measure text-foreground-muted">{story.moment.text}</p>
+        <section className={SECTION}>
+          <SectionTitle>{story.moment.title}</SectionTitle>
+          <p className="mt-[.7em]">{story.moment.text}</p>
         </section>
       )}
 
       {story.limits && (
-        <section className="mt-14">
-          <SectionHeading>What it isn&apos;t</SectionHeading>
-          <p className="max-w-measure text-foreground-muted">{story.limits}</p>
+        <section className={SECTION}>
+          <SectionTitle>What it isn’t</SectionTitle>
+          <p className="mt-[.7em]">{story.limits}</p>
         </section>
       )}
-    </>
+    </Column>
   )
 }

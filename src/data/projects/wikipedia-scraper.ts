@@ -6,7 +6,7 @@ export default defineProject({
   tags: ['Python', 'asyncio', 'aiohttp', 'BeautifulSoup'],
   link: 'https://github.com/omorros/wikipedia_scraper',
   slug: 'wikipedia-scraper',
-  lastModified: '2026-12-13',
+  lastModified: '2026-12-20',
   category: 'personal',
   date: '2025-12',
   caseStudy: {
@@ -15,20 +15,20 @@ export default defineProject({
       facts: [
         { label: 'Stack', value: 'Python, asyncio, aiohttp, BeautifulSoup' },
       ],
-      context: 'Most of a crawler\'s time goes on waiting: a request goes out, and nothing happens until the server answers. Fetch one page at a time and the program sits idle between answers. Python\'s asyncio lets a single thread keep many requests open and deal with whichever answers first. This crawler gets 20 seconds to collect as many unique Wikipedia links as it can, starting from the language portal at www.wikipedia.org.',
+      context: 'Most of a crawler’s time goes on waiting: a request goes out, and nothing happens until the server answers. Fetch one page at a time and the program sits idle between answers. Python’s asyncio lets a single thread keep many requests open and deal with whichever answers first. This crawler gets 20 seconds to collect as many unique Wikipedia links as it can, starting from the language portal at www.wikipedia.org.',
       flow: defineFlow({
         tones: {
-          url: { swatch: 'grey', label: 'URLs' },
-          page: { swatch: 'blue', label: 'Pages' },
-          links: { swatch: 'violet' },
-          count: { swatch: 'green', label: 'Count' },
+          url: { mark: 'dot' },
+          page: { mark: 'dot' },
+          links: { mark: 'dot' },
+          count: { mark: 'dot' },
         },
         nodes: [
           { id: 'start', label: 'Start page', note: 'The Wikipedia language portal', detail: 'www.wikipedia.org', tone: 'url', col: 0, row: 0 },
           { id: 'queue', label: 'Shared queue', note: 'Links waiting for a worker', detail: 'asyncio.Queue · no size limit', tone: 'url', col: 1, row: 0 },
           { id: 'workers', label: '100 workers', note: 'One thread, one event loop', detail: 'asyncio tasks', steps: ['take the next URL', 'skip it if seen', 'mark it seen'], tone: 'url', col: 2, row: 0 },
           { id: 'wiki', label: 'Wikipedia', note: 'Sends back the page', detail: 'aiohttp · 3 s timeout', live: '200 · text/html', tone: 'page', col: 3, row: 0, service: true },
-          { id: 'filter', label: 'Link filter', note: 'Unseen Wikipedia links go back on the queue', detail: 'BeautifulSoup · html.parser', steps: ['"//" links get https:', 'other sites dropped'], tone: 'links', col: 4, row: 0 },
+          { id: 'filter', label: 'Link filter', note: 'Unseen Wikipedia links go back on the queue', detail: 'BeautifulSoup · html.parser', steps: ['“//” links get https:', 'other sites dropped'], tone: 'links', col: 4, row: 0 },
           { id: 'seen', label: 'Seen set', note: 'Every URL a worker has taken', detail: 'one Python set, shared', tone: 'count', col: 2, row: 1 },
           { id: 'result', label: 'Stop at 20 s', note: 'Each worker checks the clock and returns', detail: 'unique URLs · 10 samples', steps: ['deadline passed', 'count printed'], tone: 'count', col: 4, row: 1 },
         ],
@@ -40,7 +40,8 @@ export default defineProject({
           ['workers', 'seen'],
           ['seen', 'result'],
         ],
-        caption: 'Solid boxes are what I built. Dashed ones are outside services.',
+        // The links the filter keeps go back on the queue for the workers.
+        loops: [['filter', 'queue']],
       }),
       decisions: [
         {

@@ -1,20 +1,10 @@
-import Image from 'next/image'
-import Link from 'next/link'
-import { ChevronRight } from 'lucide-react'
 import { siteConfig } from '@/lib/constants'
 import { createPageMetadata } from '@/lib/metadata'
 import { getHomeJsonLd } from '@/lib/structured-data'
+import { Contents } from '@/components/site/Contents'
+import { Intro } from '@/components/site/Intro'
 import { JsonLd } from '@/components/site/JsonLd'
-import { GitHub, LinkedIn, Mail } from '@/components/site/logos'
-import { A, Container, Lead, Spacer, Title } from '@/components/site/ui'
-
-// Layout, spacing and type classes follow the samselikoff.com homepage.
-
-const SOCIAL = [
-  { href: siteConfig.links.github, label: 'GitHub', Icon: GitHub },
-  { href: siteConfig.links.linkedin, label: 'LinkedIn', Icon: LinkedIn },
-  { href: `mailto:${siteConfig.links.email}`, label: 'Email', Icon: Mail },
-]
+import { A, PageTitle } from '@/components/site/ui'
 
 export const metadata = createPageMetadata({
   title: siteConfig.title,
@@ -26,224 +16,29 @@ export const metadata = createPageMetadata({
 
 const homeJsonLd = getHomeJsonLd()
 
+// Home is one screen: the greeting, the intro and the contents, in a 540px
+// column. The layout lets main fill the window above the footer and the
+// endpaper, so they sit at the bottom of the window, and the space left over
+// goes above and below the column: shared evenly on a phone, six parts above
+// to one below on a wider screen. A shorter window takes it from there first,
+// so the page does not scroll until the window is too short for the words
+// themselves (a phone on its side); then it scrolls, and the footer stays
+// under the rows instead of covering them.
 export default function Page() {
   return (
-    <main>
+    <main className="flex flex-col">
       <JsonLd data={homeJsonLd} />
-      <Container>
-        <Spacer size="xl" />
-
-        <Title>Hola!</Title>
-
-        <Spacer size="lg" />
-
-        <Lead>
-          I’m Oriol Morros, an AI engineer in London, building retail
-          intelligence tools at RGC.
-        </Lead>
-      </Container>
-
-      <div className="mt-6 sm:hidden">
-        <HomepageImage />
-      </div>
-
-      <Container>
-        <div className="flex items-center justify-between mt-5 text-xs font-medium text-gray-700 sm:justify-start smm:justify-center smm:text-sm lg:text-base lg:mt-8">
-          {SOCIAL.map((l) => (
-            <a
-              key={l.label}
-              href={l.href}
-              target={l.href.startsWith('mailto:') ? undefined : '_blank'}
-              rel={
-                l.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'
-              }
-              className="flex items-center hover:text-gray-800 smm:px-4 sm:pl-0 sm:pr-6 lg:pr-8"
-            >
-              <l.Icon className="h-4 w-4 mr-2" />
-              <span>{l.label}</span>
-            </a>
-          ))}
-        </div>
-
-        <div className="hidden mt-12 sm:block">
-          <HomepageImage className="rounded-lg" />
-        </div>
-
-        <div className="mt-16 md:text-lg lg:flex lg:flex-wrap lg:-mx-4">
-          <div className="lg:w-1/2 lg:px-4">
-            <Section>
-              <SectionTitle link="/projects">Projects</SectionTitle>
-              <SectionBody>
-                <p>
-                  The building side: what I make in my own time and at{' '}
-                  <A href="/hackathons">hackathons</A>, and how it works.
-                </p>
-              </SectionBody>
-            </Section>
-          </div>
-
-          <div className="lg:w-1/2 lg:px-4">
-            <Section>
-              <SectionTitle link="/journal">Journal</SectionTitle>
-              <SectionBody>
-                <p>
-                  The personal side: stories from life away from the keyboard.
-                </p>
-              </SectionBody>
-            </Section>
-          </div>
-
-          <div className="lg:w-1/2 lg:px-4">
-            <Section>
-              <SectionTitle link="/work">Work</SectionTitle>
-              <SectionBody>
-                <p>
-                  The professional side: where I work, what I&apos;ve shipped,
-                  and how I got here.
-                </p>
-              </SectionBody>
-            </Section>
-          </div>
-        </div>
-      </Container>
-
-      <div className="mt-20 md:mt-32 lg:mt-48">
-        <Container>
-          <Title size="sm">Life</Title>
-          <Lead>
-            I grew up in Manresa, a small city near Barcelona, and moved to
-            England in 2023 for university.
-          </Lead>
-          <Lead>Now I live in London and absolutely love it here!</Lead>
-        </Container>
-      </div>
-
-      <div>
-        <div className="mx-auto mt-16 xl:max-w-6xl">
-          <ImageCard
-            src="/images/life/london.jpg"
-            title="London"
-            date="2026–Present"
-            sizes="(min-width: 1280px) 1152px, 100vw"
-          />
-          <div className="flex xl:mt-10 xl:-mx-6">
-            <div className="w-1/2 xl:px-6">
-              <ImageCard
-                src="/images/life/cambridge.jpg"
-                title="Cambridge"
-                date="2023–2026"
-                aspect="aspect-square"
-                pos="object-[center_60%]"
-                sizes="(min-width: 1280px) 528px, 50vw"
-              />
-            </div>
-            <div className="w-1/2 xl:px-6">
-              <ImageCard
-                src="/images/life/manresa.jpg"
-                title="Manresa"
-                date="2005–2023"
-                aspect="aspect-square"
-                pos="object-[90%_center]"
-                sizes="(min-width: 1280px) 528px, 50vw"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-16" />
-    </main>
-  )
-}
-
-function HomepageImage({ className = '' }: { className?: string }) {
-  return (
-    <div className={`${className} aspect-[3/2] overflow-hidden`}>
-      <Image
-        src="/images/oriol-home.jpg"
-        alt="Oriol Morros working at a laptop during EAT HACK"
-        width={2400}
-        height={1600}
-        preload
-        fetchPriority="high"
-        quality={90}
-        sizes="(min-width: 1024px) 768px, (min-width: 640px) 528px, 100vw"
-        className="h-full w-full object-cover"
-      />
-    </div>
-  )
-}
-
-function Section({ children }: { children: React.ReactNode }) {
-  return <section className="mt-10 md:mt-16 lg:mt-20">{children}</section>
-}
-
-function SectionTitle({
-  link,
-  children,
-}: {
-  link?: string
-  children: React.ReactNode
-}) {
-  const heading = (
-    <h2 className="text-2xl font-semibold text-gray-900 md:text-2xl lg:text-2-5xl">
-      {children}
-      {link && (
-        <ChevronRight
-          className="inline w-4 h-4 ml-1 md:w-5 md:h-5 lg:w-6 lg:h-6"
-          aria-hidden="true"
-        />
-      )}
-    </h2>
-  )
-
-  if (link) {
-    return (
-      <Link href={link} className="inline-block">
-        {heading}
-      </Link>
-    )
-  }
-  return heading
-}
-
-function SectionBody({ children }: { children: React.ReactNode }) {
-  return <div className="mt-2 md:mt-4 lg:mt-6">{children}</div>
-}
-
-function ImageCard({
-  src,
-  title,
-  date,
-  aspect = 'aspect-[16/9]',
-  pos = '',
-  sizes,
-}: {
-  src: string
-  title: string
-  date: string
-  aspect?: string
-  pos?: string
-  sizes: string
-}) {
-  return (
-    <div className="relative">
-      <div className={`relative overflow-hidden xl:rounded-lg ${aspect}`}>
-        <Image
-          src={src}
-          alt={title}
-          fill
-          quality={90}
-          sizes={sizes}
-          className={`object-cover ${pos}`}
-        />
-      </div>
-      <div className="absolute bottom-0 w-full py-2 pl-3 text-white md:pl-4 md:py-4 bg-gradient-to-t from-black-85 xl:bg-none xl:static xl:text-gray-900 xl:px-0">
-        <p className="text-sm font-semibold sm:text-base xl:text-lg xl:font-medium">
-          {title}
+      <Intro />
+      <div className="min-h-6 flex-1 sm:flex-[6]" />
+      <div className="mx-auto w-[min(540px,calc(100%_-_48px))]">
+        <PageTitle className="text-center">Hola!</PageTitle>
+        <p className="mt-[.8em] text-pretty text-center">
+          I’m <A href="/about">Oriol Morros</A>, an AI engineer in London, building retail intelligence tools at
+          RGC.
         </p>
-        <p className="text-xs sm:text-sm xl:text-gray-700">{date}</p>
+        <Contents className="mt-[2em]" />
       </div>
-    </div>
+      <div className="flex-1" />
+    </main>
   )
 }

@@ -3,20 +3,23 @@
 import { useEffect, useRef, useState } from 'react'
 import { PlayPoster } from '@/components/site/PlayPoster'
 
-// Click-to-play self-hosted video, styled like YouTubeEmbed. Nothing is
-// downloaded on page load. Hovering or touching the poster starts buffering,
-// so by the time the click lands the first seconds are usually ready.
+// Click-to-play self-hosted video, styled like YouTubeEmbed: a still with a
+// round play button, and nothing plays until it is pressed. The native
+// controls only appear once it plays, so nothing sits over the picture at
+// rest. Nothing is downloaded on page load. Hovering or touching the poster
+// starts buffering, so by the time the click lands the first seconds are
+// usually ready. `priority` is for a video at the top of the page, whose
+// poster should load at once.
 export function VideoEmbed({
   src,
   poster,
   title,
-  frame = 'border border-border-soft',
+  priority = false,
 }: {
   src: string
   poster: string
   title: string
-  // Outer treatment, so the player can match the photos around it.
-  frame?: string
+  priority?: boolean
 }) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [warm, setWarm] = useState(false)
@@ -36,7 +39,7 @@ export function VideoEmbed({
   }
 
   return (
-    <div className={`relative w-full aspect-video overflow-hidden rounded-lg bg-background-soft ${frame}`}>
+    <div className="relative aspect-video w-full overflow-hidden rounded-[2px] bg-well">
       <video
         ref={videoRef}
         src={src}
@@ -44,7 +47,7 @@ export function VideoEmbed({
         preload={warm ? 'auto' : 'none'}
         controls={playing}
         playsInline
-        className="absolute inset-0 w-full h-full bg-black"
+        className="absolute inset-0 h-full w-full"
       />
       {!playing && (
         <PlayPoster
@@ -52,6 +55,7 @@ export function VideoEmbed({
           title={title}
           onPlay={play}
           onWarm={() => setWarm(true)}
+          priority={priority}
         />
       )}
     </div>

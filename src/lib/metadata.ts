@@ -1,6 +1,10 @@
 import type { Metadata } from 'next'
 import { siteConfig } from '@/lib/constants'
 
+// What the site's share card shows (src/app/opengraph-image.tsx), for pages
+// that share it.
+export const siteCardAlt = 'Oriol Morros, with the line from the home page, on a white card'
+
 const socialImageSize = {
   width: 1200,
   height: 630,
@@ -27,7 +31,7 @@ export function createPageMetadata({
   absoluteTitle = false,
   kind = 'website',
   image = '/opengraph-image',
-  imageAlt = `Browser-style portfolio preview for ${siteConfig.name}`,
+  imageAlt = siteCardAlt,
 }: PageMetadataOptions): Metadata {
   const canonical = absoluteUrl(path)
   const socialTitle = absoluteTitle ? title : `${title} | ${siteConfig.name}`

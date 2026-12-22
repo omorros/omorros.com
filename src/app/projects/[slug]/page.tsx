@@ -9,8 +9,8 @@ import {
   StoryBody,
 } from '@/components/case-study'
 import { JsonLd } from '@/components/site/JsonLd'
-import { A } from '@/components/site/ui'
-import { getProjectBySlug, pagerFor, projects } from '@/data/projects'
+import { A, Column } from '@/components/site/ui'
+import { getProjectBySlug, projects } from '@/data/projects'
 import { fileProblems } from '@/data/projects/check-files'
 import { createPageMetadata } from '@/lib/metadata'
 import { getProjectJsonLd } from '@/lib/structured-data'
@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description: project.description,
     path: `/projects/${project.slug}`,
     image: `/projects/${project.slug}/opengraph-image`,
-    imageAlt: `Browser-style project preview for ${project.title} by Oriol Morros`,
+    imageAlt: `${project.title}, with its one-line description, on a white card`,
   })
 }
 
@@ -43,26 +43,28 @@ export default async function ProjectDetailPage({ params }: PageProps) {
   const project = getProjectBySlug(slug)
   if (!project) notFound()
   const cs = project.caseStudy
-  const { prev, next } = pagerFor(project.slug)
+  // The next project in the site's order, the last one wrapping to the first.
+  const next = projects[(projects.indexOf(project) + 1) % projects.length]
 
   return (
-    <main className="max-w-2xl mx-auto px-6 pt-16 md:pt-24">
+    <main className="pt-16 sm:pt-[110px]">
       <JsonLd data={getProjectJsonLd(project)} />
-      <CaseStudyHeader project={project} />
+      <Column>
+        <CaseStudyHeader project={project} />
+      </Column>
       <HeroMedia project={project} />
       <StoryBody story={cs.story} />
       <MediaSections project={project} />
       {cs.tables && <DataTables tables={cs.tables} />}
 
-      {project.link && (
-        <section className="mt-14">
-          <p className="max-w-measure text-foreground-muted">
+      <Column className="mt-16 sm:mt-24">
+        {project.link && (
+          <p className="mb-12 sm:mb-16">
             The full engineering is on <A href={project.link}>GitHub</A>.
           </p>
-        </section>
-      )}
-
-      <ProjectPager prev={prev} next={next} />
+        )}
+        <ProjectPager next={next} />
+      </Column>
     </main>
   )
 }

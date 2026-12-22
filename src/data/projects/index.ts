@@ -19,17 +19,21 @@ import wikipediaScraper from './wikipedia-scraper'
 import universityLibrarySystem from './university-library-system'
 
 export type { CaseStudy, Img, Project, Story } from './schema'
+export type { FactCell } from './derive'
 export {
-  allAwardsBadge,
-  badge,
+  awardLines,
+  awardTitle,
   cardImage,
-  dateLabel,
+  eventAndPlace,
   eventName,
-  glanceFacts,
+  factsCells,
   listItem,
   PLACEHOLDER_IMAGE,
+  prizeLine,
+  prizeLineWhole,
   prizes,
   shareImage,
+  winsRanking,
 } from './derive'
 
 // The table of contents. The order inside a group is the order on the page.
@@ -55,27 +59,12 @@ export const hackathonProjects = [...groups.featured, ...groups.hackathons].filt
   (p) => p.category === 'hackathon',
 )
 
-// Where Back goes when the visitor did not arrive from the site: the page
-// that lists the project.
-export function backHref(p: Project) {
-  return hackathonProjects.some((h) => h.slug === p.slug) ? '/hackathons' : '/projects'
-}
-
-// Every project in group order, which is also the order of the previous and
-// next links on case study pages and of the sitemap.
+// Every project in group order, which is also the order of the next project
+// line at the foot of each case study and of the sitemap.
 export const projects: Project[] = Object.values(groups).flat()
 
 export function getProjectBySlug(slug: string) {
   return projects.find((p) => p.slug === slug)
-}
-
-// The previous and next links at the foot of a case study.
-export function pagerFor(slug: string) {
-  const i = projects.findIndex((p) => p.slug === slug)
-  return {
-    prev: i > 0 ? projects[i - 1] : null,
-    next: i >= 0 && i < projects.length - 1 ? projects[i + 1] : null,
-  }
 }
 
 validateProjects(groups, hackathonProjects)

@@ -6,15 +6,16 @@ export default defineProject({
   tags: ['Arduino', 'C++', 'Android', 'Bluetooth'],
   link: 'https://github.com/omorros/bk-shoot',
   slug: 'bk-shoot',
-  lastModified: '2026-12-13',
+  lastModified: '2026-12-20',
   category: 'personal',
   date: '2021-04',
   caseStudy: {
-    videoUrl: '/images/bk-shoot/testing.mp4',
-    videoPoster: '/images/bk-shoot/testing-poster.jpg',
-    cardImage: { src: '/images/bk-shoot/mounted-board.jpg', alt: 'The BK-Shoot electronics fixed to a board: an Arduino, a Bluetooth module, an infrared sensor and a breadboard' },
+    videoUrl: '/images/bk-shoot/testing-crop.mp4',
+    videoPoster: '/images/bk-shoot/testing-crop-poster.jpg',
+    cardImage: { src: '/images/bk-shoot/card-first.jpg', alt: 'A player shooting in a sports hall, with the BK-Shoot stats on a tablet in the foreground' },
     cardFocus: 'center 35%',
-    cardVideo: '/images/bk-shoot/card.mp4',
+    cardVideo: '/images/bk-shoot/card-once.mp4',
+    cardVideoEnd: '/images/bk-shoot/card-last.jpg',
     photos: [
       { src: '/images/bk-shoot/breadboard.jpg', alt: 'An early breadboard prototype with its RGB LED glowing purple next to the Arduino and the Bluetooth module' },
       { src: '/images/bk-shoot/mounted-board.jpg', alt: 'The BK-Shoot electronics fixed to a board: an Arduino, a Bluetooth module, an infrared sensor and a breadboard' },
@@ -31,9 +32,9 @@ export default defineProject({
       context: 'Shooting practice runs on two numbers: how many shots you took and how many went in. On your own, or with one friend, nobody keeps that count for long. I built BK-Shoot at 15, during the pandemic, as my secondary school research project: a box on the hoop that tells a make from a miss and sends every shot to a phone, so the numbers are there while you are still shooting.',
       flow: defineFlow({
         tones: {
-          signal: { swatch: 'grey', label: 'Sensor signal' },
-          shot: { swatch: 'blue', label: 'Make or miss' },
-          session: { swatch: 'green', label: 'Session' },
+          signal: { mark: 'dot' },
+          shot: { mark: 'dot' },
+          session: { mark: 'dot' },
         },
         nodes: [
           { id: 'prox', label: 'Proximity sensor', note: 'Watches the ball at the hoop', detail: 'infrared', tone: 'signal', col: 0, row: 0 },
@@ -73,7 +74,7 @@ export default defineProject({
     awards: [
       {
         title: 'Honourable Mention - 12th Planter de Sondeigs i Experiments',
-        description: 'Menció 4 in the 3rd and 4th ESO category on 28 May 2021, shared with Alejandro Nuñez Navarro, "for combining statistics, Big Data, artificial intelligence and programming with sport".',
+        description: 'Menció 4 in the 3rd and 4th ESO category on 28 May 2021, shared with Alejandro Nuñez Navarro, “for combining statistics, Big Data, artificial intelligence and programming with sport”.',
       },
       {
         title: 'Young Photonics Congress - ICFO',

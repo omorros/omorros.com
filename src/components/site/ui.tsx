@@ -1,53 +1,80 @@
 import Link from 'next/link'
+import { cn } from '@/lib/utils'
 
-// Shared page primitives. Classes follow components/ui.js on samselikoff.com.
+// Shared page primitives. Widths, sizes and colours come from the tokens in
+// tailwind.config.ts and globals.css.
 
-export function Container({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="max-w-xl px-6 mx-auto lg:max-w-3xl lg:px-0">{children}</div>
-  )
+// The text column and the wide media column. Both keep 24px from each edge
+// on narrow screens.
+export function Column({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <div className={cn('mx-auto w-[min(620px,calc(100%_-_48px))]', className)}>{children}</div>
 }
 
-export function Spacer({ size = 'md' }: { size?: 'md' | 'lg' | 'xl' }) {
-  const styles = {
-    md: 'mt-8',
-    lg: 'mt-8 md:mt-10 xl:mt-16',
-    xl: 'mt-8 md:mt-16 xl:mt-24',
-  }
-  return <div className={styles[size]} />
-}
-
-export function Title({
-  size = 'md',
+export function Wide({
   children,
+  className,
+  width = 960,
 }: {
-  size?: 'sm' | 'md'
   children: React.ReactNode
+  className?: string
+  width?: 960 | 860
 }) {
-  const styles = {
-    sm: 'text-4xl font-semibold leading-tight text-gray-800 md:text-5xl lg:text-6xl lg:leading-none lg:font-medium xl:text-7xl',
-    md: 'text-5xl font-semibold leading-tight text-gray-800 md:text-6xl md:leading-none lg:text-7xl lg:font-medium xl:text-8xl',
+  const widths = {
+    960: 'w-[min(960px,calc(100%_-_48px))]',
+    860: 'w-[min(860px,calc(100%_-_48px))]',
   }
-  return <h1 className={styles[size]}>{children}</h1>
+  return <div className={cn('mx-auto', widths[width], className)}>{children}</div>
 }
 
-export function Lead({ children }: { children: React.ReactNode }) {
+// Index page titles (Projects, Work, Journal, About) sit at reading size.
+export function PageTitle({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <h1 className={cn('text-body font-medium', className)}>{children}</h1>
+}
+
+// Case study and story titles.
+export function DisplayTitle({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <h1 className={cn('text-display font-normal', className)}>{children}</h1>
+}
+
+export function SectionTitle({
+  children,
+  id,
+  className,
+}: {
+  children: React.ReactNode
+  id?: string
+  className?: string
+}) {
   return (
-    <p className="mt-6 text-lg text-gray-700 md:text-xl lg:text-2xl">
+    <h2 id={id} className={cn('text-section font-normal', className)}>
       {children}
-    </p>
+    </h2>
   )
 }
 
-export function A({
+export function Muted({
+  children,
+  as: Tag = 'p',
+  className,
+}: {
+  children: React.ReactNode
+  as?: 'p' | 'span' | 'div'
+  className?: string
+}) {
+  return <Tag className={cn('text-muted', className)}>{children}</Tag>
+}
+
+// Internal links go through next/link. External links open in a new tab so
+// visitors never leave the site, and mail links open the mail app.
+function AnyLink({
   href,
+  className,
   children,
 }: {
   href: string
+  className: string
   children: React.ReactNode
 }) {
-  const className =
-    'font-medium text-accent border-b border-blue-300 hover:border-blue-400'
   if (href.startsWith('/')) {
     return (
       <Link href={href} className={className}>
@@ -55,8 +82,7 @@ export function A({
       </Link>
     )
   }
-  // External links open in a new tab so visitors never leave the site.
-  const external = !href.startsWith('mailto:')
+  const external = /^https?:/.test(href)
   return (
     <a
       href={href}
@@ -66,5 +92,37 @@ export function A({
     >
       {children}
     </a>
+  )
+}
+
+// A link inside running text: a light underline at rest that darkens on hover.
+export function A({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) {
+  return (
+    <AnyLink
+      href={href}
+      className={cn(
+        'underline decoration-under decoration-1 underline-offset-[.2em] transition-[text-decoration-color] duration-150 hover:decoration-ink',
+        className,
+      )}
+    >
+      {children}
+    </AnyLink>
+  )
+}
+
+// A navigation word: no underline at rest, underlined on hover.
+export function PlainLink({
+  href,
+  children,
+  className,
+}: {
+  href: string
+  children: React.ReactNode
+  className?: string
+}) {
+  return (
+    <AnyLink href={href} className={cn('decoration-1 underline-offset-[.2em] hover:underline', className)}>
+      {children}
+    </AnyLink>
   )
 }

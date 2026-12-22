@@ -246,4 +246,11 @@ describe('projects', () => {
     const blank = project('blank', { thumbnail: { src: '/h.jpg', alt: ' ' } })
     assertProblem(projectProblems({ featured: withSixth(blank) }, withSixth(blank)), /\/h\.jpg has no description/)
   })
+
+  test('a card end frame with no card video', () => {
+    const still = project('still', { cardVideoEnd: '/last.jpg' })
+    assertProblem(projectProblems({ featured: withSixth(still) }, withSixth(still)), /cardVideoEnd is set without a cardVideo/)
+    const clip = project('clip', { cardVideo: '/once.mp4', cardVideoEnd: '/last.jpg' })
+    assert.deepEqual(projectProblems({ featured: withSixth(clip) }, withSixth(clip)), [])
+  })
 })

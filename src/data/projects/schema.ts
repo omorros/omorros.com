@@ -23,7 +23,7 @@ export interface Project {
   // When it was built, as precisely as the verified notes or the git history
   // say: 'YYYY-MM-DD' for a one-day build, 'YYYY-MM', or 'YYYY' alone when no
   // month is verified. Never a guess. Pages show the month and year
-  // ('Apr 2026', see dateLabel in derive.ts).
+  // ('April 2026', see rangeLabel in lib/format.ts).
   date: string
   // The last month of a build that ran over several months ('YYYY-MM').
   endDate?: string
@@ -35,6 +35,10 @@ export interface Project {
 export interface Img {
   src: string
   alt: string
+  // A screen capture rather than a photo, such as a landing page used as the
+  // hero. Screens get a hairline frame and are dimmed a little in dark mode
+  // (components/site/screen.ts). Gallery screenshots are always screens.
+  screen?: boolean
 }
 
 // What every case study can show around its body: media, awards, tables.
@@ -43,11 +47,11 @@ export interface CaseStudyMedia {
   screenshots?: Img[]
   // Event photos: two, three or four, so the grid stays even.
   photos?: Img[]
-  // A short muted clip that loops in the page: the demo when there is no
-  // YouTube video, or the top of the page when there is no hero image.
+  // A short clip that plays when its button is pressed: the demo when there
+  // is no YouTube video, or the top of the page when there is no hero image.
   videoUrl?: string
-  // The clip's first frame, 16:9 like the clip. It shows until the clip
-  // loads, which waits until the visitor scrolls near it.
+  // The clip's first frame, 16:9 like the clip. It shows with the play
+  // button until the clip is pressed.
   videoPoster?: string
   // YouTube demo. Leads the page when there is no thumbnail,
   // otherwise it lands in its own Demo section.
@@ -63,9 +67,12 @@ export interface CaseStudyMedia {
   // 'center 35%'. A plain value, not a Tailwind class: Tailwind does not scan
   // data files, so classes kept here never reach the CSS. Defaults to center.
   cardFocus?: string
-  // Optional short muted clip that loops on the card instead of a
+  // Optional short muted clip that plays once on the card instead of a
   // static image. cardImage doubles as its poster frame.
   cardVideo?: string
+  // The clip's last frame as a still, shown instead of the clip under reduced
+  // motion and once it has played. Only with cardVideo.
+  cardVideoEnd?: string
   reportUrl?: string
   // A dataset the project published, linked under the description beside
   // the code. label is the link text ('View the test set on Hugging Face').
@@ -74,8 +81,9 @@ export interface CaseStudyMedia {
     // Without the year: cards and the header show the date beside it.
     title: string
     description: string
-    // Hackathon prizes this award counts as, in the short form the prize
-    // ticker shows. One award can hold two (OffBabel won two tracks).
+    // Hackathon prizes this award counts as, in the short form the wins rows
+    // and the Result cell show. One award can hold two (OffBabel won two
+    // tracks). An award with no prizes, such as a grade, shows its title.
     prizes?: string[]
   }[]
   tables?: {
@@ -91,8 +99,9 @@ export type CaseStudy = CaseStudyMedia & { story: Story }
 export interface Story {
   // One line that carries the whole idea.
   insight: string
-  // Facts at a glance beyond the event and result, which come from the
-  // project (glanceFacts in derive.ts): 'Stack', and others when they help.
+  // The facts grid's own cells beyond the event, dates, result and team,
+  // which come from the project (factsCells in derive.ts): 'Stack', and
+  // others when they help.
   // No 'Built in': Oriol asked not to show build time. A url links the
   // value, such as a dataset the project published.
   facts: { label: string; value: string; url?: string }[]

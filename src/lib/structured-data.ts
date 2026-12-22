@@ -1,7 +1,9 @@
 import type { JournalEntry } from '@/data/journal'
+import { page, type PagePath } from '@/data/pages'
 import { shareImage, type Project } from '@/data/projects'
 import { siteConfig } from '@/lib/constants'
 import { absoluteUrl } from '@/lib/metadata'
+import { sectionFor, type Section } from '@/lib/sections'
 
 export type JsonLdObject = Record<string, unknown>
 
@@ -12,11 +14,62 @@ const personId = `${homeUrl}#person`
 const websiteReference = { '@id': websiteId }
 const personReference = { '@id': personId }
 
+// The author of a project or a story. The full Person sits in the layout's
+// block, so this points at it by @id, and also carries the name and address
+// Google asks for on an author, so it still reads on its own to a parser that
+// takes each block apart:
+// https://developers.google.com/search/docs/appearance/structured-data/article#author-bp
+const author = {
+  '@type': 'Person',
+  '@id': personId,
+  name: siteConfig.name,
+  url: homeUrl,
+}
+
 function absoluteAssetUrl(src?: string) {
   if (!src) return undefined
   return src.startsWith('http://') || src.startsWith('https://')
     ? src
     : absoluteUrl(src)
+}
+
+// The index page of each section the running head shows.
+const SECTION_INDEX: Record<Section, PagePath> = {
+  projects: '/projects',
+  work: '/work',
+  journal: '/journal',
+}
+
+// The path a reader takes to a page, as the running head files it: the
+// section's index page, then the page itself. Google recommends a typical
+// reader's path over the shape of the address, which is why Hackathons sits
+// under Projects and Open Source under Work, and says the home page need not
+// be a step:
+// https://developers.google.com/search/docs/appearance/structured-data/breadcrumb
+// A section's own index, Home and About have no trail, so they get none.
+function breadcrumb(path: string, name: string): JsonLdObject | null {
+  const section = sectionFor(path)
+  if (!section) return null
+  const index = SECTION_INDEX[section]
+  if (index === path) return null
+  const pageUrl = absoluteUrl(path)
+  return {
+    '@type': 'BreadcrumbList',
+    '@id': `${pageUrl}#breadcrumb`,
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: page(index).name, item: absoluteUrl(index) },
+      { '@type': 'ListItem', position: 2, name, item: pageUrl },
+    ],
+  }
+}
+
+// A page node's link to its trail, and the trail itself for the graph.
+function withBreadcrumb(path: string, name: string) {
+  const trail = breadcrumb(path, name)
+  return {
+    link: trail ? { breadcrumb: { '@id': trail['@id'] } } : {},
+    nodes: trail ? [trail] : [],
+  }
 }
 
 export function getSiteJsonLd(): JsonLdObject {
@@ -28,6 +81,7 @@ export function getSiteJsonLd(): JsonLdObject {
         '@id': websiteId,
         url: homeUrl,
         name: siteConfig.name,
+        alternateName: 'Oriol Morros',
         description: siteConfig.description,
         inLanguage: 'en-GB',
         publisher: personReference,
@@ -37,6 +91,8 @@ export function getSiteJsonLd(): JsonLdObject {
         '@id': personId,
         name: siteConfig.name,
         alternateName: 'Oriol Morros',
+        givenName: 'Oriol',
+        familyName: 'Morros Vilaseca',
         url: homeUrl,
         image: absoluteUrl('/images/oriol-home.jpg'),
         description: siteConfig.description,
@@ -50,19 +106,7 @@ export function getSiteJsonLd(): JsonLdObject {
         worksFor: {
           '@type': 'Organization',
           name: 'Really Good Culture',
-        },
-        alumniOf: {
-          '@type': 'CollegeOrUniversity',
-          name: 'Anglia Ruskin University',
-        },
-        hasCredential: {
-          '@type': 'EducationalOccupationalCredential',
-          name: 'BSc (Hons) Software Engineering, First-Class Honours',
-          credentialCategory: "Bachelor's degree",
-          recognizedBy: {
-            '@type': 'CollegeOrUniversity',
-            name: 'Anglia Ruskin University',
-          },
+          url: 'https://reallygoodculture.com',
         },
         knowsAbout: [
           'AI agents',
@@ -73,28 +117,60 @@ export function getSiteJsonLd(): JsonLdObject {
         ],
         homeLocation: {
           '@type': 'Place',
-          name: 'London, United Kingdom',
+          name: 'London',
+          address: {
+            '@type': 'PostalAddress',
+            addressLocality: 'London',
+            addressCountry: 'GB',
+          },
         },
       },
     ],
   }
 }
 
+// Home introduces Oriol in a sentence and then lists the site's parts, so it
+// is a page about them rather than their profile. The profile is About (see
+// getProfilePageJsonLd).
 export function getHomeJsonLd(): JsonLdObject {
   return {
     '@context': 'https://schema.org',
-    '@type': 'ProfilePage',
+    '@type': 'WebPage',
     '@id': `${homeUrl}#webpage`,
     url: homeUrl,
     name: siteConfig.title,
     description: siteConfig.description,
     inLanguage: 'en-GB',
+    dateModified: page('/').lastModified,
+    isPartOf: websiteReference,
+    about: personReference,
+  }
+}
+
+// About is the page whose whole subject is Oriol, the case Google names for
+// ProfilePage ("An 'About Me' page on a blog site"), where a home page that
+// mostly leads elsewhere is not:
+// https://developers.google.com/search/docs/appearance/structured-data/profile-page
+export function getProfilePageJsonLd({
+  name,
+  description,
+}: {
+  name: string
+  description: string
+}): JsonLdObject {
+  const pageUrl = absoluteUrl('/about')
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ProfilePage',
+    '@id': `${pageUrl}#webpage`,
+    url: pageUrl,
+    name,
+    description,
+    inLanguage: 'en-GB',
+    dateModified: page('/about').lastModified,
     isPartOf: websiteReference,
     mainEntity: personReference,
-    primaryImageOfPage: {
-      '@type': 'ImageObject',
-      url: absoluteUrl('/images/oriol-home.jpg'),
-    },
   }
 }
 
@@ -108,7 +184,7 @@ interface CollectionItem {
 interface CollectionJsonLdOptions {
   name: string
   description: string
-  path: string
+  path: PagePath
   items: CollectionItem[]
   itemType: 'BlogPosting' | 'SoftwareSourceCode'
 }
@@ -123,6 +199,7 @@ export function getCollectionJsonLd({
   const pageUrl = absoluteUrl(path)
   const pageId = `${pageUrl}#webpage`
   const listId = `${pageUrl}#item-list`
+  const trail = withBreadcrumb(path, page(path).name)
 
   return {
     '@context': 'https://schema.org',
@@ -134,8 +211,10 @@ export function getCollectionJsonLd({
         name,
         description,
         inLanguage: 'en-GB',
+        dateModified: page(path).lastModified,
         isPartOf: websiteReference,
         mainEntity: { '@id': listId },
+        ...trail.link,
       },
       {
         '@type': 'ItemList',
@@ -166,6 +245,7 @@ export function getCollectionJsonLd({
           }
         }),
       },
+      ...trail.nodes,
     ],
   }
 }
@@ -177,20 +257,26 @@ export function getWebPageJsonLd({
 }: {
   name: string
   description: string
-  path: string
+  path: PagePath
 }): JsonLdObject {
   const pageUrl = absoluteUrl(path)
-
-  return {
-    '@context': 'https://schema.org',
+  const trail = withBreadcrumb(path, page(path).name)
+  const webPage = {
     '@type': 'WebPage',
     '@id': `${pageUrl}#webpage`,
     url: pageUrl,
     name,
     description,
     inLanguage: 'en-GB',
+    dateModified: page(path).lastModified,
     isPartOf: websiteReference,
     about: personReference,
+    ...trail.link,
+  }
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [webPage, ...trail.nodes],
   }
 }
 
@@ -199,9 +285,11 @@ export function getProjectJsonLd(project: Project): JsonLdObject {
     throw new Error('Project structured data requires a slug')
   }
 
-  const pageUrl = absoluteUrl(`/projects/${project.slug}`)
+  const path = `/projects/${project.slug}`
+  const pageUrl = absoluteUrl(path)
   const pageId = `${pageUrl}#webpage`
   const projectId = `${pageUrl}#software`
+  const trail = withBreadcrumb(path, project.title)
   const image = absoluteAssetUrl(shareImage(project)?.src)
   const awards = project.caseStudy?.awards?.map((award) => award.title) ?? []
   const story = project.caseStudy.story
@@ -227,6 +315,7 @@ export function getProjectJsonLd(project: Project): JsonLdObject {
         dateModified: project.lastModified,
         isPartOf: websiteReference,
         mainEntity: { '@id': projectId },
+        ...trail.link,
         ...(image
           ? {
               primaryImageOfPage: {
@@ -248,20 +337,23 @@ export function getProjectJsonLd(project: Project): JsonLdObject {
         // YYYY-MM or YYYY): the start of a build that ran over months.
         dateCreated: project.date,
         keywords,
-        author: personReference,
+        author,
         ...(contributors.length > 0 ? { contributor: contributors } : {}),
         mainEntityOfPage: { '@id': pageId },
         ...(image ? { image } : {}),
         ...(awards.length > 0 ? { award: awards } : {}),
       },
+      ...trail.nodes,
     ],
   }
 }
 
 export function getJournalEntryJsonLd(entry: JournalEntry): JsonLdObject {
-  const pageUrl = absoluteUrl(`/journal/${entry.slug}`)
+  const path = `/journal/${entry.slug}`
+  const pageUrl = absoluteUrl(path)
   const pageId = `${pageUrl}#webpage`
   const articleId = `${pageUrl}#article`
+  const trail = withBreadcrumb(path, entry.title)
   const description = entry.tagline ?? entry.body[0]
   const image = absoluteAssetUrl(entry.cardImage)
 
@@ -275,8 +367,11 @@ export function getJournalEntryJsonLd(entry: JournalEntry): JsonLdObject {
         name: entry.title,
         description,
         inLanguage: 'en-GB',
+        datePublished: entry.published,
+        dateModified: entry.lastModified,
         isPartOf: websiteReference,
         mainEntity: { '@id': articleId },
+        ...trail.link,
         ...(image
           ? {
               primaryImageOfPage: {
@@ -292,13 +387,15 @@ export function getJournalEntryJsonLd(entry: JournalEntry): JsonLdObject {
         url: pageUrl,
         headline: entry.title,
         description,
+        datePublished: entry.published,
         dateModified: entry.lastModified,
         ...(image ? { image } : {}),
-        author: personReference,
+        author,
         inLanguage: 'en-GB',
         isPartOf: { '@id': `${absoluteUrl('/journal')}#webpage` },
         mainEntityOfPage: { '@id': pageId },
       },
+      ...trail.nodes,
     ],
   }
 }

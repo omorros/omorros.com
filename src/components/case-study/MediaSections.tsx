@@ -1,74 +1,68 @@
-import { ZoomImage } from '@/components/site/ZoomImage'
-import type { Project } from '@/data/projects'
+import { PhotoRows, pairUp, type RowPhoto } from '@/components/site/PhotoRows'
+import { Column, SectionTitle, Wide } from '@/components/site/ui'
+import type { Img, Project } from '@/data/projects'
+import { imageDimensions } from '@/lib/image-dimensions'
 import { DemoVideo } from './DemoVideo'
-import { SectionHeading } from './SectionHeading'
+import { SECTION } from './StoryBody'
 import { VideoClip } from './VideoClip'
 
+const sized = (img: Img): RowPhoto => ({ ...img, ...imageDimensions(img.src) })
+
+// A screen capture wider than 16:10 takes the full row. At half width a
+// 1600 by 838 capture shrinks to a short strip whose text cannot be read,
+// and a white one reads as an empty tile.
+const WIDE_SCREEN = 16 / 10
+const wideScreen = (s: RowPhoto) => s.width / s.height > WIDE_SCREEN
+
+// A section whose heading sits in the text column and whose media runs the
+// 960px column under it.
+function MediaSection({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className={SECTION}>
+      <Column>
+        <SectionTitle>{title}</SectionTitle>
+      </Column>
+      <Wide className="mt-[.7em]">{children}</Wide>
+    </section>
+  )
+}
+
 // Below the body: the demo when it did not lead the page, then event photos,
-// then product screenshots in the gallery.
+// then product screens in the gallery. Three photos share one row; anything
+// else pairs up, each row at one height, except wide screens, which take a
+// row of their own. Every gallery image is a screen capture, so it is framed.
 export function MediaSections({ project }: { project: Project }) {
   const cs = project.caseStudy
   const hero = cs.thumbnail
-  const galleryScreens = cs.screenshots?.filter((s) => s.src !== hero?.src) ?? []
-  // Three photos go in a row of three; anything else pairs up.
-  const photoCols = cs.photos?.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2'
-  const photoSizes =
-    cs.photos?.length === 3
-      ? '(min-width: 672px) 198px, (min-width: 640px) calc(33vw - 27px), calc(100vw - 48px)'
-      : '(min-width: 672px) 304px, (min-width: 640px) calc(50vw - 32px), calc(100vw - 48px)'
+  const photos = (cs.photos ?? []).map(sized)
+  const galleryScreens = (cs.screenshots ?? [])
+    .filter((s) => s.src !== hero?.src)
+    .map((s) => ({ ...sized(s), screen: true }))
 
   return (
     <>
       {cs.youtubeId && hero && (
-        <section className="mt-14">
-          <SectionHeading>Demo</SectionHeading>
+        <MediaSection title="Demo">
           <DemoVideo project={project} />
-        </section>
+        </MediaSection>
       )}
 
       {cs.videoUrl && hero && (
-        <section className="mt-14">
-          <SectionHeading>Demo</SectionHeading>
-          <VideoClip src={cs.videoUrl} poster={cs.videoPoster} />
-        </section>
+        <MediaSection title="Demo">
+          <VideoClip project={project} />
+        </MediaSection>
       )}
 
-      {cs.photos && cs.photos.length > 0 && (
-        <section className="mt-14">
-          <SectionHeading>Photos</SectionHeading>
-          <div className={`grid grid-cols-1 ${photoCols} gap-4`}>
-            {cs.photos.map((photo) => (
-              <ZoomImage
-                key={photo.src}
-                src={photo.src}
-                alt={photo.alt}
-                sizes={photoSizes}
-                className="w-full h-auto block rounded-lg border border-border-soft"
-              />
-            ))}
-          </div>
-        </section>
+      {photos.length > 0 && (
+        <MediaSection title="Photos">
+          <PhotoRows rows={photos.length === 3 ? [photos] : pairUp(photos)} gap={32} />
+        </MediaSection>
       )}
 
       {galleryScreens.length > 0 && (
-        <section className="mt-14">
-          <SectionHeading>Gallery</SectionHeading>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {galleryScreens.map((screen) => (
-              <div
-                key={screen.src}
-                className="rounded-lg overflow-hidden border border-border-soft bg-background-soft"
-              >
-                <ZoomImage
-                  src={screen.src}
-                  alt={screen.alt}
-                  sizes="(min-width: 672px) 304px, (min-width: 640px) calc(50vw - 32px), calc(100vw - 48px)"
-                  className="w-full h-auto block"
-                />
-              </div>
-            ))}
-          </div>
-        </section>
+        <MediaSection title="Gallery">
+          <PhotoRows rows={pairUp(galleryScreens, wideScreen)} gap={32} />
+        </MediaSection>
       )}
     </>
   )

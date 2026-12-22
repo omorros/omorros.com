@@ -6,7 +6,7 @@ export default defineProject({
   tags: ['Jupyter Notebook', 'Python', 'TensorFlow', 'Deep Learning'],
   link: 'https://github.com/omorros/SnapShelf/tree/main/research/01-cnn-comparison',
   slug: 'deep-learning-cnn-comparison',
-  lastModified: '2026-12-13',
+  lastModified: '2026-12-20',
   category: 'personal',
   date: '2026-01',
   endDate: '2026-04',
@@ -16,14 +16,14 @@ export default defineProject({
       facts: [
         { label: 'Stack', value: 'Python, TensorFlow, Keras, scikit-learn, Google Colab' },
         { label: 'Dataset', value: '120,842 images, 14 classes' },
-        { label: 'Research', value: 'BSc dissertation, Anglia Ruskin' },
+        { label: 'Research', value: 'BSc dissertation' },
       ],
-      context: 'Bigger image models usually score higher, but they cost more to store and run, and on a phone that matters. This was the first of two experiments in my BSc dissertation at Anglia Ruskin, the research behind SnapShelf. Its job was to choose the classifier for the second, where a detector finds each item in a kitchen photo and the classifier names it.',
+      context: 'Bigger image models usually score higher, but they cost more to store and run, and on a phone that matters. This was the first of two experiments in my BSc dissertation, the research behind SnapShelf. Its job was to choose the classifier for the second, where a detector finds each item in a kitchen photo and the classifier names it.',
       flow: defineFlow({
         tones: {
-          images: { swatch: 'violet', label: 'Images' },
-          splits: { swatch: 'blue', label: 'Splits' },
-          scores: { swatch: 'amber', label: 'Test scores' },
+          images: { mark: 'dot' },
+          splits: { mark: 'dot' },
+          scores: { mark: 'dot' },
         },
         nodes: [
           { id: 'kaggle', label: 'Kaggle datasets', note: 'Three sources, merged', detail: 'fruit and vegetables', live: '163,316 images', tone: 'images', col: 0, row: 1, service: true },
@@ -44,6 +44,16 @@ export default defineProject({
           ['effnet', 'pick'],
           ['resnet', 'pick'],
         ],
+        // Three models in one row are too narrow on a phone to keep their
+        // names whole. The two baselines share a row, and EfficientNetB0 sits
+        // under the gap between them, where the line from Split comes down
+        // and the lines from the other two pass it on either side.
+        phone: {
+          custom: { col: 0, row: 3 },
+          resnet: { col: 1, row: 3 },
+          effnet: { col: 0.5, row: 4 },
+          pick: { col: 0, row: 5 },
+        },
         caption: 'Solid boxes are what I built. Dashed ones are the public datasets I started from.',
       }),
       decisions: [

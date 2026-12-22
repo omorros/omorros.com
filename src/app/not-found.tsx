@@ -1,33 +1,16 @@
-import Link from 'next/link'
-import { Container, Lead, Spacer, Title } from '@/components/site/ui'
+import { Contents } from '@/components/site/Contents'
+import { Column, PageTitle } from '@/components/site/ui'
 
+// A page that does not exist points to the ones that do, with the same
+// contents rows as Home.
 export default function NotFound() {
   return (
-    <main className="pb-32">
-      <Container>
-        <Spacer size="xl" />
-
-        <Title>404</Title>
-
-        <Spacer size="lg" />
-
-        <Lead>This page does not exist. These do:</Lead>
-
-        <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-lg">
-          <Link href="/" className="text-accent hover:underline">
-            Home
-          </Link>
-          <Link href="/projects" className="text-accent hover:underline">
-            Projects
-          </Link>
-          <Link href="/journal" className="text-accent hover:underline">
-            Journal
-          </Link>
-          <Link href="/work" className="text-accent hover:underline">
-            Work
-          </Link>
-        </div>
-      </Container>
+    <main>
+      <Column className="pt-16 sm:pt-[110px]">
+        <PageTitle>Nothing here</PageTitle>
+        <p className="mt-[.5em]">This page does not exist. These do:</p>
+        <Contents className="mt-[2em]" />
+      </Column>
     </main>
   )
 }

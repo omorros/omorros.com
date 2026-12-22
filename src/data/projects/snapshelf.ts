@@ -9,14 +9,14 @@ export default defineProject({
   tags: ['React Native', 'FastAPI', 'Python', 'Computer Vision'],
   link: 'https://github.com/omorros/SnapShelf',
   slug: 'snapshelf',
-  lastModified: '2026-12-13',
+  lastModified: '2026-12-20',
   category: 'personal',
   date: '2025-12',
   endDate: '2026-04',
   caseStudy: {
     dataset: { label: 'View the test set on Hugging Face', url: TEST_SET },
-    thumbnail: { src: '/images/snapshelf/cover.jpg', alt: 'SnapShelf, a food inventory app, showing the pantry list sorted by expiry' },
-    cardImage: { src: '/images/snapshelf/cover.jpg', alt: 'SnapShelf, a food inventory app, showing the pantry list sorted by expiry' },
+    thumbnail: { src: '/images/snapshelf/cover.jpg', alt: 'SnapShelf, a food inventory app, showing the pantry list sorted by expiry', screen: true },
+    cardImage: { src: '/images/snapshelf/cover.jpg', alt: 'SnapShelf, a food inventory app, showing the pantry list sorted by expiry', screen: true },
     screenshots: [
       { src: '/images/snapshelf/inventory.jpg', alt: 'SnapShelf inventory sorted by expiry, with expired and expiring-soon counts' },
       { src: '/images/snapshelf/scan.jpg', alt: 'A kitchen counter photo and the items SnapShelf detected in it, each waiting for confirmation' },
@@ -27,27 +27,27 @@ export default defineProject({
       insight: 'Choose the model in the kitchen, not in the lab.',
       facts: [
         { label: 'Stack', value: 'React Native, FastAPI, PostgreSQL, GPT-5.2, YOLOv8, TensorFlow' },
-        { label: 'Research', value: 'BSc dissertation, Anglia Ruskin' },
+        { label: 'Research', value: 'BSc dissertation' },
         { label: 'Training data', value: '120,842 images, three public datasets merged' },
         { label: 'Test set', value: '120 kitchen photos I took, on Hugging Face', url: TEST_SET },
       ],
-      context: 'A lot of food waste at home happens because people forget what they have, and inventory apps fail because typing everything in is too much work. SnapShelf swaps the typing for a photo, which only works if the app can read a real photo of real shopping. I started it as a personal project, then took the chance to research that question for my BSc dissertation at Anglia Ruskin. In the first experiment I trained three CNNs on 120,842 images, merged from three public datasets with the duplicates removed. In the second I compared whole pipelines on 120 kitchen photos I took myself. SnapShelf is built on the approach that won.',
+      context: 'A lot of food waste at home happens because people forget what they have, and inventory apps fail because typing everything in is too much work. SnapShelf swaps the typing for a photo, which only works if the app can read a real photo of real shopping. I started it as a personal project, then took the chance to research that question for my BSc dissertation. In the first experiment I trained three CNNs on 120,842 images, merged from three public datasets with the duplicates removed. In the second I compared whole pipelines on 120 kitchen photos I took myself. SnapShelf is built on the approach that won.',
       flow: defineFlow({
         modes: {
           photo: { label: 'Photo', note: 'Snap the shopping, and the vision model lists every item in it.' },
           barcode: { label: 'Barcode', note: 'Scan one product, and Open Food Facts names it.' },
         },
         tones: {
-          input: { swatch: 'grey' },
-          draft: { swatch: 'amber', label: 'Unconfirmed' },
-          confirmed: { swatch: 'green', label: 'Confirmed' },
+          input: { mark: 'dot' },
+          draft: { mark: 'dot' },
+          confirmed: { mark: 'dot' },
         },
         nodes: [
           { id: 'photo', label: 'Photo', note: 'Your shopping, in one picture', detail: 'Expo · sent at 1024\u00a0px', tone: 'input', col: 0, row: 0, modes: ['photo'] },
-          { id: 'barcode', label: 'Barcode', note: 'The phone reads it itself', detail: 'EAN and UPC', tone: 'input', col: 0, row: 2, modes: ['barcode'] },
+          { id: 'barcode', label: 'Barcode', note: 'The phone reads it itself', detail: 'EAN and UPC', tone: 'input', col: 0, row: 0, modes: ['barcode'] },
           { id: 'api', label: 'Backend', note: 'Asks the right service', detail: 'FastAPI', tone: 'input', col: 1, row: 1 },
           { id: 'vlm', label: 'GPT-5.2', note: 'Names each item and its amount', detail: 'OpenAI · JSON · the research pick', live: 'chicken breast · 500 g', tone: 'draft', col: 2, row: 0, service: true, modes: ['photo'] },
-          { id: 'off', label: 'Open Food Facts', note: 'Looks up the barcode', detail: 'one item · 100 g unless changed', tone: 'draft', col: 2, row: 2, service: true, modes: ['barcode'] },
+          { id: 'off', label: 'Open Food Facts', note: 'Looks up the barcode', detail: 'one item · 100 g unless changed', tone: 'draft', col: 2, row: 0, service: true, modes: ['barcode'] },
           { id: 'expiry', label: 'Expiry', note: 'Tidies each item, then dates it', detail: 'shelf\u2011life table', steps: ['category and unit fixed', 'expiry predicted'], live: 'Expires: 2026\u201111\u201101', tone: 'draft', col: 3, row: 1 },
           { id: 'review', label: 'Review', note: 'Nothing counts until you confirm', detail: 'drafts · one confirm route', steps: ['edit if wrong', 'confirm or skip'], live: 'Item added to inventory!', tone: 'confirmed', col: 4, row: 0 },
           { id: 'inventory', label: 'Inventory', note: 'What goes off first, on top', detail: 'PostgreSQL · confirmed only', live: '4 expiring soon', tone: 'confirmed', col: 4, row: 1 },
@@ -64,7 +64,7 @@ export default defineProject({
           ['review', 'inventory'],
           ['inventory', 'recipes'],
         ],
-        caption: 'Solid boxes are what I built. Dashed ones are outside services.',
+        phone: { review: { col: 0, row: 4 }, inventory: { col: 0, row: 5 }, recipes: { col: 0, row: 6 } },
       }),
       decisions: [
         {

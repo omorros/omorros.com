@@ -10,7 +10,7 @@
 export interface CountryVisit {
   name: string
   alpha2: string
-  // Free text shown under the country name: '2019, 2022' or '2023–now'.
+  // Free text shown under the country name: '2019, 2022' or 'since 2023'.
   years?: string
   // One line in Oriol's voice, shown in the popup.
   note?: string
@@ -27,7 +27,7 @@ export const countries: CountryVisit[] = [
   {
     name: 'United Kingdom',
     alpha2: 'GB',
-    years: '2023–now',
+    years: 'since 2023',
     note: 'Moved over in 2023 for university and basketball. Now London is home.',
   },
   { name: 'France', alpha2: 'FR' },

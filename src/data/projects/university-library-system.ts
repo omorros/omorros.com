@@ -6,7 +6,7 @@ export default defineProject({
   tags: ['Java', 'OOP', 'JUnit', 'File I/O'],
   link: 'https://github.com/omorros/UniversityLibrarySystem',
   slug: 'university-library-system',
-  lastModified: '2026-12-13',
+  lastModified: '2026-12-20',
   category: 'personal',
   date: '2025-11',
   endDate: '2025-12',
@@ -14,7 +14,7 @@ export default defineProject({
     reportUrl: '/reports/university-library-report.pdf',
     screenshots: [
       { src: '/images/university-library-system/class-diagram.jpg', alt: 'Final UML class diagram: LibrarySystem, the abstract User and Product classes with their subclasses, Loan and Policy' },
-      { src: '/images/university-library-system/test-folder.jpg', alt: 'The project in IntelliJ, with the seven JUnit test classes in their own test folder' },
+      { src: '/images/university-library-system/test-folder-crop.jpg', alt: 'The project in IntelliJ, with the seven JUnit test classes in their own test folder' },
       { src: '/images/university-library-system/limit-test-failing.jpg', alt: 'AdultBorrowLimitTest failing: ten borrows print as successful, but the adult holds 0 loans instead of 10' },
       { src: '/images/university-library-system/limit-test-passing.jpg', alt: 'AdultBorrowLimitTest passing after the fix: ten borrows succeed and the next five are refused at the limit' },
     ],
@@ -28,10 +28,10 @@ export default defineProject({
       context: 'Coursework for my object-oriented programming module: a console library where adults, students and children borrow books, CDs, DVDs and audiobooks under different limits and loan lengths. There is no database and no graphical interface, in line with the brief, so the work is in the design. The real question is where the rules live. Keep them at the front desk, in one controller that checks who is asking, and every new kind of user means editing it; give each kind of borrower its own class, and the desk never has to ask.',
       flow: defineFlow({
         tones: {
-          catalogue: { swatch: 'grey', label: 'Catalogue' },
-          request: { swatch: 'blue', label: 'Request' },
-          rules: { swatch: 'violet', label: 'Rules' },
-          loan: { swatch: 'green', label: 'Loan' },
+          catalogue: { mark: 'dot' },
+          request: { mark: 'dot' },
+          rules: { mark: 'dot' },
+          loan: { mark: 'dot' },
         },
         nodes: [
           { id: 'csv', label: 'CSV files', note: 'The catalogue, one file per media type', detail: 'books · cds · dvds · audiobooks', tone: 'catalogue', col: 0, row: 0 },
@@ -60,8 +60,8 @@ export default defineProject({
         },
         {
           title: 'The loan is made where the borrowing happens',
-          why: 'LibrarySystem used to create each loan. A JUnit test that had an adult borrow ten items then found them holding no loans at all, so the limit could never be reached. I moved loan creation into the user\'s own borrow method, which every borrow passes through, whoever starts it.',
-          tradeoff: 'Loans now live in two lists, the user\'s and the library\'s, and each borrow and return must update both.',
+          why: 'LibrarySystem used to create each loan. A JUnit test that had an adult borrow ten items then found them holding no loans at all, so the limit could never be reached. I moved loan creation into the user’s own borrow method, which every borrow passes through, whoever starts it.',
+          tradeoff: 'Loans now live in two lists, the user’s and the library’s, and each borrow and return must update both.',
         },
         {
           title: 'The catalogue lives in CSV files',

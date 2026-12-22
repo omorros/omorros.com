@@ -4,12 +4,23 @@ const CANONICAL_ORIGIN = 'https://www.omorros.com'
 // The top-level pages. Every other public page is found by following links
 // from these (see discoverPaths), so adding or removing a project or journal
 // entry needs no change here.
-const STATIC_PATHS = ['/', '/projects', '/work', '/open-source', '/journal', '/hackathons']
+const STATIC_PATHS = ['/', '/about', '/projects', '/work', '/open-source', '/journal', '/hackathons']
 const HIDDEN_PATHS = ['/journal/travel']
 // Pages that list items for search engines, and the links that count as items.
 const COLLECTIONS = { '/projects': /^\/projects\//, '/hackathons': /^\/projects\//, '/journal': /^\/journal\// }
+// Pages that sit inside a section and so carry a breadcrumb trail: the
+// section's index, then the page (see breadcrumb in src/lib/structured-data.ts).
+const BREADCRUMB_PARENTS = [
+  [/^\/projects\/[a-z0-9-]+$/, '/projects'],
+  [/^\/hackathons$/, '/projects'],
+  [/^\/open-source$/, '/work'],
+  [/^\/journal\/[a-z0-9-]+$/, '/journal'],
+]
 let EXPECTED_PATHS = []
 const collectionCounts = {}
+// Each sitemap entry's lastmod by path, so the dates in a page's structured
+// data can be checked against it.
+const sitemapDates = {}
 
 const CRAWLERS = {
   Googlebot:
@@ -23,7 +34,27 @@ const CRAWLERS = {
   'Claude-User': 'Claude-User/1.0; +https://www.anthropic.com/',
   PerplexityBot:
     'Mozilla/5.0 (compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)',
+  'OAI-SearchBot':
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36; compatible; OAI-SearchBot/1.4; +https://openai.com/searchbot',
+  'Perplexity-User':
+    'Mozilla/5.0 (compatible; Perplexity-User/1.0; +https://perplexity.ai/perplexity-user)',
 }
+
+// AI crawlers robots.txt must name in a group that allows the whole site
+// (src/lib/crawlers.ts has the full list and the source for each token).
+const NAMED_AI_CRAWLERS = [
+  'GPTBot',
+  'OAI-SearchBot',
+  'ChatGPT-User',
+  'ClaudeBot',
+  'Claude-SearchBot',
+  'Claude-User',
+  'PerplexityBot',
+  'Perplexity-User',
+  'Google-Extended',
+  'Applebot-Extended',
+  'CCBot',
+]
 
 const failures = []
 let checks = 0
@@ -206,6 +237,7 @@ async function auditSitemap() {
     if (url) {
       expect(!url.search, `${label}: loc must not contain a query`)
       foundPaths.push(url.pathname)
+      if (lastModified) sitemapDates[url.pathname] = lastModified
     }
   })
 
@@ -280,14 +312,31 @@ function auditJsonLd(path, documents) {
   if (pageNodes[0]) {
     expect(pageNodes[0].url === pageUrl, `${label}: wrong page URL`)
     expect(pageNodes[0]['@id'] === `${pageUrl}#webpage`, `${label}: unstable page @id`)
+    // The page's own date is the one the sitemap gives it, so the two never
+    // tell search engines different things.
+    expect(
+      pageNodes[0].dateModified === sitemapDates[path],
+      `${label}: dateModified (${pageNodes[0].dateModified}) differs from the sitemap (${sitemapDates[path]})`,
+    )
   }
 
-  if (path === '/') {
-    expect(nodesOfType(nodes, 'ProfilePage').length === 1, `${label}: missing ProfilePage`)
+  auditBreadcrumb(path, label, nodes, pageNodes[0])
+
+  // About is the profile page; Home is a page about the same person.
+  expect(
+    nodesOfType(nodes, 'ProfilePage').length === (path === '/about' ? 1 : 0),
+    `${label}: ProfilePage belongs on /about alone`,
+  )
+  if (path === '/about') {
     expect(
       pageNodes[0]?.mainEntity?.['@id'] === personId,
       `${label}: ProfilePage mainEntity must reference Person`,
     )
+    return
+  }
+  if (path === '/') {
+    expect(hasType(pageNodes[0], 'WebPage'), `${label}: Home must be a WebPage`)
+    expect(pageNodes[0]?.about?.['@id'] === personId, `${label}: Home must be about the Person`)
     return
   }
 
@@ -319,6 +368,7 @@ function auditJsonLd(path, documents) {
     if (software[0]) {
       expect(software[0].url === pageUrl, `${label}: wrong software URL`)
       expect(software[0].author?.['@id'] === personId, `${label}: wrong software author`)
+      expect(software[0].author?.name === 'Oriol Morros Vilaseca', `${label}: software author has no name`)
       expect(
         typeof software[0].codeRepository === 'string' &&
           software[0].codeRepository.startsWith('https://github.com/'),
@@ -334,11 +384,34 @@ function auditJsonLd(path, documents) {
     if (posts[0]) {
       expect(posts[0].url === pageUrl, `${label}: wrong BlogPosting URL`)
       expect(posts[0].author?.['@id'] === personId, `${label}: wrong BlogPosting author`)
+      expect(posts[0].author?.name === 'Oriol Morros Vilaseca', `${label}: BlogPosting author has no name`)
+      expect(posts[0].author?.url === canonicalUrl('/'), `${label}: BlogPosting author has no URL`)
     }
     return
   }
 
   expect(nodesOfType(nodes, 'WebPage').length === 1, `${label}: expected one WebPage`)
+}
+
+// A page inside a section has one two-step trail, its section's index then
+// itself, and the page node points at it. Every other page has none.
+function auditBreadcrumb(path, label, nodes, pageNode) {
+  const lists = nodesOfType(nodes, 'BreadcrumbList')
+  const parent = BREADCRUMB_PARENTS.find(([pattern]) => pattern.test(path))?.[1]
+  if (!parent) {
+    expect(lists.length === 0, `${label}: a top-level page must not have a breadcrumb`)
+    return
+  }
+  expect(lists.length === 1, `${label}: expected one BreadcrumbList`)
+  const list = lists[0]
+  if (!list) return
+  const items = Array.isArray(list.itemListElement) ? list.itemListElement : []
+  expect(items.length === 2, `${label}: breadcrumb must have two steps`)
+  expect(items.every((item, index) => item.position === index + 1), `${label}: breadcrumb positions are not contiguous`)
+  expect(items.every((item) => typeof item.name === 'string' && item.name.trim()), `${label}: breadcrumb step has no name`)
+  expect(items[0]?.item === canonicalUrl(parent), `${label}: breadcrumb must start at ${parent}`)
+  expect(items.at(-1)?.item === canonicalUrl(path), `${label}: breadcrumb must end at the page`)
+  expect(pageNode?.breadcrumb?.['@id'] === list['@id'], `${label}: page node does not point at its breadcrumb`)
 }
 
 function expectedOgType(path) {
@@ -523,9 +596,10 @@ function siteUrls(text) {
 }
 
 async function auditRobotsAndLlms() {
-  const [robotsResponse, llmsResponse] = await Promise.all([
+  const [robotsResponse, llmsResponse, llmsFullResponse] = await Promise.all([
     get(auditUrl('/robots.txt'), 'robots.txt', { accept: 'text/plain,*/*;q=0.8' }),
     get(auditUrl('/llms.txt'), 'llms.txt', { accept: 'text/plain,*/*;q=0.8' }),
+    get(auditUrl('/llms-full.txt'), 'llms-full.txt', { accept: 'text/plain,*/*;q=0.8' }),
   ])
 
   if (robotsResponse) {
@@ -536,6 +610,17 @@ async function auditRobotsAndLlms() {
     if (sitemap) expect(sitemap === canonicalUrl('/sitemap.xml'), 'robots.txt: wrong Sitemap URL')
     expect(/^\s*user-agent\s*:\s*\*\s*$/im.test(text), 'robots.txt: missing wildcard user-agent')
     expect(/^\s*allow\s*:\s*\/\s*$/im.test(text), 'robots.txt: missing Allow: /')
+    // Nothing is disallowed: the hidden page relies on its noindex tag, which
+    // a crawler only sees if it may fetch the page.
+    expect(!/^\s*disallow\s*:/im.test(text), 'robots.txt: must not disallow anything')
+    const groups = text.split(/\r?\n\s*\r?\n/).map((group) => ({
+      agents: [...group.matchAll(/^\s*user-agent\s*:\s*(\S+)\s*$/gim)].map((match) => match[1].toLowerCase()),
+      allowsAll: /^\s*allow\s*:\s*\/\s*$/im.test(group),
+    }))
+    for (const crawler of NAMED_AI_CRAWLERS) {
+      const group = groups.find((g) => g.agents.includes(crawler.toLowerCase()))
+      expect(group?.allowsAll, `robots.txt: ${crawler} is not named in a group that allows the whole site`)
+    }
     const hosts = [...text.matchAll(/^\s*host\s*:\s*(\S+)\s*$/gim)].map((match) => match[1])
     const host = one(hosts, 'robots.txt Host')
     if (host) expect(host === CANONICAL_ORIGIN, 'robots.txt: wrong Host URL')
@@ -544,6 +629,7 @@ async function auditRobotsAndLlms() {
 
   if (llmsResponse) {
     expect((llmsResponse.headers.get('content-type') || '').startsWith('text/plain'), 'llms.txt: not text/plain')
+    expect(/\bnoindex\b/.test(llmsResponse.headers.get('x-robots-tag') || ''), 'llms.txt: must be noindex')
     const text = await llmsResponse.text()
     expect(text.trim() !== '', 'llms.txt: empty')
     const urls = siteUrls(text)
@@ -567,6 +653,26 @@ async function auditRobotsAndLlms() {
         `llms.txt: ${line} must contain only Markdown link entries`,
       )
     })
+    expect(text.includes(`](${canonicalUrl('/llms-full.txt')})`), 'llms.txt: does not link to llms-full.txt')
+  }
+
+  // The full text: plain text kept out of search results, holding every
+  // project and journal page the crawl found, with the site's own rules.
+  if (llmsFullResponse) {
+    const label = 'llms-full.txt'
+    expect((llmsFullResponse.headers.get('content-type') || '').startsWith('text/plain'), `${label}: not text/plain`)
+    expect(/\bnoindex\b/.test(llmsFullResponse.headers.get('x-robots-tag') || ''), `${label}: must be noindex`)
+    const text = await llmsFullResponse.text()
+    expect(text.split(/\r?\n/).find((line) => line.trim())?.startsWith('# '), `${label}: missing H1`)
+    const urls = siteUrls(text)
+    urls.forEach((url) => productionUrl(url, `${label} internal URL`))
+    expect(!/https:\/\/omorros\.com(?:[\/#"']|$)/i.test(text), `${label}: uses apex host`)
+    expect(!/\]\(\//.test(text), `${label}: a link is left as a bare path`)
+    expect(!/[\u2013\u2014\u00b7]/.test(text), `${label}: prints an en dash, an em dash or a middle dot`)
+    const linked = new Set(urls.map((url) => new URL(url).pathname))
+    for (const path of EXPECTED_PATHS.filter((p) => /^\/(projects|journal)\/./.test(p))) {
+      expect(linked.has(path), `${label}: missing ${canonicalUrl(path)}`)
+    }
   }
 }
 
