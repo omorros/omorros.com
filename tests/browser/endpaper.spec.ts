@@ -21,12 +21,14 @@ function colourShares(page: Page) {
     const near = (i: number, [r, g, b]: number[]) => Math.abs(data[i] - r) + Math.abs(data[i + 1] - g) + Math.abs(data[i + 2] - b) < 40
     let red = 0
     let paper = 0
+    let ink = 0
     for (let i = 0; i < data.length; i += 4) {
       if (near(i, [164, 38, 44])) red++
       if (near(i, [239, 231, 214])) paper++
+      if (near(i, [30, 33, 46])) ink++
     }
     const n = data.length / 4
-    return { red: red / n, paper: paper / n }
+    return { red: red / n, paper: paper / n, ink: ink / n }
   })
 }
 
@@ -81,13 +83,23 @@ test('it is painted a screen before it is reached, in red and paper, and stays s
   const first = await colourShares(page)
   expect(first.red).toBeGreaterThan(0.1)
   expect(first.paper).toBeGreaterThan(0.1)
+  expect(first.ink).toBeLessThan(first.paper)
   await page.waitForTimeout(800)
   expect(await colourShares(page)).toEqual(first)
 })
 
-test('in dark mode the paper is dimmed a little, not inverted', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'dark' })
-  await page.goto('/')
+test('in dark mode it is the night paper, ink with cream veins, and changing mode fades between the two', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' })
+  await page.goto('/open-source')
   expect(await page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(true)
-  expect(await band(page).evaluate((el) => getComputedStyle(el).filter)).toBe('brightness(0.8)')
+  await expect(band(page)).toHaveAttribute('data-state', 'drawn')
+  expect(await band(page).evaluate((el) => getComputedStyle(el).filter)).toBe('none')
+  const night = await colourShares(page)
+  expect(night.ink).toBeGreaterThan(0.1)
+  expect(night.red).toBeGreaterThan(0.1)
+  await page.getByRole('button', { name: 'Light mode' }).click()
+  await expect.poll(async () => (await colourShares(page)).paper, { timeout: 2000 }).toBeGreaterThan(0.1)
+  expect((await colourShares(page)).ink).toBeLessThan(night.ink)
+  // The copy of the old paper it faded from is gone.
+  await expect.poll(() => band(page).locator('canvas').count()).toBe(1)
 })

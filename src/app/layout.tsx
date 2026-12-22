@@ -6,6 +6,7 @@ import './globals.css'
 import { siteConfig } from '@/lib/constants'
 import { getSiteJsonLd } from '@/lib/structured-data'
 import { themeScript } from '@/lib/theme'
+import { introScript } from '@/lib/marble/intro'
 import { JsonLd } from '@/components/site/JsonLd'
 import { RunningHead } from '@/components/site/RunningHead'
 import { Footer } from '@/components/site/Footer'
@@ -45,6 +46,7 @@ export default function RootLayout({
     <html lang="en-GB" className={garamond.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: introScript }} />
         <link rel="describedby" href={`${siteConfig.url}/llms.txt`} />
       </head>
       <body className="flex min-h-svh flex-col bg-bg font-serif text-body leading-[1.45] text-ink antialiased [&>main]:flex-1">

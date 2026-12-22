@@ -22,6 +22,13 @@ export const PALETTE = [
   [112, 26, 32], // deep red
 ] as const
 
+// Four colours in that order: paper, then the inks a drop can be.
+export type Palette = readonly (readonly [number, number, number])[]
+
+// The night paper, for dark mode: the same four colours with paper and ink
+// swapped, so the ground is the ink and the cream runs through it as veins.
+export const NIGHT: Palette = [PALETTE[2], PALETTE[1], PALETTE[0], PALETTE[3]]
+
 // A drop of colour `colour` (an index into PALETTE), radius r, at x, y.
 export const drop = (x: number, y: number, r: number, colour: number): Op => [DROP, x, y, r, 0, 0, 0, colour]
 
@@ -111,4 +118,12 @@ export function bandSheet(cssWidth: number, cssHeight: number): Sheet {
   const vortices: Sheet['vortices'] = []
   for (let x = 700, turn = 2; x < width; x += 1300, turn = -turn) vortices.push([x, height * 0.5, turn, 120])
   return { seed: 11, width, height, margin: 220, vortices }
+}
+
+// The part of a band sheet a band this many CSS pixels wide and tall shows:
+// its middle, at the fixed scale, so a wider window shows more paper, not
+// bigger paper. x, y, width, height, in sheet units.
+export function bandView(sheet: Sheet, cssWidth: number, cssHeight: number) {
+  const w = cssWidth / BAND_SCALE
+  return [(sheet.width - w) / 2, 0, w, cssHeight / BAND_SCALE] as const
 }

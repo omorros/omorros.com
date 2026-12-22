@@ -1,19 +1,23 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { BAND_SCALE, bandSheet, bouquet, type Op, type Sheet } from '@/lib/marble/ops'
-import { createMarble, type Marble, type View } from '@/lib/marble/render'
+import { NIGHT, PALETTE, bandSheet, bandView, bouquet, type Op, type Sheet } from '@/lib/marble/ops'
+import { createMarble, density, type Marble } from '@/lib/marble/render'
 
-// Painting cost is pixels times operations; past this the band paints at a
-// lower pixel density rather than stall a slow graphics chip.
-const BUDGET = 1.2e9
+// The fade between the two papers when the mode changes, as long as the
+// page's own (ThemeToggle.tsx).
+const FADE_MS = 150
+
+const dark = () => document.documentElement.classList.contains('dark')
 
 // The back endpaper: a band of marbled paper under the footer on every page,
 // the way a book closes on the paper inside its back cover. The browser
 // marbles it (lib/marble) once, as the band nears the screen, and it stays
 // still. 112 pixels tall (80 on a phone) in a full-height window, it gives up
-// height in a shorter one, so Home still fits. Decoration only, so it is hidden from screen readers. Without
-// WebGL2 there is no band.
+// height in a shorter one, so Home still fits. In dark mode it is the night
+// paper, the same colours with paper and ink swapped, and changing mode fades
+// from one paper to the other. Decoration only, so it is hidden from screen
+// readers. Without WebGL2 there is no band.
 export function Endpaper() {
   const box = useRef<HTMLDivElement>(null)
 
@@ -26,7 +30,7 @@ export function Endpaper() {
     let marble: Marble | null = null
     let sheet: Sheet | null = null
     let ops: Op[] = []
-    let view: View = [0, 0, 1, 1]
+    let night = dark()
     let near = false
     let last = ''
     const state = (s: 'waiting' | 'drawn' | 'off') => (el.dataset.state = s)
@@ -40,17 +44,13 @@ export function Endpaper() {
       if (!sheet || next.width !== sheet.width || next.height !== sheet.height) {
         sheet = next
         ops = bouquet(sheet)
-        if (marble ? !marble.load(ops) : !(marble = createMarble(cv, ops))) return false
+        if (marble ? !marble.load(ops) : !(marble = createMarble(cv, ops, night ? NIGHT : PALETTE))) return false
       }
-      const density = Math.min(2, devicePixelRatio || 1, Math.sqrt(BUDGET / (width * height * ops.length)))
-      cv.width = Math.round(width * density)
-      cv.height = Math.round(height * density)
-      // The band shows the middle of its sheet at a fixed scale, so a wider
-      // window shows more paper, not bigger paper.
-      const w = width / BAND_SCALE
-      view = [(sheet.width - w) / 2, 0, w, height / BAND_SCALE]
+      const d = density(width, height, ops.length)
+      cv.width = Math.round(width * d)
+      cv.height = Math.round(height * d)
       // On a screen of one pixel per point, average four samples a pixel.
-      marble!.draw(view, density < 1.5 ? 2 : 1)
+      marble!.draw(bandView(sheet, width, height), d < 1.5 ? 2 : 1)
       last = `${width}x${height}`
       state('drawn')
       return true
@@ -79,12 +79,34 @@ export function Endpaper() {
     })
     resized.observe(el)
 
+    // A change of mode repaints the band in the other paper, under a copy of
+    // the old one that fades out with the page's colours.
+    const mode = new MutationObserver(() => {
+      if (dark() === night) return
+      night = dark()
+      if (!marble || el.dataset.state !== 'drawn') return
+      const old = document.createElement('canvas')
+      old.width = cv.width
+      old.height = cv.height
+      old.getContext('2d')!.drawImage(cv, 0, 0)
+      old.className = 'absolute inset-0 h-full w-full transition-opacity ease-in-out motion-reduce:transition-none'
+      old.style.transitionDuration = `${FADE_MS}ms`
+      el.appendChild(old)
+      marble.colours(night ? NIGHT : PALETTE)
+      last = ''
+      if (!paint()) state('off')
+      requestAnimationFrame(() => (old.style.opacity = '0'))
+      window.setTimeout(() => old.remove(), FADE_MS + 100)
+    })
+    mode.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+
     const lost = () => state('off')
     cv.addEventListener('webglcontextlost', lost)
 
     return () => {
       seen.disconnect()
       resized.disconnect()
+      mode.disconnect()
       cv.removeEventListener('webglcontextlost', lost)
       marble?.dispose()
       cv.remove()
@@ -96,7 +118,7 @@ export function Endpaper() {
       ref={box}
       aria-hidden="true"
       data-endpaper=""
-      className="h-[clamp(48px,calc(12.5svh_-_21.5px),80px)] shrink-0 bg-[rgb(239_231_214)] data-[state=off]:hidden dark:brightness-[.8] sm:h-[clamp(56px,calc(28svh_-_112px),112px)]"
+      className="relative h-[clamp(48px,calc(12.5svh_-_21.5px),80px)] shrink-0 bg-[rgb(239_231_214)] data-[state=off]:hidden dark:bg-[rgb(30_33_46)] sm:h-[clamp(56px,calc(28svh_-_112px),112px)]"
     />
   )
 }

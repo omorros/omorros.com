@@ -2,6 +2,7 @@ import { siteConfig } from '@/lib/constants'
 import { createPageMetadata } from '@/lib/metadata'
 import { getHomeJsonLd } from '@/lib/structured-data'
 import { Contents } from '@/components/site/Contents'
+import { Intro } from '@/components/site/Intro'
 import { JsonLd } from '@/components/site/JsonLd'
 import { A, PageTitle } from '@/components/site/ui'
 
@@ -27,6 +28,7 @@ export default function Page() {
   return (
     <main className="flex flex-col">
       <JsonLd data={homeJsonLd} />
+      <Intro />
       <div className="min-h-6 flex-1 sm:flex-[6]" />
       <div className="mx-auto w-[min(540px,calc(100%_-_48px))]">
         <PageTitle className="text-center">Hola!</PageTitle>

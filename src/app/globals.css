@@ -88,6 +88,22 @@ a { color: inherit; text-decoration: none; }
   }
 }
 
+/* The landing on Home (Intro.tsx): while <html> has data-intro, the page sits
+   under a sheet of its own colour, which the landing lifts as its ink lands,
+   and the endpaper waits for the ink to become it. Clicks go through. */
+html[data-intro] body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgb(var(--bg));
+  opacity: var(--intro-cover, 1);
+  pointer-events: none;
+}
+html[data-intro] [data-endpaper] {
+  visibility: hidden;
+}
+
 /* The footer's mode switch draws the mode the page is in. Both drawings
    are in the page and the class on <html> picks one, so the right one shows
    on the first paint with no script and nothing to hydrate. */

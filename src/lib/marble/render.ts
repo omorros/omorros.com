@@ -1,4 +1,4 @@
-import { COMB, DROP, PALETTE, VORTEX, WAVE, type Op } from './ops'
+import { COMB, DROP, PALETTE, VORTEX, WAVE, type Op, type Palette } from './ops'
 
 // Paints a marbled sheet (ops.ts) into a canvas with WebGL2. Every pixel
 // undoes the operations, last first: inside a drop it takes the drop's
@@ -13,7 +13,19 @@ export type Marble = {
   load(ops: Op[]): boolean
   // The finished sheet, with samples x samples points averaged per pixel.
   draw(view: View, samples?: number): void
+  // Takes other colours for the next draw.
+  colours(palette: Palette): void
   dispose(): void
+}
+
+// Painting cost is pixels times operations; past this budget a sheet paints
+// at a lower pixel density rather than stall a slow graphics chip.
+const BUDGET = 1.2e9
+
+// The pixel density to paint a sheet of `count` operations at, in a canvas of
+// this many CSS pixels.
+export function density(cssWidth: number, cssHeight: number, count: number) {
+  return Math.min(2, devicePixelRatio || 1, Math.sqrt(BUDGET / (cssWidth * cssHeight * count)))
 }
 
 const VERTEX = `#version 300 es
@@ -79,7 +91,7 @@ void main() {
   colour = vec4(sum / float(samples * samples) / 255., 1.);
 }`
 
-export function createMarble(canvas: HTMLCanvasElement, initial: Op[]): Marble | null {
+export function createMarble(canvas: HTMLCanvasElement, initial: Op[], palette: Palette = PALETTE): Marble | null {
   const gl = canvas.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false, alpha: false })
   if (!gl) return null
 
@@ -104,7 +116,8 @@ export function createMarble(canvas: HTMLCanvasElement, initial: Op[]): Marble |
 
   const u = (name: string) => gl.getUniformLocation(program, name)
   gl.uniform1i(u('ops'), 0)
-  gl.uniform3fv(u('palette'), new Float32Array(PALETTE.flat()))
+  const colours = (p: Palette) => gl.uniform3fv(u('palette'), new Float32Array(p.flat()))
+  colours(palette)
 
   // The operations as a float texture two rows high: [kind, x, y, a] on the
   // first, [b, c, d, e] on the second.
@@ -139,6 +152,7 @@ export function createMarble(canvas: HTMLCanvasElement, initial: Op[]): Marble |
   return {
     load,
     draw,
+    colours,
     dispose() {
       gl.getExtension('WEBGL_lose_context')?.loseContext()
     },
