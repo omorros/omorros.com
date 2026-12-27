@@ -57,7 +57,7 @@ test.describe('the case study header', () => {
     expect(lines).toBeLessThanOrEqual(3)
     const under = page.locator('main header > div > p')
     await expect(under).toHaveText([
-      'Menci\u00f3 4 in the 3rd and 4th ESO category on 28 May 2021, shared with Alejandro Nu\u00f1ez Navarro, \u201cfor combining statistics, Big Data, artificial intelligence and programming with sport\u201d.',
+      'Menci\u00f3 4 in the 3rd and 4th ESO category on 28 May 2021, \u201cfor combining statistics, Big Data, artificial intelligence and programming with sport\u201d.',
       'Young Photonics Congress, ICFO: Took part with BK\u2011Shoot on 12 April 2021 and received the congress diploma.',
     ])
     // innerText, because Playwright trims the text it looks for, and ' - '
@@ -105,8 +105,8 @@ test.describe('the case study body', () => {
     const story = bySlug('truevoice').caseStudy.story
     const expected = [
       'Why it matters',
+      'What it looks like',
       'How it works',
-      'Decisions we made',
       story.moment!.title,
       ...(story.limits ? ['What it isn’t'] : []),
     ]
@@ -204,26 +204,24 @@ test.describe('the case study body', () => {
     await page.close()
   })
 
-  test("OffBabel's wide screenshots each take the full width of the gallery", async ({ page }) => {
-    await page.goto('/projects/offbabel')
+  test("Echo's two gallery screenshots share a row at one height", async ({ page }) => {
+    await page.goto('/projects/echo')
     const gallery = page.locator('main section').filter({ has: page.getByRole('heading', { level: 2, name: 'Gallery' }) })
     const shots = gallery.locator('figure img')
-    await expect(shots).toHaveCount(4)
-    const column = (await gallery.locator('figure').first().locator('xpath=../..').boundingBox())!
-    for (const img of await shots.all()) {
-      const b = (await img.boundingBox())!
-      expect(Math.abs(b.width - column.width), 'full width').toBeLessThanOrEqual(1)
-    }
+    await expect(shots).toHaveCount(2)
+    const [a, b] = [(await shots.nth(0).boundingBox())!, (await shots.nth(1).boundingBox())!]
+    expect(Math.abs(a.y - b.y), 'same row').toBeLessThanOrEqual(1)
+    expect(Math.abs(a.height - b.height), 'same height').toBeLessThanOrEqual(1)
   })
 
   test('a gallery photo opens from the keyboard, closes on Escape and gives focus back', async ({ page }) => {
-    await page.goto('/projects/offbabel')
-    const photo = page.getByRole('button', { name: /^Enlarge photo: OffBabel home screen/ })
+    await page.goto('/projects/echo')
+    const photo = page.getByRole('button', { name: /^Enlarge photo: The Echo dashboard/ })
     // Tab reaches it: it is a real button.
     await photo.focus()
     await expect(photo).toBeFocused()
     await page.keyboard.press('Enter')
-    const dialog = page.getByRole('dialog', { name: /^OffBabel home screen/ })
+    const dialog = page.getByRole('dialog', { name: /^The Echo dashboard/ })
     await expect(dialog).toBeVisible()
     await expect(dialog).toHaveAttribute('aria-modal', 'true')
     const close = dialog.getByRole('button', { name: 'Close', exact: true })

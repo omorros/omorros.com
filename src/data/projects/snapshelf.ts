@@ -5,11 +5,11 @@ const TEST_SET = 'https://huggingface.co/datasets/omorros/kitchen-fruit-vegetabl
 
 export default defineProject({
   title: 'SnapShelf',
-  description: 'A kitchen inventory app that reads a photo of your shopping, built on my dissertation research into which vision model does that best.',
+  description: 'A kitchen inventory app that reads a photo of your shopping, tracks what’s about to go off and suggests what to cook with it.',
   tags: ['React Native', 'FastAPI', 'Python', 'Computer Vision'],
   link: 'https://github.com/omorros/SnapShelf',
   slug: 'snapshelf',
-  lastModified: '2026-12-20',
+  lastModified: '2026-12-25',
   category: 'personal',
   date: '2025-12',
   endDate: '2026-04',
@@ -17,12 +17,6 @@ export default defineProject({
     dataset: { label: 'View the test set on Hugging Face', url: TEST_SET },
     thumbnail: { src: '/images/snapshelf/cover.jpg', alt: 'SnapShelf, a food inventory app, showing the pantry list sorted by expiry', screen: true },
     cardImage: { src: '/images/snapshelf/cover.jpg', alt: 'SnapShelf, a food inventory app, showing the pantry list sorted by expiry', screen: true },
-    screenshots: [
-      { src: '/images/snapshelf/inventory.jpg', alt: 'SnapShelf inventory sorted by expiry, with expired and expiring-soon counts' },
-      { src: '/images/snapshelf/scan.jpg', alt: 'A kitchen counter photo and the items SnapShelf detected in it, each waiting for confirmation' },
-      { src: '/images/snapshelf/recipes.jpg', alt: 'Recipe ideas that use the chicken, spinach and tomatoes expiring in the next three days' },
-      { src: '/images/snapshelf/recipe-detail.jpg', alt: 'A suggested recipe with each ingredient flagged by how many days it has left' },
-    ],
     story: {
       insight: 'Choose the model in the kitchen, not in the lab.',
       facts: [
@@ -31,11 +25,47 @@ export default defineProject({
         { label: 'Training data', value: '120,842 images, three public datasets merged' },
         { label: 'Test set', value: '120 kitchen photos I took, on Hugging Face', url: TEST_SET },
       ],
-      context: 'A lot of food waste at home happens because people forget what they have, and inventory apps fail because typing everything in is too much work. SnapShelf swaps the typing for a photo, which only works if the app can read a real photo of real shopping. I started it as a personal project, then took the chance to research that question for my BSc dissertation. In the first experiment I trained three CNNs on 120,842 images, merged from three public datasets with the duplicates removed. In the second I compared whole pipelines on 120 kitchen photos I took myself. SnapShelf is built on the approach that won.',
+      context: 'It’s easy to forget what’s in the fridge until it has gone off. Inventory apps could help, but typing every item in is too much work. SnapShelf takes a photo of the shopping, lists what’s in it and gives each item an expiry date. I started it as a personal project, then ran two experiments to find out which kind of model reads that photo best.',
+      walkthrough: {
+        name: 'SnapShelf',
+        bare: true,
+        note: 'The photo is one of my test photos. The model replies and the pantry are sample data.',
+        steps: [
+          {
+            title: 'Take a photo of the shopping',
+            text: 'A vision model lists what’s in the photo and the app gives each item an expiry date.',
+            image: { src: '/images/snapshelf/walk-scan.jpg', alt: 'A photo of a red pepper, an apple, a tomato, a cucumber and a carrot beside the app’s review list with the same five items, each with an expiry date' },
+            points: [
+              { text: 'Five items in the photo', at: [22, 29.3] },
+              { text: 'Each one named, with an amount and a date', at: [42.8, 36.5] },
+              { text: 'Nothing is saved until you confirm it', at: [71.7, 76.5] },
+            ],
+          },
+          {
+            title: 'See what goes off first',
+            text: 'The pantry is sorted by expiry date, so the food to use first is on top.',
+            image: { src: '/images/snapshelf/walk-inventory.jpg', alt: 'The pantry list with chicken, spinach and yogurt expiring in two or three days on top and the five items from the photo under them' },
+            points: [
+              { text: 'Three items to use within three days', at: [22.8, 22.6] },
+              { text: 'The five from the photo', at: [53.4, 38] },
+            ],
+          },
+          {
+            title: 'Cook what’s about to go off',
+            text: 'An LLM suggests recipes built around the food that expires first.',
+            image: { src: '/images/snapshelf/walk-recipes.jpg', alt: 'Three recipe ideas beside a chicken traybake recipe whose chicken and spinach are marked as expiring in two days' },
+            points: [
+              { text: 'Why it suggests this one', at: [22.8, 58.4] },
+              { text: 'Days left on each ingredient', at: [77.2, 49.7] },
+              { text: 'The pepper, tomato and carrot from the photo', at: [77.2, 58.8] },
+            ],
+          },
+        ],
+      },
       flow: defineFlow({
         modes: {
-          photo: { label: 'Photo', note: 'Snap the shopping, and the vision model lists every item in it.' },
-          barcode: { label: 'Barcode', note: 'Scan one product, and Open Food Facts names it.' },
+          photo: { label: 'Photo', note: 'One photo of the shopping, and a vision model lists what’s in it.' },
+          barcode: { label: 'Barcode', note: 'Scan one product and Open Food Facts names it.' },
         },
         tones: {
           input: { mark: 'dot' },
@@ -43,15 +73,15 @@ export default defineProject({
           confirmed: { mark: 'dot' },
         },
         nodes: [
-          { id: 'photo', label: 'Photo', note: 'Your shopping, in one picture', detail: 'Expo · sent at 1024\u00a0px', tone: 'input', col: 0, row: 0, modes: ['photo'] },
-          { id: 'barcode', label: 'Barcode', note: 'The phone reads it itself', detail: 'EAN and UPC', tone: 'input', col: 0, row: 0, modes: ['barcode'] },
-          { id: 'api', label: 'Backend', note: 'Asks the right service', detail: 'FastAPI', tone: 'input', col: 1, row: 1 },
-          { id: 'vlm', label: 'GPT-5.2', note: 'Names each item and its amount', detail: 'OpenAI · JSON · the research pick', live: 'chicken breast · 500 g', tone: 'draft', col: 2, row: 0, service: true, modes: ['photo'] },
-          { id: 'off', label: 'Open Food Facts', note: 'Looks up the barcode', detail: 'one item · 100 g unless changed', tone: 'draft', col: 2, row: 0, service: true, modes: ['barcode'] },
-          { id: 'expiry', label: 'Expiry', note: 'Tidies each item, then dates it', detail: 'shelf\u2011life table', steps: ['category and unit fixed', 'expiry predicted'], live: 'Expires: 2026\u201111\u201101', tone: 'draft', col: 3, row: 1 },
-          { id: 'review', label: 'Review', note: 'Nothing counts until you confirm', detail: 'drafts · one confirm route', steps: ['edit if wrong', 'confirm or skip'], live: 'Item added to inventory!', tone: 'confirmed', col: 4, row: 0 },
-          { id: 'inventory', label: 'Inventory', note: 'What goes off first, on top', detail: 'PostgreSQL · confirmed only', live: '4 expiring soon', tone: 'confirmed', col: 4, row: 1 },
-          { id: 'recipes', label: 'Recipe ideas', note: 'Built around what expires first', detail: 'OpenAI · gpt\u20114o\u2011mini', live: 'Uses 3 items expiring in the next 3 days', tone: 'confirmed', col: 4, row: 2 },
+          { id: 'photo', label: 'Photo', note: 'The shopping in one picture', detail: 'Expo, shrunk to 1024\u00a0px', say: 'You take one photo of the shopping.', tone: 'input', col: 0, row: 0, modes: ['photo'] },
+          { id: 'barcode', label: 'Barcode', note: 'The phone’s camera reads it', detail: 'EAN and UPC', say: 'The phone’s camera reads a barcode.', tone: 'input', col: 0, row: 0, modes: ['barcode'] },
+          { id: 'api', label: 'Backend', note: 'FastAPI asks the right service', detail: 'FastAPI', say: 'The backend asks the right service.', tone: 'input', col: 1, row: 1 },
+          { id: 'vlm', label: 'GPT-5.2', note: 'Names each item and its amount', detail: 'OpenAI, JSON reply', live: 'red bell pepper', say: 'GPT-5.2 names each item in the photo and its amount.', tone: 'draft', col: 2, row: 0, service: true, modes: ['photo'] },
+          { id: 'off', label: 'Open Food Facts', note: 'Looks up the barcode', detail: 'one item, 100 g unless changed', say: 'Open Food Facts looks the product up.', tone: 'draft', col: 2, row: 0, service: true, modes: ['barcode'] },
+          { id: 'expiry', label: 'Expiry', note: 'A date from a shelf\u2011life table', detail: 'by category and storage', steps: ['category and unit tidied', 'expiry predicted'], live: 'Expires: 2027\u201101\u201101', say: 'Each item gets an expiry date from a shelf-life table.', tone: 'draft', col: 3, row: 1 },
+          { id: 'review', label: 'Review', note: 'Drafts until you confirm them', detail: 'one confirm route', steps: ['edit if wrong', 'confirm or skip'], live: '5 item(s) added to inventory!', say: 'Everything stays a draft until you confirm it.', tone: 'confirmed', col: 4, row: 0, focal: true },
+          { id: 'inventory', label: 'Inventory', note: 'What goes off first on top', detail: 'PostgreSQL, confirmed items only', live: '3 expiring soon', say: 'Confirmed items go into the inventory, sorted by expiry.', tone: 'confirmed', col: 4, row: 1 },
+          { id: 'recipes', label: 'Recipe ideas', note: 'GPT\u20114o mini cooks with what expires first', detail: 'OpenAI, gpt\u20114o\u2011mini', live: 'Uses chicken and spinach expiring in 2 days', say: 'GPT-4o mini suggests recipes that use what expires first.', tone: 'confirmed', col: 4, row: 2 },
         ],
         edges: [
           ['photo', 'api'],
@@ -66,23 +96,8 @@ export default defineProject({
         ],
         phone: { review: { col: 0, row: 4 }, inventory: { col: 0, row: 5 }, recipes: { col: 0, row: 6 } },
       }),
-      decisions: [
-        {
-          title: 'Test the approaches before building on one',
-          why: 'The plan was one custom CNN. Vision-language models improved so fast while I read the literature that the better question became which approach to build on at all. So I compared three pipelines on 120 photos I took and labelled in a real home: GPT-5.2, a YOLOv8 detector trained on 14 kinds of produce, and YOLO finding each item with a CNN naming it: EfficientNetB0, the best of the three CNNs from the first experiment. Each photo was also blurred, noised and JPEG-damaged.',
-          tradeoff: 'A small test: 120 photos from one home and one phone, all taken and labelled by me. My YOLO baseline was also undertrained, so its score sits below what YOLOv8 usually reaches.',
-        },
-        {
-          title: 'Accuracy over speed and offline use',
-          why: 'GPT-5.2 came first on clean, blurred, noisy and compressed photos. On clean ones it scored F1 0.900, against 0.603 for YOLO and 0.547 for YOLO with the CNN, and damage cost it at most 0.034, against 0.350 for YOLO. Gemini 3.1 Pro scored 0.004 higher but was 2.4 times slower and 2.7 times dearer, so SnapShelf runs GPT-5.2.',
-          tradeoff: 'In the tests a photo took 2.3 to 10.7 seconds and about $0.004, and it needs a network; YOLO was 10 to 50 times faster and runs offline. The scores also cover only 14 kinds of produce, while the app asks about any food.',
-        },
-        {
-          title: 'Nothing counts until you confirm it',
-          why: 'Even the winner miscounts: all 126 of its false positives on clean photos were grapes, counted one by one where my labels counted the bunch. So whatever a photo or a barcode returns lands in a review list as a draft, and the only way into the inventory is a confirm step that needs every field filled in.',
-          tradeoff: 'Every scan ends with a review, a little of the typing the app exists to remove. Add All confirms a whole photo in one tap.',
-        },
-      ],
+      technical:
+        'My first plan was to train my own classifier. EfficientNetB0 scored 99.75% on 18,141 test images from public datasets, so I tested it on real photos. I took 120 in a real kitchen and compared three approaches. A YOLOv8 detector with that classifier naming each item scored F1 0.547, the detector alone 0.603 and a vision-language model 0.900. All of that model’s false positives were grapes, counted one by one where my labels count the bunch. So the app sends the photo to that model and keeps its answer as drafts until the user confirms them.',
     },
     tables: [
       {

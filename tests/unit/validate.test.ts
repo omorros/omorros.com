@@ -254,3 +254,15 @@ describe('projects', () => {
     assert.deepEqual(projectProblems({ featured: withSixth(clip) }, withSixth(clip)), [])
   })
 })
+
+test('a story in the newer format', () => {
+  const base = { flow: flow([box('a', 0, 0), box('b', 1, 0)], [['a', 'b']]), facts: [] }
+  const screen = (points = 1) => ({ title: 't', text: 'x', image: { src: '/a.jpg', alt: 'a' }, points: Array.from({ length: points }, () => ({ text: 'p', at: [10, 10] })) })
+  const check = (extra: object) => storyProblems('s', { ...base, ...extra } as unknown as Story)
+  assert.deepEqual(check({ technical: 'x', walkthrough: { steps: [screen(), screen(), screen(3)] } }), [])
+  assert.deepEqual(check({ technical: 'x' }), [])
+  assertProblem(check({ technical: 'x', decisions: [{}, {}] }), /has no decisions; remove them/)
+  assertProblem(check({ walkthrough: { steps: [screen(), screen(), screen()] } }), /no technical paragraph/)
+  assertProblem(check({ technical: 'x', walkthrough: { steps: [screen()] } }), /1 steps; use three to five/)
+  assertProblem(check({ technical: 'x', walkthrough: { steps: [screen(), screen(), screen(4)] } }), /4 points; use three at most/)
+})

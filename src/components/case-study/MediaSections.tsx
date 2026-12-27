@@ -20,7 +20,7 @@ function MediaSection({ title, children }: { title: string; children: React.Reac
   return (
     <section className={SECTION}>
       <Column>
-        <SectionTitle>{title}</SectionTitle>
+        <SectionTitle enter>{title}</SectionTitle>
       </Column>
       <Wide className="mt-[.7em]">{children}</Wide>
     </section>

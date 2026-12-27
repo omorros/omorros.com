@@ -2,11 +2,11 @@ import { defineFlow, defineProject } from './schema'
 
 export default defineProject({
   title: 'Hamyway City',
-  description: 'An AI agent for delivery desks that reads a messy case, works out who owns the decision, and takes one safe next step or hands the case to a person.',
+  description: 'An AI agent for delivery desks that reads a messy case and takes one safe next step or hands it to a person.',
   tags: ['TypeScript', 'Next.js', 'Claude API', 'ElevenLabs'],
   link: 'https://github.com/arvin-shafiei/hamyway-city',
   slug: 'hamyway-city',
-  lastModified: '2026-12-20',
+  lastModified: '2026-12-25',
   category: 'hackathon',
   event: 'Dwelly Real-World Agents Hackathon · London',
   date: '2026-10-10',
@@ -17,19 +17,50 @@ export default defineProject({
       { src: '/images/hamyway-city/building.jpg', alt: 'Two teammates chatting at a table of laptops during the hackathon' },
       { src: '/images/hamyway-city/winners.jpg', alt: 'The team with their certificates in a wider group photo on stage at the prize giving' },
     ],
-    screenshots: [
-      { src: '/images/hamyway-city/console-home.jpg', alt: 'The desk console home with case counts, a case that needs a person and live activity' },
-      { src: '/images/hamyway-city/case-run-voice.jpg', alt: 'A case run with a person’s options above the voice strip: a driver’s voice note and approve by voice' },
-      { src: '/images/hamyway-city/decisions.jpg', alt: 'A decision card: why the agent stopped, what it already did, what it does not know and the options to choose from' },
-      { src: '/images/hamyway-city/city-aerial.jpg', alt: 'The 3D city of delivery traffic beside the live cases panel' },
-    ],
     story: {
       insight: 'Always acting is dangerous. Always escalating is useless.',
       facts: [
         { label: 'Stack', value: 'TypeScript, Next.js, Claude, TypeSafe Jev, ElevenLabs, three.js' },
         { label: 'Track', value: 'Delivery and Logistics' },
       ],
-      context: "A delivery desk sits between the customer, the carrier and the shop, and owns almost none of the decisions: dispatch books, the shop refunds, the carrier investigates. The work is coordination, and it goes wrong in familiar ways: a reply promises a refund nobody approved, takes a side when the scan and the customer disagree, or answers a legal threat that a person should have read. At the hackathon, unseen cases arrived at the code freeze with too little time to answer them by hand. Ours answered all 30 on its own in under two and a half minutes, for $2.42.",
+      context:
+        'A delivery desk sits between the customer, the carrier and the shop, and owns almost none of the decisions. A careless reply promises a refund nobody approved, or answers a legal threat a person should have read. Hamyway City reads the whole case and sends one message to whoever owns the decision, or stops and asks a person. At the hackathon it answered 30 unseen cases on its own for $2.42.',
+      walkthrough: {
+        name: 'Hamyway City',
+        note: 'These are the real results from the hackathon’s unseen cases, which the organisers wrote. Messages went to a sandbox outbox, not to real people.',
+        steps: [
+          {
+            title: 'Unseen cases arrive',
+            text: 'At the code freeze we got 30 cases we’d never seen, and the agent answered all of them on its own.',
+            image: { src: '/images/hamyway-city/screen-reality.jpg', alt: 'Hamyway City’s Reality Test page with 30 cases, 27 handled, 3 asked for information and none failed' },
+            points: [
+              { text: '27 got a message', at: [24.5, 26.6] },
+              { text: '3 needed a question first', at: [64, 26.6] },
+              { text: '$2.42 for all 30', at: [92.5, 30.8] },
+            ],
+          },
+          {
+            title: 'One clear next step',
+            text: 'For each case it writes to whoever owns the decision and promises nothing the desk can’t give.',
+            image: { src: '/images/hamyway-city/screen-run.jpg', alt: 'A case run where the agent messaged the carrier’s safety staff about a swollen laptop battery, with the message and the steps it took' },
+            points: [
+              { text: 'Who it wrote to', at: [94.5, 15.8] },
+              { text: 'The message', at: [46.2, 53] },
+              { text: 'Second opinions from TypeSafe Jev', at: [61, 92.5] },
+            ],
+          },
+          {
+            title: 'A safety check on every message',
+            text: 'Each message gets a risk score before it goes anywhere, and all 30 cases came in under the limit.',
+            image: { src: '/images/hamyway-city/screen-safety-check.jpg', alt: 'The details of a case run, where the safety check gave the message a low risk of 0.08 on a bar that runs from OK to ask a person to stop' },
+            points: [
+              { text: 'This message scored 0.08', at: [58.5, 49.4] },
+              { text: 'From 0.3 a person decides', at: [77.5, 53.7] },
+              { text: 'From 0.8 it is stopped', at: [88, 53.7] },
+            ],
+          },
+        ],
+      },
       flow: defineFlow({
         modes: {
           case: { label: 'Written case', note: 'The agent reads a case and acts on it, or stops for a person.' },
@@ -42,15 +73,15 @@ export default defineProject({
           handover: { mark: 'dot' },
         },
         nodes: [
-          { id: 'case', label: 'Case folder', note: 'Emails, portal messages, call notes', detail: 'text · PDFs · images · audio', tone: 'case', col: 0, row: 1 },
-          { id: 'understand', label: 'Read the case', note: 'Records apart from claims', detail: 'Claude Sonnet 5.5', steps: ['who is who', 'what was promised'], live: 'Found 2 open promises', tone: 'case', col: 1, row: 1 },
-          { id: 'jev', label: 'TypeSafe Jev', note: 'Five seats, twelve yes or no questions', detail: 'problem type · clash score', live: 'Problem: safety risk', tone: 'case', col: 2, row: 0, service: true, modes: ['case'] },
-          { id: 'plan', label: 'Plan', note: 'Act, ask, hand over, wait or call', detail: 'Claude Opus 5.5', tone: 'message', col: 2, row: 1 },
-          { id: 'gate', label: 'Safety gate', note: 'Judges each message on its own', detail: 'send < 0.3 · hold · stop ≥ 0.8', steps: ['hard rules in code', 'risk scored by Claude'], live: 'Safety check passed (risk: low)', tone: 'message', col: 3, row: 1, modes: ['case'] },
-          { id: 'outbox', label: 'Sandbox outbox', note: 'Recorded, never called delivered', detail: 'one retry · other channels', live: 'Sent a message to Dispatch', tone: 'message', col: 4, row: 0, modes: ['case'] },
+          { id: 'case', label: 'Case folder', note: 'Emails, portal messages, call notes', detail: 'text · PDFs · images · audio', say: 'A case arrives as a folder of emails, portal messages and call notes.', tone: 'case', col: 0, row: 1 },
+          { id: 'understand', label: 'Read the case', note: 'Claude Sonnet separates records from claims', detail: 'claude-sonnet-5-5', steps: ['who is who', 'what was promised'], live: 'Found 4 open promises', say: 'An LLM reads the case and separates what a record says from what someone claims.', tone: 'case', col: 1, row: 1 },
+          { id: 'jev', label: 'TypeSafe Jev', note: 'Five seats, twelve yes or no questions', detail: 'problem type · clash score', live: 'Problem: safety risk', say: 'TypeSafe Jev gives second opinions from five points of view.', tone: 'case', col: 2, row: 0, service: true, modes: ['case'] },
+          { id: 'plan', label: 'Plan', note: 'Claude Opus picks: act, ask, hand over, wait or call', detail: 'claude-opus-5-5', say: 'An LLM plans the next step and writes the messages.', tone: 'message', col: 2, row: 1 },
+          { id: 'gate', label: 'Safety gate', note: 'Rules in code, then Claude scores each message', detail: 'send < 0.3 · hold · stop ≥ 0.8', steps: ['hard rules in code', 'risk scored by Claude'], live: 'Safety check passed', say: 'The safety gate checks each message on its own, with rules in code and then a risk score.', tone: 'message', col: 3, row: 1, focal: true, modes: ['case'] },
+          { id: 'outbox', label: 'Sandbox outbox', note: 'Messages are recorded here, not sent to real people', detail: 'one retry · other channels', live: 'Messaged Vellora safety/transport staff', say: 'A safe message goes to the sandbox outbox, and a risky one becomes a decision card for a person.', tone: 'message', col: 4, row: 0, modes: ['case'] },
           { id: 'card', label: 'Decision card', note: 'A person decides in one read', detail: 'why it stopped · options', live: 'A person needs to decide', tone: 'handover', col: 4, row: 1, modes: ['case'] },
-          { id: 'call', label: 'Desk Caller', note: 'Phones the person the plan named', detail: 'ElevenLabs · WebRTC · their language', live: '[spoken in Spanish]', tone: 'voice', col: 3, row: 1, service: true, modes: ['call'] },
-          { id: 'promise', label: 'Promise check', note: 'Every promise, before it is made', detail: 'gate rules, then Jev · 2.5 s', live: 'I can’t promise that.', tone: 'voice', col: 4, row: 1, modes: ['call'] },
+          { id: 'call', label: 'Desk Caller', note: 'An ElevenLabs voice agent phones the person', detail: 'WebRTC · their language', live: '[spoken in Spanish]', say: 'In demo mode an ElevenLabs voice agent phones the person the plan named.', tone: 'voice', col: 3, row: 1, service: true, modes: ['call'] },
+          { id: 'promise', label: 'Promise check', note: 'Gate rules, then Jev, within 2.5\u00a0s', detail: 'refused with a fixed sentence', live: 'I can’t promise that.', say: 'Every promise it wants to make is checked by the gate rules and by Jev first.', tone: 'voice', col: 4, row: 1, modes: ['call'] },
         ],
         edges: [
           ['case', 'understand'],
@@ -70,23 +101,8 @@ export default defineProject({
         { name: 'Min' },
         { name: 'Lu Min' },
       ],
-      decisions: [
-        {
-          title: 'Every message is judged on its own',
-          why: 'Hard rules in code come first: no asking for door codes or PINs, no recipient the case never names. Then each message, not the case, gets a risk score for promises, personal details and safety advice. Below 0.3 it is sent, up to 0.8 it waits for a person, above that it is stopped, and a message the check could not score waits too. The thresholds live in the playbook, not in a prompt, so a desk lead can change how careful it is.',
-          tradeoff: 'Every case waits for one more Claude call before anything is sent. Jev would have been quicker and cheaper, but its scores were not calibrated against our thresholds, so the check stayed on Claude.',
-        },
-        {
-          title: 'Stopping is an answer',
-          why: 'When a person has to decide, the agent stops and writes a decision card: why it stopped, the two or three facts the decision turns on, and what each option would send. Legal, regulator, police or press action always goes to a person, enforced in code. In the last run of our own eval, on 48 cases, it sent nothing in the 5 cases where a person had to decide, and escalated none of the 38 where a message was the answer.',
-          tradeoff: 'Each card is work for a person in the middle of a shift, so the agent only stops where the playbook says a person must decide.',
-        },
-        {
-          title: 'Voice goes through the same gate',
-          why: 'A driver who cannot type leaves a voice note, and when a call is the right move the agent places one in the browser, in the caller’s language. What is said becomes a claim in the case, and any promise the voice agent wants to make is checked by the hard rules of the gate and then by Jev within 2.5 seconds, or refused with a fixed sentence. Giving the speech model each case’s own references and names cut word errors on reference-heavy messages from 22.0% to 5.1%, across 14 messages in three accents.',
-          tradeoff: 'The case only runs again after the call ends, which takes 30 to 150 seconds, so during a call the agent works from what it knew before it.',
-        },
-      ],
+      technical:
+        'The hardest part was letting an LLM write to customers without it promising things the desk can’t give. We check every message on its own, whatever the case is about. Rules in code come first: it can never ask for a door code or a PIN, or write to someone the case doesn’t name. Then an LLM scores the draft for promises, personal details and safety advice. Below 0.3 it goes out, from 0.8 it is stopped, and anything between waits for a person. A stopped draft gets one rewrite. Legal, police or press action always goes to a person.',
     },
     awards: [
       {

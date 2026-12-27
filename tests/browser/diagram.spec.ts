@@ -1,10 +1,12 @@
 import { expect, test, type Page } from '@playwright/test'
+import { projects } from '@/data/projects'
 
-// The diagram on a case study: it plays once when it comes into view, stops
-// before the step that waits for the reader, and holds together however the
-// reader interrupts it (Review Focus 4) and at any width (Review Focus 5).
+// The diagram on a case study: it loops while it is in view and holds together
+// however the reader interrupts it (Review Focus 4) and at any width (Review
+// Focus 5).
 
-const URL = '/projects/truevoice'
+// A diagram with two modes.
+const URL = '/projects/offbabel'
 
 const grid = (page: Page) => page.locator('[data-flow]')
 
@@ -14,24 +16,8 @@ async function open(page: Page, path = URL) {
   await page.goto(path)
   await page.locator('[data-edge]').first().waitFor({ state: 'attached' })
 }
-const say = (page: Page) => page.locator('p[aria-live="polite"]')
+const say = (page: Page) => page.locator('p[aria-live="polite"]:not(dialog *)')
 const step = async (page: Page) => Number(await grid(page).getAttribute('data-step'))
-
-// Starts recording every sentence the narration shows.
-async function listen(page: Page) {
-  await page.evaluate(() => {
-    const p = document.querySelector('p[aria-live="polite"]')!
-    const w = window as unknown as { said: string[] }
-    w.said = [p.textContent ?? '']
-    new MutationObserver(() => w.said.push(p.textContent ?? '')).observe(p, { childList: true, subtree: true, characterData: true })
-  })
-}
-const heard = (page: Page) => page.evaluate(() => [...new Set((window as unknown as { said: string[] }).said)])
-
-// Clicks a control without scrolling it into view, so the diagram stays
-// off screen.
-const press = (page: Page, word: string) =>
-  page.evaluate((w) => [...document.querySelectorAll('button')].find((b) => b.textContent === w)!.click(), word)
 
 // Every mark on screen, counted per line, and every red stroke that is
 // drawn part way while no hop is moving.
@@ -44,87 +30,37 @@ const marksPerLine = (page: Page) =>
     })
     return count
   })
-const strokesLeft = (page: Page) =>
-  page.evaluate(() => [...document.querySelectorAll<SVGPathElement>('.flow-prog')].filter((p) => p.style.strokeDashoffset !== '').length)
 
-test.describe('the TrueVoice diagram', () => {
-  // Playing through takes most of 20 seconds.
+test.describe('playing the diagram', () => {
   test.describe.configure({ timeout: 60_000 })
-  test('autoplays once in view and stops before the report, which waits for the reader', async ({ page }) => {
-    await open(page)
-    await listen(page)
+  const TV = '/projects/truevoice'
+  const report = (page: Page) => page.locator('[data-node="report"][data-on]')
+
+  test('plays right through, starts again on its own, and has no controls under it', async ({ page }) => {
+    await open(page, TV)
     await grid(page).scrollIntoViewIfNeeded()
-    const ask = page.getByRole('button', { name: 'Ask for the report' })
-    await expect(ask).toBeVisible({ timeout: 25_000 })
-    expect((await heard(page)).length).toBeGreaterThanOrEqual(5)
-    await expect(page.locator('[data-node="gp"][data-on]')).toBeVisible()
-    await expect(page.locator('[data-node="report"][data-on]')).toHaveCount(0)
-    // It rests there: the reader decides.
+    await expect(report(page)).toBeVisible({ timeout: 20_000 })
+    await expect.poll(() => step(page), { timeout: 10_000 }).toBeLessThan(3)
+    await expect(report(page)).toBeVisible({ timeout: 20_000 })
+    for (const word of ['Play', 'Pause', 'Replay', 'Back', 'Next']) {
+      await expect(page.getByRole('button', { name: word, exact: true })).toHaveCount(0)
+    }
+    await expect(say(page)).toHaveCount(0)
+    await expect(page.locator('[data-service]')).toHaveCount(0)
+  })
+
+  test('a click pauses it and another carries on', async ({ page }) => {
+    await open(page, TV)
+    await grid(page).scrollIntoViewIfNeeded()
+    await expect.poll(() => step(page), { timeout: 10_000 }).toBeGreaterThan(1)
+    await grid(page).click()
+    // A hop on its way lands first.
+    await page.waitForTimeout(1500)
+    const held = await step(page)
     await page.waitForTimeout(2500)
-    await expect(ask).toBeVisible()
-
-    await ask.click()
-    await expect(page.locator('[data-node="report"][data-on]')).toBeVisible({ timeout: 3000 })
-    await expect(say(page)).toContainText('Claude Sonnet writes the summary')
-  })
-
-  test('Pause stops the narration from changing', async ({ page }) => {
-    await open(page)
-    await listen(page)
-    await grid(page).scrollIntoViewIfNeeded()
-    await expect.poll(async () => (await heard(page)).length, { timeout: 10_000 }).toBeGreaterThanOrEqual(3)
-    await page.getByRole('button', { name: 'Pause', exact: true }).click()
-    await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
-    // A hop in flight finishes, and then nothing moves.
-    await page.waitForTimeout(1200)
-    const before = await say(page).textContent()
-    const at = await step(page)
-    await page.waitForTimeout(3000)
-    expect(await say(page).textContent()).toBe(before)
-    expect(await step(page)).toBe(at)
-    expect(await marksPerLine(page)).toEqual({})
-    expect(await strokesLeft(page)).toBe(0)
-  })
-
-  test('ArrowRight steps once and ArrowLeft steps back', async ({ page }) => {
-    await open(page)
-    await press(page, 'Pause')
-    const figure = page.getByRole('group', { name: /Arrow keys step through it/ })
-    await figure.focus()
-    await page.keyboard.press('ArrowRight')
-    expect(await step(page)).toBe(1)
-    await page.keyboard.press('ArrowRight')
-    expect(await step(page)).toBe(2)
-    await expect(page.locator('[data-node="api"][data-on]')).toBeVisible()
-    await page.keyboard.press('ArrowLeft')
-    expect(await step(page)).toBe(1)
-  })
-
-  test('with reduced motion nothing moves on its own', async ({ browser }) => {
-    const context = await browser.newContext({ reducedMotion: 'reduce' })
-    const page = await context.newPage()
-    await open(page)
-    await listen(page)
-    await grid(page).scrollIntoViewIfNeeded()
-    await page.waitForTimeout(5000)
-    expect(await heard(page)).toHaveLength(1)
-    expect(await step(page)).toBe(0)
-    await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
-    // Next swaps the step at once, with nothing travelling.
-    await page.getByRole('button', { name: 'Next', exact: true }).click()
-    await page.getByRole('button', { name: 'Next', exact: true }).click()
-    expect(await step(page)).toBe(2)
-    expect(await marksPerLine(page)).toEqual({})
-    await context.close()
-  })
-
-  test('a Pause before it scrolls into view means it never autoplays', async ({ page }) => {
-    await open(page)
-    await press(page, 'Pause')
-    await grid(page).scrollIntoViewIfNeeded()
-    await page.waitForTimeout(4000)
-    expect(await step(page)).toBe(0)
-    await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
+    expect(await step(page)).toBe(held)
+    await grid(page).click()
+    await expect.poll(() => step(page), { timeout: 10_000 }).not.toBe(held)
   })
 
   test('switching mode mid-hop leaves at most one mark on any line', async ({ page }) => {
@@ -139,7 +75,7 @@ test.describe('the TrueVoice diagram', () => {
             if (!document.querySelector('[data-mark]')) return
             mo.disconnect()
             setTimeout(() => {
-              ;[...document.querySelectorAll('button')].find((b) => b.textContent === 'In person')!.click()
+              ;[...document.querySelectorAll('button')].find((b) => b.textContent === 'Sign')!.click()
               resolve({
                 marks: document.querySelectorAll('[data-mark]').length,
                 strokes: [...document.querySelectorAll<SVGPathElement>('.flow-prog')].filter((p) => p.style.strokeDashoffset !== '').length,
@@ -150,16 +86,16 @@ test.describe('the TrueVoice diagram', () => {
         }),
     )
     expect(after).toEqual({ marks: 0, strokes: 0 })
-    await expect(page.getByRole('button', { name: 'In person' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('button', { name: 'Sign', exact: true })).toHaveAttribute('aria-pressed', 'true')
     // It replays the new path from the top, one mark per line throughout.
     for (let i = 0; i < 60; i++) {
       for (const [line, n] of Object.entries(await marksPerLine(page))) {
         expect(n, `marks on ${line}`).toBe(1)
-        expect(line.startsWith('call>')).toBe(false)
+        expect(line.startsWith('mic>')).toBe(false)
       }
       await page.waitForTimeout(50)
     }
-    await expect(page.locator('[data-node="room"][data-seen]')).toBeVisible()
+    await expect(page.locator('[data-node="camera"][data-seen]')).toBeVisible()
   })
 
   test('it waits while scrolled away and carries on when it is back', async ({ page }) => {
@@ -173,41 +109,18 @@ test.describe('the TrueVoice diagram', () => {
     await page.waitForTimeout(4000)
     expect(await step(page)).toBe(away)
     expect(await marksPerLine(page)).toEqual({})
-    // It still counts as playing, so it offers Pause, and it picks up again.
-    await expect(page.getByRole('button', { name: 'Pause', exact: true })).toHaveCount(1)
     await grid(page).scrollIntoViewIfNeeded()
-    await expect.poll(() => step(page), { timeout: 6000 }).toBeGreaterThan(away)
+    await expect.poll(() => step(page), { timeout: 6000 }).not.toBe(away)
   })
 
-  test("the reader's Pause still wins after scrolling away and back", async ({ page }) => {
-    await open(page)
-    await grid(page).scrollIntoViewIfNeeded()
-    await expect.poll(() => step(page), { timeout: 10_000 }).toBeGreaterThanOrEqual(1)
-    await press(page, 'Pause')
-    await page.waitForTimeout(1200)
-    const at = await step(page)
-    await page.evaluate(() => window.scrollTo(0, 0))
-    await page.waitForTimeout(500)
-    await grid(page).scrollIntoViewIfNeeded()
-    await page.waitForTimeout(3000)
-    expect(await step(page)).toBe(at)
-    await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible()
-  })
-
-  test('pressing Next rapidly never leaves two marks or a half drawn stroke', async ({ page }) => {
-    await open(page)
-    await press(page, 'Pause')
-    await grid(page).scrollIntoViewIfNeeded()
-    const next = page.getByRole('button', { name: 'Next', exact: true })
-    for (let i = 0; i < 5; i++) {
-      await next.click()
-      for (const n of Object.values(await marksPerLine(page))) expect(n).toBeLessThanOrEqual(1)
-      await page.waitForTimeout(60)
-    }
-    expect(await step(page)).toBeGreaterThanOrEqual(4)
-    await page.waitForTimeout(1500)
-    expect(await marksPerLine(page)).toEqual({})
-    expect(await strokesLeft(page)).toBe(0)
+  test('with reduced motion it shows the finished drawing, in either mode', async ({ browser }) => {
+    const page = await browser.newPage({ reducedMotion: 'reduce' })
+    await open(page, TV)
+    await expect(report(page)).toBeVisible()
+    await page.getByRole('button', { name: 'In person', exact: true }).click()
+    await expect(page.locator('[data-node="room"]')).toBeVisible()
+    await expect(report(page)).toBeVisible()
+    await page.close()
   })
 })
 
@@ -217,7 +130,7 @@ for (const width of [700, 800]) {
   test.describe(`the diagram at ${width} wide`, () => {
     test.use({ viewport: { width, height: 900 } })
 
-    for (const slug of ['truevoice', 'basket', 'hamyway-city', 'snapshelf', 'university-library-system', 'deep-learning-cnn-comparison']) {
+    for (const { slug } of projects) {
       test(`${slug}: no box text spills out or loses a letter to the next line, and lines follow a resize`, async ({ page }) => {
         await open(page, `/projects/${slug}`)
         await page.evaluate(() => document.fonts.ready)

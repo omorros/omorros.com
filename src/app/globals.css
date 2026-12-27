@@ -161,6 +161,70 @@ html:not(.dark) .theme-to-light {
   }
 }
 
+/* walkthrough: the product step by step as the page scrolls
+   (Walkthrough.tsx). Every step is as tall as the pinned window, so the first
+   and the last one sit level with it when it pins and lets go. The window
+   shrinks on a short screen so all of it always shows. */
+[data-walkthrough] {
+  --walk-w: min(774px, 100vw - 392px, (100svh - 190px) * 1.45);
+  --walk-h: calc(var(--walk-w) * 0.625 + 100px);
+}
+@media (min-width: 1024px) {
+  .walk-pin {
+    top: calc(50svh - var(--walk-h) / 2);
+    width: var(--walk-w);
+    max-width: 100%;
+    margin-left: auto;
+  }
+  .walk-text {
+    opacity: 0.25;
+    transition: opacity 0.35s ease;
+  }
+  .walk-step[data-on] .walk-text {
+    opacity: 1;
+  }
+}
+.walk-screen {
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0s 0.4s;
+}
+.walk-screen[data-screen='on'] {
+  z-index: 2;
+  opacity: 1;
+  transition: opacity 0.4s ease;
+}
+.walk-dot {
+  animation: walk-dot 0.35s cubic-bezier(0.22, 1, 0.36, 1) calc(250ms + var(--i, 0) * 110ms) both;
+}
+@keyframes walk-dot {
+  from { opacity: 0; transform: scale(0); }
+}
+
+/* entrances on case studies: titles slide up behind their own line as they
+   scroll into view. Tied to the
+   scroll with no script, so a browser without scroll timelines, or a visitor
+   who asked for less motion, simply gets the page as it rests. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .enter-title {
+      overflow: clip;
+      padding-bottom: 0.15em;
+      margin-bottom: -0.15em;
+      view-timeline: --title block;
+    }
+    .enter-title > span {
+      display: block;
+      animation: enter-title linear both;
+      animation-timeline: --title;
+      animation-range: entry 0% cover 16%;
+    }
+  }
+}
+@keyframes enter-title {
+  from { transform: translateY(112%); }
+}
+
 /* diagram: the system diagram on every case study (FlowDiagram.tsx). Boxes
    and lines are ink; red marks only where the moment is: the box it has
    reached and the line it is travelling. A box's inner steps and live text

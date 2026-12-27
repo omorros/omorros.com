@@ -2,11 +2,11 @@ import { defineFlow, defineProject } from './schema'
 
 export default defineProject({
   title: 'OffBabel',
-  description: 'An offline tutor on a Reachy Mini robot that helps people practise speaking Spanish or English, or try fingerspelling in British Sign Language.',
+  description: 'An offline robot tutor for practising spoken Spanish or English and four letters of British Sign Language fingerspelling.',
   tags: ['Python', 'React', 'Local LLM', 'MediaPipe'],
   link: 'https://github.com/omorros/OffBabel',
   slug: 'offbabel',
-  lastModified: '2026-12-20',
+  lastModified: '2026-12-25',
   category: 'hackathon',
   event: 'Localhost: On-Device Agent Hackathon · London',
   date: '2026-06-20',
@@ -15,23 +15,64 @@ export default defineProject({
     cardImage: { src: '/images/offbabel/robot.jpg', alt: 'The Reachy Mini robot between two laptops on a table in the hackathon room' },
     videoUrl: '/images/offbabel/bsl-test.mp4',
     videoPoster: '/images/offbabel/bsl-test-poster.jpg',
-    screenshots: [
-      { src: '/images/offbabel/home.jpg', alt: 'OffBabel home screen with the line One tool, two communities, a language picker and the Speak and Sign modes' },
-      { src: '/images/offbabel/speak.jpg', alt: 'Speak mode in a Spanish greetings lesson, with Reachy thinking of its reply' },
-      { src: '/images/offbabel/progress.jpg', alt: 'Progress page with a day streak, speaking and signing mastery, and a phrase that needs review' },
-      { src: '/images/offbabel/summary.jpg', alt: 'A practice summary with mastery scores and a phrase to keep practising, ready to save as a PDF' },
-    ],
     story: {
       insight: 'Practise speaking or fingerspelling with a tutor that never goes online.',
       facts: [
-        { label: 'Stack', value: 'Python, FastAPI, React, Exo, faster-whisper, MediaPipe' },
+        { label: 'Stack', value: 'Python, React, EXO, Gemma 4, faster-whisper, MediaPipe' },
         { label: 'Platform', value: 'Reachy Mini and one Mac, offline' },
       ],
-      context: 'Speaking is hard to practise on your own: it needs someone to answer you and to tell you when you got something wrong. OffBabel puts that partner on a small robot you simply talk to, in Spanish or English, with no screen needed. The same tutor helps people practise British Sign Language fingerspelling in front of a camera. The tutor runs on EXO and everything else runs beside it on the same Mac, with the internet switched off, so a learner’s mistakes never leave the room.',
+      context:
+        'Speaking a language is hard to practise alone, because you need someone to answer and to point out your mistakes. OffBabel is a tutor on a Reachy Mini robot that you talk to in Spanish or English. A second mode reads British Sign Language fingerspelling from the robot’s camera, for the four letters we trained it on. The LLM runs on EXO on one Mac, so it all works with the internet off.',
+      walkthrough: {
+        name: 'OffBabel',
+        note: 'The conversation is made up for these screens, with no robot or model connected. The video further down is the real robot in sign mode.',
+        steps: [
+          {
+            title: 'Pick a language and a mode',
+            text: 'One screen starts a spoken lesson or a signing one.',
+            image: { src: '/images/offbabel/screen-home.jpg', alt: 'OffBabel home screen with a language picker and two cards, Speak and Sign' },
+            points: [
+              { text: 'The language to practise', at: [34.8, 55.6] },
+              { text: 'Talk with the robot', at: [46.5, 64] },
+              { text: 'Fingerspell to its camera', at: [77, 64] },
+            ],
+          },
+          {
+            title: 'The robot starts the conversation',
+            text: 'Reachy asks a question out loud and the screen shows it with an English translation.',
+            image: { src: '/images/offbabel/screen-greeting.jpg', alt: 'Speak mode in a Spanish greetings lesson, with Reachy’s question ¡Hola! Soy Reachy. ¿Cómo te llamas? and its English translation' },
+            points: [
+              { text: 'What Reachy says', at: [26, 53.5] },
+              { text: 'The same line in English', at: [35.8, 58.7] },
+              { text: 'It listens for a pause, with no button to hold', at: [30, 77.3] },
+            ],
+          },
+          {
+            title: 'It corrects your mistakes',
+            text: 'The reply keeps the lesson going and the correction sits under it.',
+            image: { src: '/images/offbabel/screen-correction.jpg', alt: 'Speak mode after the learner said estoy de Barcelona, with Reachy’s reply and the correction soy de Barcelona under it' },
+            points: [
+              { text: 'What it heard you say', at: [31.5, 44.5] },
+              { text: 'The mistake and the right form', at: [33, 64.2] },
+              { text: 'Lesson goals met so far', at: [60, 37.3] },
+            ],
+          },
+          {
+            title: 'It remembers what to review',
+            text: 'Every mistake stays on the device and comes back later for review.',
+            image: { src: '/images/offbabel/screen-progress.jpg', alt: 'Progress page with a one day streak, one phrase due to review, speaking at 17% and signing at 25%, and estoy de Barcelona marked as missed once' },
+            points: [
+              { text: 'The phrase you got wrong', at: [21.5, 84.6] },
+              { text: 'Progress in each mode', at: [21.5, 56.5] },
+              { text: 'A review sheet to save as a PDF', at: [63, 12.5] },
+            ],
+          },
+        ],
+      },
       flow: defineFlow({
         modes: {
           speak: { label: 'Speak', note: 'Talk to Reachy in Spanish or English, and the tutor answers out loud.' },
-          sign: { label: 'Sign', note: 'Fingerspell British Sign Language letters to Reachy’s camera.' },
+          sign: { label: 'Sign', note: 'Fingerspell A, B, G or W, the four letters we trained, to Reachy’s camera.' },
         },
         tones: {
           audio: { mark: 'dot' },
@@ -41,14 +82,14 @@ export default defineProject({
         },
         nodes: [
           { id: 'mic', label: 'Laptop mic', note: 'Hands-free, no button to hold', detail: '16 kHz · 30 ms blocks', tone: 'audio', col: 0, row: 0, modes: ['speak'] },
-          { id: 'listen', label: 'Listener', note: 'Waits for a pause, then transcribes', detail: 'faster-whisper small · int8', live: '“Estoy de Barcelona.”', tone: 'words', col: 1, row: 0, modes: ['speak'] },
-          { id: 'tutor', label: 'Tutor', note: 'Replies, translates and corrects', detail: 'Gemma 4 E2B · 4-bit', steps: ['reply', 'translation', 'correction'], tone: 'words', col: 2, row: 0, modes: ['speak'] },
-          { id: 'check', label: 'Second check', note: 'Reads the sentence again if nothing was corrected', detail: 'same model', live: 'estoy de Barcelona → soy de Barcelona', tone: 'words', col: 2, row: 1, modes: ['speak'] },
-          { id: 'robot', label: 'Reachy Mini', note: 'Says the reply out loud', detail: 'macOS voice, played on the robot', live: 'Speaking', tone: 'words', col: 3, row: 0, modes: ['speak'] },
+          { id: 'listen', label: 'Listener', note: 'faster-whisper transcribes after a pause', detail: 'small model · int8 · on the Mac', live: '“…y estoy de Barcelona.”', tone: 'words', col: 1, row: 0, modes: ['speak'] },
+          { id: 'tutor', label: 'Tutor', note: 'Gemma 4 on EXO replies, translates and corrects', detail: 'Gemma 4 E2B · 4-bit', live: '¡Encantado, Alex!', steps: ['reply', 'translation', 'correction'], tone: 'words', col: 2, row: 0, modes: ['speak'] },
+          { id: 'check', label: 'Second check', note: 'Rereads your sentence if nothing was corrected', detail: 'same model', live: 'estoy de Barcelona → soy de Barcelona', tone: 'words', col: 2, row: 1, modes: ['speak'] },
+          { id: 'robot', label: 'Reachy Mini', note: 'Says the reply in a macOS voice', detail: 'say · ffmpeg · robot speaker', live: 'Speaking', tone: 'words', col: 3, row: 0, modes: ['speak'] },
           { id: 'camera', label: 'Reachy’s camera', note: 'Watches your hands', detail: 'MJPEG over SSH · webcam backup', tone: 'hands', col: 0, row: 1, modes: ['sign'] },
-          { id: 'sign', label: 'Sign reader', note: 'Turns hand shape into a letter', detail: 'MediaPipe · 126 numbers · KNN', steps: ['hands found', '12 frames agree'], live: 'Got it', tone: 'hands', col: 1, row: 1, modes: ['sign'] },
-          { id: 'memory', label: 'Memory', note: 'Keeps every hit and miss', detail: 'SQLite · Leitner, 5 boxes', live: { speak: 'missed 1x' }, tone: 'progress', col: 3, row: 1 },
-          { id: 'progress', label: 'Progress', note: 'What to review, on screen or as a PDF', detail: 'streak · mastery · review sheet', live: { speak: '1 due to review' }, tone: 'progress', col: 4, row: 1 },
+          { id: 'sign', label: 'Sign reader', note: 'MediaPipe finds the hands, our classifier names the letter', detail: '126 numbers · KNN · A, B, G, W', steps: ['hands found', '12 frames agree'], live: 'Got it', tone: 'hands', col: 1, row: 1, modes: ['sign'] },
+          { id: 'memory', label: 'Memory', note: 'SQLite keeps every hit and miss', detail: 'Leitner, 5 boxes', live: { speak: 'missed 1x' }, tone: 'progress', col: 3, row: 1 },
+          { id: 'progress', label: 'Progress', note: 'What to review, on screen or as a PDF', detail: 'streak · mastery · review sheet', live: { speak: '1 due to review', sign: '25% mastered' }, tone: 'progress', col: 4, row: 1 },
         ],
         edges: [
           ['mic', 'listen'],
@@ -66,29 +107,14 @@ export default defineProject({
       team: [
         { name: 'Bill', url: 'https://www.linkedin.com/in/ton-hoang-nguyen/' },
       ],
-      decisions: [
-        {
-          title: 'Local models behind a cloud-style API',
-          why: 'The tutor talks to Exo through the same OpenAI client a cloud model would use, so moving between Exo, Ollama and the cloud is a one-line change of address. Speech recognition, sign reading and the memory of mistakes run on the Mac too, and if the model cannot be reached, a scripted conversation keeps the lesson going without inventing corrections.',
-          tradeoff: 'Exo accepts the request for strict JSON but ignores it, so every reply goes through a parser that strips stray text and repairs broken JSON before the screen can use it.',
-        },
-        {
-          title: 'A second check for mistakes',
-          why: 'In one answer the tutor writes its reply, an English translation and any correction. Juggling all three, the small model often let a mistake slip, so when no correction comes back, a separate checker reads the learner’s last sentence again. It is told to let fillers, false starts and likely transcription slips pass, and to flag only real grammar or word choice mistakes.',
-          tradeoff: 'Every turn without a correction costs one more call to the model, and giving the learner the benefit of the doubt means some real mistakes still go unmarked.',
-        },
-        {
-          title: 'Letters from hand shape, not pixels',
-          why: 'MediaPipe finds 21 points on each hand. We move both hands to the wrist, scale them to the size of the hand so distance from the camera does not matter, and pass the 126 numbers to a nearest-neighbour classifier. A letter only counts when 12 frames in a row agree, each with enough confidence.',
-          tradeoff: 'A new letter needs only fresh recordings, with no neural network to train, but we recorded just four, A, B, G and W, with 60 examples each. It reads those four, not the whole alphabet.',
-        },
-      ],
+      technical:
+        'The tutor is a small LLM running on EXO on the Mac. In one answer it has to write a reply, an English translation and any correction, as JSON. EXO accepts the JSON mode setting but ignores it, so we parse every answer ourselves and repair what is broken. The model also used up its tokens thinking and returned nothing, so we switch reasoning off. With three jobs at once it often missed a mistake, so when no correction comes back a second call checks only the learner’s last sentence.',
     },
     awards: [
       {
         title: 'Cosine Track Winner and EXO Labs Track Winner - On-Device Agent Hackathon',
         prizes: ['Cosine Track Winner', 'EXO Labs Track Winner'],
-        description: 'OffBabel won two of the event’s tracks, Cosine and EXO Labs.',
+        description: 'OffBabel won two of the event’s tracks, Cosine and EXO Labs. We built parts of it with Cosine and ran the LLM on EXO.',
       },
     ],
   },

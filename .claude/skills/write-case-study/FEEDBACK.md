@@ -24,14 +24,18 @@ Order on the page:
    the story's own facts (stack), then code, report and data. Each award's
    description is a grey line under the grid.
 3. Hero image: a real photo, ideally the team with the prize.
-4. **Why it matters**: the human or scientific context, plainly.
-5. **How it works**: the animated flow diagram (see below).
-6. **Decisions we made**: two or three decisions, each with why and an
-   honest trade-off in grey under it.
-7. **A story moment** from the build, in its own section, when there is a
-   real one (TrueVoice: "The last ten minutes").
-8. Photos, then product screenshots in the gallery at the bottom.
+4. **Why it matters**: two or three plain sentences.
+5. **What it looks like**: the scroll walkthrough, three to five steps, each
+   with a whole screen in a small browser window that opens large.
+6. **How it works**: the diagram, looping with no text or buttons, then one
+   **technical paragraph** for engineers.
+7. **A story moment** from the build, when there is a real one (TrueVoice:
+   "The last ten minutes").
+8. Photos, still.
 9. "Next project:" with the next project's name.
+
+Since 25 December 2026 this is the format, approved on TrueVoice. Projects
+that have not moved over still show **Decisions** and a screenshot gallery.
 
 Optional: **What it isn't**, only for a limit a reader would not assume.
 Left out by default (see the rules).
@@ -46,7 +50,8 @@ Left out by default (see the rules).
   problem / what I built / what it does reads like a form. Since the
   rebrand the insight line is not printed, but it still frames the story
   and goes to search engines.
-- **Show thinking**: decisions with trade-offs are what hiring managers want.
+- **Show skill in one technical paragraph.** It replaced the decisions
+  section, which Oriol found to be waffle.
 - **Real stories are welcome.** Dramatic, true moments from the build (the
   call breaking minutes before the deadline, fixed with five minutes left,
   submitted with a minute to spare, then winning because of it) belong on
@@ -243,3 +248,49 @@ scroll.
   winner above the track winners, and TrueVoice won overall after entering
   the Voice & Medical track. The line now says first place overall, built
   for that track.
+- 2026-12-23: The long copy does not sound like Oriol and reads as AI. Pages
+  become short pitches: anyone understands them, GitHub has the detail.
+  Decisions dropped, one technical paragraph added to show skill.
+- 2026-12-24: Reference for the walkthrough: javiyawe.es. A first version
+  that changed on click was rejected; it scrolls, with the screen pinned in
+  a small Mac browser window. Whole screens, not crops. No clips, and no
+  animation on the photos at the bottom.
+- 2026-12-24: Drawn people in the call looked fake. Use the team's real
+  footage inside the real interface.
+- 2026-12-24: The compression finding came from Oriol: ask what was hardest
+  or most surprising before writing the technical paragraph.
+- 2026-12-24: The diagram loops with no Pause or Replay. "An LLM" in the
+  text, not Claude. Indigo first in the team. Page approved.
+- 2026-12-25: The full-screen call was blurry, since its footage is about
+  500 pixels wide. Its step was folded into the doctor's live screen, where
+  the same footage is sharp. Never show an image larger than its pixels.
+- 2026-12-25: From the About page: what Oriol says to explain is not copy,
+  keep it professional, and do not change a layout nobody asked to change.
+- 2026-12-25: Lantern: Oriol says the video generation was the hardest part,
+  since nobody on the team had done it before, and that there is no story to
+  tell, so the page has no moment. The idea to get across: firefighters watch
+  it in the truck, on the way.
+- 2026-12-25: Lantern: the generated video came off the page. It had a bed
+  beside a bathroom sink, and Oriol does not want flawed output shown. A
+  still of the video page took its place. Check every frame before using
+  generated media. Say plainly how it works (H Company's agent searches
+  Rightmove), and name the tools in the diagram.
+- 2026-12-25: Lantern: Oriol liked the firefighter in the hallway, but not
+  the prompt wording quoted after it ("no people", "deserted"). In the
+  technical paragraph, name the technique (negative prompts) instead of
+  quoting the prompt.
+- 2026-12-25: Oriol asked for all the remaining pages in one go, done in
+  parallel: read each repo in depth, name the outside tools in plain sight,
+  check that images make sense and do not contradict the text, professional
+  wording, brief and super clear.
+- 2026-12-25: A phone app's walkthrough sets `bare: true`, a plain frame
+  with no browser bar (SnapShelf). Any count on a screen must agree with the
+  text (a Hamyway screen said 20 cases where the page said 30).
+- 2026-12-26: Oriol's answers on the ten pages. WILDSCAN scraped with Bright
+  Data's MCP, and its proxies opened Facebook Marketplace for Thailand,
+  Vietnam and other countries. BK-Shoot is told as Oriol's alone, with no
+  mention of the co-presenter. OffBabel may say Cosine helped build it (a
+  teammate used it, so write "we"). The third person in Echo's photo is from
+  Superlinked. The people in the BK-Shoot and OffBabel videos agreed to be
+  shown. Oriol is unsure what ran in Basket's demo, so claim only what the
+  code shows.

@@ -17,9 +17,10 @@ export function Wide({
 }: {
   children: React.ReactNode
   className?: string
-  width?: 960 | 860
+  width?: 1120 | 960 | 860
 }) {
   const widths = {
+    1120: 'w-[min(1120px,calc(100%_-_48px))]',
     960: 'w-[min(960px,calc(100%_-_48px))]',
     860: 'w-[min(860px,calc(100%_-_48px))]',
   }
@@ -36,18 +37,21 @@ export function DisplayTitle({ children, className }: { children: React.ReactNod
   return <h1 className={cn('text-display font-normal', className)}>{children}</h1>
 }
 
+// With `enter`, the title slides up into place as it scrolls into view.
 export function SectionTitle({
   children,
   id,
   className,
+  enter = false,
 }: {
   children: React.ReactNode
   id?: string
   className?: string
+  enter?: boolean
 }) {
   return (
-    <h2 id={id} className={cn('text-section font-normal', className)}>
-      {children}
+    <h2 id={id} className={cn('text-section font-normal', enter && 'enter-title', className)}>
+      {enter ? <span>{children}</span> : children}
     </h2>
   )
 }

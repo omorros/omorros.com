@@ -70,10 +70,10 @@ export function llmsTxt() {
 ## Core pages
 
 - [Home](https://www.omorros.com/): a one-line introduction and links to About, Work, Projects and Journal
-- [About](https://www.omorros.com/about): life story, from growing up in Manresa near Barcelona to university in England from 2023 and living in London now, with a photo of each place
+- [About](https://www.omorros.com/about): who Oriol is and what they like to build, with a photo of each place they have lived: London, Cambridge and Manresa, near Barcelona
 - [Work](https://www.omorros.com/work): Really Good Culture, AI agent infrastructure at Eli by Techbible, University of Cambridge, Festival Sant Fruitós, IBM MCP Context Forge
 - [Open Source](https://www.omorros.com/open-source): 18 merged pull requests in IBM's MCP Context Forge
-- [Projects](https://www.omorros.com/projects): personal projects like SnapShelf and BK-Shoot, plus hackathon builds and wins. Each case study opens with a one-line description and its key facts, then why it matters, a diagram of how it works, and the decisions behind it with their trade-offs
+- [Projects](https://www.omorros.com/projects): personal projects like SnapShelf and BK-Shoot, plus hackathon builds and wins. Each case study opens with a one-line description and its key facts, then why it matters, what it looks like in use, a diagram of how it works, and the hardest technical problem behind it
 - [Hackathons](https://www.omorros.com/hackathons): ${HACKATHON_WINS} wins at ${HACKATHON_COUNT} hackathons in London in 2026, each with a case study page
 - [Journal](https://www.omorros.com/journal): personal stories, like co-hosting EAT HACK, the world's first AI and eating hackathon, at Really Good Culture in October 2026, the TikTok account he grew to 1.5M followers in 2020 to 2023, and playing basketball in Bàsquet Manresa's academy
 

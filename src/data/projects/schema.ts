@@ -96,6 +96,29 @@ export interface CaseStudyMedia {
 // A case study: the story, with its media, awards and tables around it.
 export type CaseStudy = CaseStudyMedia & { story: Story }
 
+// One step of the product, with the screen it happens on.
+export interface WalkthroughStep {
+  title: string
+  // One or two short sentences.
+  text: string
+  // 16:10. The whole screen, unless the step is about one part of it.
+  image: Img
+  // Up to three things to look at. `at` is where the number sits on the
+  // screen, as percentages from its left and top.
+  points?: { text: string; at?: readonly [number, number] }[]
+}
+
+export interface Walkthrough {
+  // What the browser window around the screens says: the product's address if
+  // it is live, its name if not.
+  name: string
+  // A plain frame with no browser bar, for screens of a phone app.
+  bare?: boolean
+  steps: WalkthroughStep[]
+  // A line under the screens, such as the data being made up.
+  note?: string
+}
+
 export interface Story {
   // One line that carries the whole idea.
   insight: string
@@ -105,13 +128,22 @@ export interface Story {
   // No 'Built in': Oriol asked not to show build time. A url links the
   // value, such as a dataset the project published.
   facts: { label: string; value: string; url?: string }[]
+  // Why it matters, in two or three sentences. Links are written [text](url).
   context: string
+  // The product in three to five steps. A story with one is in the format of
+  // December 2026: the walkthrough, a diagram that plays without narration,
+  // and `technical` under it, in place of decisions and a gallery. The other
+  // projects keep decisions until they move over.
+  walkthrough?: Walkthrough
   flow: Flow
+  // One paragraph for engineers, under the diagram: the hardest part of the
+  // build and how it works.
+  technical?: string
   // Teammates, credited by name at the top, linked to LinkedIn or their own
   // site once Oriol gives the link. Projects are told as the team's work: no
   // individual roles or commit counts.
   team?: { name: string; url?: string }[]
-  decisions: { title: string; why: string; tradeoff: string }[]
+  decisions?: { title: string; why: string; tradeoff: string }[]
   // A short story from the build, told in its own section.
   moment?: { title: string; text: string }
   // Only for limits a reader would not assume. Hackathon builds being

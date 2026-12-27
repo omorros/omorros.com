@@ -194,10 +194,31 @@ const DERIVED_FACTS = ['Event', 'Result']
 // evenings, so it says nothing useful.
 const HIDDEN_FACTS = ['built in', 'build time']
 
+// A walkthrough stays short, and its numbers land on the screen.
+function walkthroughProblems(where: string, walkthrough: Story['walkthrough']): string[] {
+  if (!walkthrough) return []
+  const { steps } = walkthrough
+  const problems: string[] = []
+  if (steps.length < 3 || steps.length > 5) problems.push(`${where}: the walkthrough has ${steps.length} steps; use three to five`)
+  for (const s of steps) {
+    if (!s.image.alt.trim()) problems.push(`${where}: ${s.image.src} has no description (alt)`)
+    if ((s.points?.length ?? 0) > 3) problems.push(`${where}: "${s.title}" has ${s.points!.length} points; use three at most`)
+    for (const p of s.points ?? []) {
+      if (p.at?.some((n) => n < 0 || n > 100)) problems.push(`${where}: the point "${p.text}" sits off the screen; use percentages from 0 to 100`)
+    }
+  }
+  return problems
+}
+
 export function storyProblems(where: string, story: Story): string[] {
   const problems = flowProblems(`${where} diagram`, story.flow)
-  if (story.decisions.length < 2 || story.decisions.length > 3) {
-    problems.push(`${where}: ${story.decisions.length} decisions; use two or three`)
+  if (story.walkthrough || story.technical) {
+    if (story.decisions) problems.push(`${where}: a story with a walkthrough or a technical paragraph has no decisions; remove them`)
+    if (!story.technical) problems.push(`${where}: the walkthrough has no technical paragraph; add one for engineers`)
+    problems.push(...walkthroughProblems(where, story.walkthrough))
+  } else {
+    const count = story.decisions?.length ?? 0
+    if (count < 2 || count > 3) problems.push(`${where}: ${count} decisions; use two or three`)
   }
   if (story.team && story.team.length === 0) {
     problems.push(`${where}: the team is empty; list the teammates, or leave team out for a solo build`)

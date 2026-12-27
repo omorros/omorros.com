@@ -13,7 +13,7 @@ import { capitalise, monthYear, rangeLabel, sinceLabel } from '@/lib/format'
 // links here, the way documentation sites pair the two files. Everything
 // below comes from the same data the pages render, so the file can never say
 // something the site does not. Pages that keep their copy in their own
-// component (Home, About's two sentences, Open Source) are covered by the
+// component (Home, About's introduction, Open Source) are covered by the
 // summary's key facts instead.
 
 // A path on the site as a full address, so links still work out of context.
@@ -92,7 +92,8 @@ function table(t: { title: string; headers: string[]; rows: string[][] }) {
 }
 
 // A case study in the order the page tells it: the title, the description
-// and the facts, then why it matters, how it works, the decisions, a moment
+// and the facts, then why it matters, what it looks like, how it works, the
+// technical paragraph or the decisions, a moment
 // from the build, its limits and its tables.
 function caseStudy(p: Project) {
   const cs = p.caseStudy
@@ -111,11 +112,24 @@ function caseStudy(p: Project) {
     facts.join('\n'),
     ...awards,
     '#### Why it matters',
-    story.context,
+    linked(story.context),
+    ...(story.walkthrough
+      ? [
+          '#### What it looks like',
+          story.walkthrough.steps
+            .map((s, i) => `${i + 1}. **${s.title}.** ${s.text}${s.points ? ` On screen: ${s.points.map((pt) => pt.text).join('; ')}.` : ''}`)
+            .join('\n'),
+        ]
+      : []),
     '#### How it works',
     howItWorks(p),
-    `#### ${team ? 'Decisions we made' : 'Decisions I made'}`,
-    ...story.decisions.map((d) => `**${d.title}**\n\n${d.why}\n\nTrade-off: ${d.tradeoff}`),
+    ...(story.technical ? [story.technical] : []),
+    ...(story.decisions
+      ? [
+          `#### ${team ? 'Decisions we made' : 'Decisions I made'}`,
+          ...story.decisions.map((d) => `**${d.title}**\n\n${d.why}\n\nTrade-off: ${d.tradeoff}`),
+        ]
+      : []),
     ...(story.moment ? [`#### ${story.moment.title}`, story.moment.text] : []),
     ...(story.limits ? ["#### What it isn't", story.limits] : []),
     ...(cs.tables ?? []).map(table),

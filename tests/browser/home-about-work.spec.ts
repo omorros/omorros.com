@@ -157,14 +157,14 @@ test.describe('About', () => {
     { name: 'Cambridge', years: '2023 to 2026' },
     { name: 'Manresa', years: '2005 to 2023' },
   ]
+  const portrait = (page: Page) => page.getByRole('img', { name: /^Oriol/ })
+  const photo = (page: Page, name: string) => page.getByRole('img', { name, exact: true })
 
-  test('shows both paragraphs and the three places with their years', async ({ page }) => {
+  test('introduces Oriol, then shows the three places with their years and the note on London', async ({ page }) => {
     await page.goto('/about')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('About')
-    await expect(page.locator('main p').nth(0)).toHaveText(
-      'I grew up in Manresa, a small city near Barcelona, and moved to England in 2023 for university.',
-    )
-    await expect(page.locator('main p').nth(1)).toHaveText('Now I live in London and absolutely love it here!')
+    await expect(page.locator('main p').first()).toHaveText('I’m an AI engineer from Barcelona, living in London.')
+    await expect(page.locator('main p').getByRole('link', { name: 'hackathons' })).toHaveAttribute('href', '/hackathons')
 
     const figures = page.locator('main figure')
     await expect(figures).toHaveCount(PLACES.length)
@@ -173,6 +173,8 @@ test.describe('About', () => {
       await expect(figures.nth(i).locator('figcaption')).toContainText(place.name)
       await expect(figures.nth(i).locator('.dot-value')).toHaveText(place.years)
     }
+    const note = await box(page.getByText('absolutely love it here!'))
+    expect(note.bottom).toBeLessThan((await box(photo(page, 'London'))).top)
   })
 
   test('London runs wide, with Cambridge and Manresa side by side as squares under it', async ({ page }) => {
@@ -187,16 +189,23 @@ test.describe('About', () => {
     expect(Math.abs(manresa.width - manresa.height)).toBeLessThan(1)
   })
 
+  test('the portrait sits beside the introduction, in the first screen', async ({ page }) => {
+    await page.goto('/about')
+    const [face, title] = await Promise.all([box(portrait(page)), box(page.locator('main h1'))])
+    expect(face.left).toBeGreaterThan(title.left)
+    expect(face.top).toBeLessThan(title.bottom)
+    expect(face.bottom).toBeLessThan(800)
+  })
+
   test.describe('on a phone', () => {
     test.use({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true })
 
-    test('the photos stack, and nothing scrolls sideways', async ({ page }) => {
+    test('everything stacks, the portrait first, and nothing scrolls sideways', async ({ page }) => {
       await page.goto('/about')
-      const [london, cambridge, manresa] = await Promise.all(
-        PLACES.map((p) => box(page.getByRole('img', { name: p.name }))),
-      )
-      expect(cambridge.top).toBeGreaterThan(london.bottom)
-      expect(manresa.top).toBeGreaterThan(cambridge.bottom)
+      const boxes = await Promise.all([box(portrait(page)), ...PLACES.map((p) => box(photo(page, p.name)))])
+      for (let i = 1; i < boxes.length; i++) expect(boxes[i].top).toBeGreaterThan(boxes[i - 1].bottom)
+      const intro = await box(page.locator('main p').first())
+      expect(intro.top).toBeGreaterThan(boxes[0].bottom)
       expect(await sidewaysScroll(page)).toBe(0)
     })
   })

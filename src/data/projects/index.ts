@@ -18,7 +18,7 @@ import deepLearningCnnComparison from './deep-learning-cnn-comparison'
 import wikipediaScraper from './wikipedia-scraper'
 import universityLibrarySystem from './university-library-system'
 
-export type { CaseStudy, Img, Project, Story } from './schema'
+export type { CaseStudy, Img, Project, Story, Walkthrough, WalkthroughStep } from './schema'
 export type { FactCell } from './derive'
 export {
   awardLines,
