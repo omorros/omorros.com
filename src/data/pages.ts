@@ -12,7 +12,8 @@ import { groups, hackathonProjects, type Project } from '@/data/projects'
 // https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap
 // The rebrand of 20 December 2026 rewrote the main content, the links or the
 // structured data of every page but Journal, whose stories, lines and links
-// read as before, so Journal alone keeps its older date. A change to the
+// read as before, so Journal keeps its older date. About was rewritten on 25
+// December 2026. A change to the
 // running head, the footer, or the site-wide WebSite and Person data does not
 // move any date, as it is the same on every page.
 
@@ -26,7 +27,7 @@ function newest(pageDate: string, list: Project[]) {
 
 export const pages = [
   { path: '/', name: 'Home', lastModified: REBRAND },
-  { path: '/about', name: 'About', lastModified: REBRAND },
+  { path: '/about', name: 'About', lastModified: '2026-12-25' },
   { path: '/projects', name: 'Projects', lastModified: newest(REBRAND, [...groups.featured, ...groups.more]) },
   { path: '/hackathons', name: 'Hackathons', lastModified: newest(REBRAND, hackathonProjects) },
   { path: '/work', name: 'Work', lastModified: REBRAND },
