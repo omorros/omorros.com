@@ -71,9 +71,11 @@ test('llms-full.txt holds every case study in full, diagram included', () => {
     assert.ok(has(p.description), `${p.title} description`)
     assert.ok(has(story.context), `${p.title} context`)
     for (const line of awardLines(p)) assert.ok(has(line), `${p.title}: ${line}`)
-    for (const d of story.decisions) {
+    for (const d of story.decisions ?? []) {
       assert.ok(has(`**${d.title}**\n\n${d.why}\n\nTrade-off: ${d.tradeoff}`), `${p.title}: ${d.title}`)
     }
+    if (story.technical) assert.ok(has(story.technical), `${p.title} technical`)
+    for (const s of story.walkthrough?.steps ?? []) assert.ok(has(`**${s.title}.** ${s.text}`), `${p.title}: ${s.title}`)
     if (story.moment) assert.ok(has(story.moment.text), `${p.title} moment`)
     if (story.limits) assert.ok(has(story.limits), `${p.title} limits`)
     if (p.link) assert.ok(full.includes(`[GitHub](${p.link})`), `${p.title} code`)

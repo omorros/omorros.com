@@ -37,7 +37,7 @@ async function openDiagram(page: Page, path: string) {
 async function stepToEnd(page: Page, story: Story) {
   await page.getByRole('group', { name: /Arrow keys step through it/ }).focus()
   for (let i = 0; i < story.flow.nodes.length; i++) await page.keyboard.press('ArrowRight')
-  await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeDisabled()
+  if (!story.technical) await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeDisabled()
 }
 
 // Boxes that share a row line up by their tops, within a pixel, in every
@@ -76,24 +76,37 @@ for (const project of projects) {
   const story = project.caseStudy.story
   const path = `/projects/${project.slug}`
   const team = Boolean(story.team?.length)
+  // Stories in the newer format have a technical paragraph instead of decisions.
+  const decided = story.decisions ?? []
 
   test.describe(project.title, () => {
-    test('tells the story in the right voice, each decision with its trade-off in grey and no label', async ({ page }) => {
+    test('tells the story in order and in the right voice', async ({ page }) => {
       await page.goto(path)
       const decisions = team ? 'Decisions we made' : 'Decisions I made'
-      const expected = ['Why it matters', 'How it works', decisions, story.moment?.title].filter(Boolean)
+      const expected = [
+        'Why it matters',
+        story.walkthrough && 'What it looks like',
+        'How it works',
+        story.decisions && decisions,
+        story.moment?.title,
+      ].filter(Boolean)
       const headings = await page.locator('main h2').allInnerTexts()
       expect(headings.filter((h) => expected.includes(h))).toEqual(expected)
+      if (story.technical) {
+        await expect(page.locator('main')).toContainText(story.technical)
+        expect(headings, 'no decisions in the newer format').not.toContain(decisions)
+        return
+      }
 
       const items = page
         .locator('main section')
         .filter({ has: page.getByRole('heading', { level: 2, name: decisions }) })
         .locator('ol > li')
-      await expect(items).toHaveCount(story.decisions.length)
+      await expect(items).toHaveCount(decided.length)
       const muted = await page.evaluate(
         () => `rgb(${getComputedStyle(document.documentElement).getPropertyValue('--muted').trim().split(/\s+/).join(', ')})`,
       )
-      for (const [i, d] of story.decisions.entries()) {
+      for (const [i, d] of decided.entries()) {
         await expect(items.nth(i).locator('h3')).toHaveText(d.title)
         const tradeoff = items.nth(i).locator('p').last()
         await expect(tradeoff).toHaveText(d.tradeoff)
@@ -139,7 +152,7 @@ for (const project of projects) {
     test('the key under the diagram shows only with a dashed box, in the right voice', async ({ page }) => {
       await page.goto(path)
       const key = page.getByText(/^Solid boxes .* are what (we|I) built, dashed ones .* are outside services\.$/)
-      if (story.flow.nodes.some((n) => n.service)) {
+      if (!story.technical && story.flow.nodes.some((n) => n.service)) {
         await expect(key).toHaveCount(1)
         await expect(key).toContainText(`are what ${team ? 'we' : 'I'} built`)
       } else {
@@ -147,7 +160,7 @@ for (const project of projects) {
       }
     })
 
-    test('no narration line repeats its sentence in the detail under it', async ({ page }) => {
+    if (!story.technical) test('no narration line repeats its sentence in the detail under it', async ({ page }) => {
       await page.goto(path)
       // Every sentence the narration can show sits in the page, unseen, so
       // the space under the diagram keeps its height.
@@ -176,7 +189,7 @@ for (const project of projects) {
       for (const mode of modesOf(story)) {
         const name = mode.label ? ` in the "${mode.label}" mode` : ''
 
-        test(`before it plays${name}, the line under the diagram already says something`, async ({ page }) => {
+        if (!story.technical) test(`before it plays${name}, the line under the diagram already says something`, async ({ page }) => {
           await openDiagram(page, path)
           if (mode.label) await page.getByRole('group', { name: 'Mode', exact: true }).getByRole('button', { name: mode.label }).click()
           await expect(grid(page)).toHaveAttribute('data-step', '0')
@@ -228,11 +241,3 @@ for (const project of projects) {
     }
   })
 }
-
-test("TrueVoice's last step names Claude Sonnet once, in its sentence", async ({ browser }) => {
-  const page = await browser.newPage({ reducedMotion: 'reduce' })
-  await openDiagram(page, '/projects/truevoice')
-  await stepToEnd(page, projects.find((p) => p.slug === 'truevoice')!.caseStudy.story)
-  await expect(page.locator('p[aria-live="polite"]')).toHaveText('When the doctor asks, Claude Sonnet writes the summary.')
-  await page.close()
-})

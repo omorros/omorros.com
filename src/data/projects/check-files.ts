@@ -24,6 +24,7 @@ function localFiles(p: Project): string[] {
     cs.reportUrl,
     ...(cs.screenshots ?? []).map((s) => s.src),
     ...(cs.photos ?? []).map((photo) => photo.src),
+    ...(cs.story?.walkthrough?.steps ?? []).map((s) => s.image.src),
   ].filter((f): f is string => typeof f === 'string' && f.startsWith('/'))
 }
 

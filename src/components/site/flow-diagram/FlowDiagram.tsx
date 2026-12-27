@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type Keyboard
 import { cn } from '@/lib/utils'
 import { forMode, gridLayout, inMode, loopLines, lines as routeLines, phoneLayout, steps as stepsOf, type Box, type Line, type Step } from './geometry'
 import { intro, opening, plain, said } from './narration'
-import { Player, type Stage, type View } from './player'
+import { DWELL, Player, type Stage, type View } from './player'
 import type { Flow, FlowNode, Mark } from './types'
 
 // A project's system diagram, drawn on the page in ink: solid boxes for what
@@ -29,6 +29,10 @@ const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 
 // zone around a full row ends at the figure's edge, not in the page margin.
 const ZONE_PAD = 10
 const ZONE_LABEL = 24
+// How long a step holds when there is no sentence to read.
+const QUIET_DWELL = 700
+// How long the finished drawing holds before it starts again.
+const QUIET_REST = 3000
 // Below this share of the figure on screen, playing waits for it to return.
 const AWAY = 0.2
 const SVG = 'http://www.w3.org/2000/svg'
@@ -139,7 +143,11 @@ function makeStage({ marks: marksRef, paths, reduced, vertical, markOf: markRef,
   }
 }
 
-export function FlowDiagram({ flow, team = true }: { flow: Flow; team?: boolean }) {
+// Without narration (`narrated` off) the diagram is only the drawing: every box
+// is solid, and it plays right through at a quicker pace, rests and starts
+// again for as long as it is on screen. A click on it, or Space, pauses it and
+// carries on. Screen readers still get every step as a list.
+export function FlowDiagram({ flow, team = true, narrated = true }: { flow: Flow; team?: boolean; narrated?: boolean }) {
   const { nodes, edges, tones } = flow
   const modes = useMemo(() => Object.entries(flow.modes ?? {}), [flow.modes])
   const byId = useMemo(() => new Map(nodes.map((n) => [n.id, n])), [nodes])
@@ -148,7 +156,7 @@ export function FlowDiagram({ flow, team = true }: { flow: Flow; team?: boolean 
   const [geom, setGeom] = useState<Geometry>({ w: 0, h: 0, vertical: false, lines: [], zones: [] })
 
   const sequence = useMemo(() => stepsOf(nodes, edges, mode), [nodes, edges, mode])
-  const gate = useMemo(() => gateOf(sequence, byId), [sequence, byId])
+  const gate = useMemo(() => (narrated ? gateOf(sequence, byId) : null), [narrated, sequence, byId])
   const stop = gate?.index ?? sequence.length
   const active = useMemo(() => new Set(nodes.filter((n) => inMode(n, mode)).map((n) => n.id)), [nodes, mode])
   const activeEdges = useMemo(
@@ -165,7 +173,7 @@ export function FlowDiagram({ flow, team = true }: { flow: Flow; team?: boolean 
     [flow.loops, active],
   )
   // The key explains dashed boxes, so a diagram with none leaves it out.
-  const hasService = nodes.some((n) => n.service)
+  const hasService = narrated && nodes.some((n) => n.service)
 
   // Each line's mark: the line's own tone, or its source box's.
   const markOf = useMemo(() => {
@@ -195,6 +203,8 @@ export function FlowDiagram({ flow, team = true }: { flow: Flow; team?: boolean 
       makeStage({ marks: marksRef, paths, reduced, vertical, markOf: markRef, show: setView }),
       sequence,
       stop,
+      narrated ? DWELL : QUIET_DWELL,
+      narrated ? null : QUIET_REST,
     )
     player.current = p
     return () => p.dispose()
@@ -287,7 +297,7 @@ export function FlowDiagram({ flow, team = true }: { flow: Flow; team?: boolean 
     if (id === mode) return
     const next = stepsOf(nodes, edges, id)
     setMode(id)
-    player.current?.load(next, stopOf(next, byId))
+    player.current?.load(next, narrated ? stopOf(next, byId) : next.length)
   }
 
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -338,6 +348,7 @@ export function FlowDiagram({ flow, team = true }: { flow: Flow; team?: boolean 
         role="group"
         aria-label="Diagram. Arrow keys step through it, space pauses."
         onKeyDown={onKey}
+        onClick={narrated ? undefined : () => player.current?.play()}
       >
         <div
           ref={gridRef}
@@ -402,7 +413,7 @@ export function FlowDiagram({ flow, team = true }: { flow: Flow; team?: boolean 
               <div
                 key={n.id}
                 data-node={n.id}
-                data-service={n.service ? '' : undefined}
+                data-service={narrated && n.service ? '' : undefined}
                 data-focal={n.focal ? '' : undefined}
                 data-on={lit.has(n.id) ? '' : undefined}
                 data-seen={arrived.has(n.id) ? '' : undefined}
@@ -446,29 +457,31 @@ export function FlowDiagram({ flow, team = true }: { flow: Flow; team?: boolean 
 
       {/* The controls sit straight under the drawing, so they never drift
           away from a short sentence; the narration comes after them. */}
-      <div className="mt-5 flex flex-wrap gap-x-[22px] gap-y-1.5 text-caption">
-        <button type="button" onClick={() => player.current?.play()} className={control}>
-          {view.playing || view.armed ? 'Pause' : 'Play'}
-        </button>
-        <button type="button" onClick={() => player.current?.back()} disabled={at === 0} className={control}>
-          Back
-        </button>
-        <button type="button" onClick={() => player.current?.next(true)} disabled={at >= sequence.length} className={control}>
-          Next
-        </button>
-        <button type="button" onClick={() => player.current?.replay()} className={control}>
-          Replay
-        </button>
-        {gate && (
-          <button
-            type="button"
-            onClick={() => player.current?.ask()}
-            className={cn('text-ink underline decoration-red decoration-1 underline-offset-[.2em]', !asking && 'invisible')}
-          >
-            {gate.label}
+      {narrated && (
+        <div className="mt-5 flex flex-wrap gap-x-[22px] gap-y-1.5 text-caption">
+          <button type="button" onClick={() => player.current?.play()} className={control}>
+            {view.playing || view.armed ? 'Pause' : 'Play'}
           </button>
-        )}
-      </div>
+          <button type="button" onClick={() => player.current?.back()} disabled={at === 0} className={control}>
+            Back
+          </button>
+          <button type="button" onClick={() => player.current?.next(true)} disabled={at >= sequence.length} className={control}>
+            Next
+          </button>
+          <button type="button" onClick={() => player.current?.replay()} className={control}>
+            Replay
+          </button>
+          {gate && (
+            <button
+              type="button"
+              onClick={() => player.current?.ask()}
+              className={cn('text-ink underline decoration-red decoration-1 underline-offset-[.2em]', !asking && 'invisible')}
+            >
+              {gate.label}
+            </button>
+          )}
+        </div>
+      )}
 
       {/* The key to the two kinds of box. Each sample stays with its words,
           so it never ends a line on its own. */}
@@ -482,18 +495,20 @@ export function FlowDiagram({ flow, team = true }: { flow: Flow; team?: boolean 
           tall as the longest and nothing below it moves while it plays. It
           comes last, so whatever a short sentence leaves empty joins the
           space before the next section. */}
-      <div className="mt-4 grid">
-        <p aria-live="polite" className="[grid-area:1/1]">
-          {now.sentence}
-          {now.detail && <span className="mt-1 block font-mono text-[14px] text-muted sm:text-[15px]">{now.detail}</span>}
-        </p>
-        {narration.map((s, i) => (
-          <p key={i} aria-hidden="true" className="invisible [grid-area:1/1]">
-            {s.sentence}
-            {s.detail && <span className="mt-1 block font-mono text-[14px] sm:text-[15px]">{s.detail}</span>}
+      {narrated && (
+        <div className="mt-4 grid">
+          <p aria-live="polite" className="[grid-area:1/1]">
+            {now.sentence}
+            {now.detail && <span className="mt-1 block font-mono text-[14px] text-muted sm:text-[15px]">{now.detail}</span>}
           </p>
-        ))}
-      </div>
+          {narration.map((s, i) => (
+            <p key={i} aria-hidden="true" className="invisible [grid-area:1/1]">
+              {s.sentence}
+              {s.detail && <span className="mt-1 block font-mono text-[14px] sm:text-[15px]">{s.detail}</span>}
+            </p>
+          ))}
+        </div>
+      )}
       <ol className="sr-only">
         {steps.map((s, i) => (
           <li key={i}>{s.detail ? `${s.sentence} ${s.detail}` : s.sentence}</li>

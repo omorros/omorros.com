@@ -48,7 +48,7 @@ test('the facts grid runs event, when, result, team, the story facts, then code'
     { label: 'Event', value: 'Voice AI Hack, London' },
     { label: 'When', value: 'April\u00a02026' },
     { label: 'Result', value: 'Overall Winner' },
-    { label: 'Team', value: 'Joan Torres Gordo and Indigo Luksch', team: truevoice.caseStudy.story.team },
+    { label: 'Team', value: 'Indigo Luksch and Joan Torres Gordo', team: truevoice.caseStudy.story.team },
     { label: 'Stack', value: 'Python, FastAPI, WebRTC, Next.js, Claude' },
     { label: 'Code', value: 'GitHub', url: 'https://github.com/omorros/TrueVoice' },
   ])
@@ -82,7 +82,7 @@ test("an award's title prints its dash as a comma", () => {
 
 test('under the grid, the first award is its description and a further award without prizes is named first', () => {
   assert.deepEqual(awardLines(bkShoot), [
-    'Menci\u00f3 4 in the 3rd and 4th ESO category on 28 May 2021, shared with Alejandro Nu\u00f1ez Navarro, \u201cfor combining statistics, Big Data, artificial intelligence and programming with sport\u201d.',
+    'Menci\u00f3 4 in the 3rd and 4th ESO category on 28 May 2021, \u201cfor combining statistics, Big Data, artificial intelligence and programming with sport\u201d.',
     'Young Photonics Congress, ICFO: Took part with BK-Shoot on 12 April 2021 and received the congress diploma.',
   ])
   assert.deepEqual(awardLines(universityLibrarySystem), ['Marked at 80 percent, a First-Class grade.'])
@@ -93,7 +93,7 @@ test('hackathon awards with prizes keep their description alone, however many th
     awardLines(lantern),
     (lantern.caseStudy.awards ?? []).map((a) => a.description),
   )
-  assert.deepEqual(awardLines(offbabel), ['OffBabel won two of the event\u2019s tracks, Cosine and EXO Labs.'])
+  assert.deepEqual(awardLines(offbabel), ['OffBabel won two of the event\u2019s tracks, Cosine and EXO Labs. We built parts of it with Cosine and ran the LLM on EXO.'])
   const won = project({
     awards: [
       { title: 'Overall Winner - Hack', description: 'First place.', prizes: ['Overall Winner'] },

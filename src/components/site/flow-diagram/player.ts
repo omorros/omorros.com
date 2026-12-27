@@ -61,6 +61,10 @@ export class Player {
     // The state autoplay stops at: just before the step that waits for the
     // reader, or the last state.
     private stop: number,
+    private dwell = DWELL,
+    // How long a looping diagram rests, finished, before it starts again.
+    // null plays once.
+    private rest: number | null = null,
   ) {}
 
   private get last() {
@@ -111,8 +115,15 @@ export class Player {
       const token = await this.step(k + 1, true)
       if (!token || run !== this.runs) return
       k++
-      if (k >= this.stop || !this.playing) break
-      await sleep(DWELL)
+      if (!this.playing) break
+      if (k >= this.stop) {
+        if (this.rest === null) break
+        await sleep(this.rest)
+        if (!this.playing || token !== this.token || run !== this.runs) break
+        k = 0
+        this.apply(0)
+      }
+      await sleep(this.dwell)
       if (token !== this.token || run !== this.runs) return
     }
     if (run !== this.runs) return
@@ -183,7 +194,8 @@ export class Player {
     this.sequence = sequence
     this.stop = stop
     this.apply(0)
-    if (this.played && !this.stage.reduced()) void this.run(0)
+    if (this.stage.reduced()) this.finish()
+    else if (this.played) void this.run(0)
   }
 
   // The figure has come into view.
@@ -196,11 +208,22 @@ export class Player {
     this.away = !on
   }
 
-  // Reduced motion means autoplay never comes.
+  // Reduced motion means autoplay never comes, and a loop stops.
   disarm() {
-    if (!this.armed) return
+    if (!this.armed && this.rest === null) return
     this.armed = false
     this.sync()
+    this.finish()
+  }
+
+  // A looping diagram has no controls to step through it, so without motion
+  // it simply shows the finished drawing.
+  private finish() {
+    if (this.rest === null) return
+    this.token++
+    this.runs++
+    this.playing = false
+    this.apply(this.stop)
   }
 
   dispose() {

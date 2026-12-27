@@ -2,17 +2,17 @@ import { defineFlow, defineProject } from './schema'
 
 export default defineProject({
   title: 'Echo',
-  description: 'A hardware recorder that turns a meeting into searchable notes, action items and answers about what was decided.',
+  description: 'A recorder for the meeting table that turns what was said into notes, action items and answers you can ask for later.',
   tags: ['Python', 'C++', 'ESP32-S3', 'FastAPI'],
   link: 'https://github.com/omorros/Echo',
   slug: 'echo',
-  lastModified: '2026-12-20',
+  lastModified: '2026-12-25',
   category: 'hackathon',
   event: 'Superlinked × Alibaba Cloud Qwen Hackathon · London',
   date: '2026-08-14',
   caseStudy: {
-    thumbnail: { src: '/images/echo/winners.jpg', alt: 'Holding the Echo prizes, a DJI mic and Alibaba Cloud merchandise, beside someone in a Superlinked T-shirt, in front of the Qwen and Alibaba Cloud banners' },
-    cardImage: { src: '/images/echo/winners.jpg', alt: 'Holding the Echo prizes, a DJI mic and Alibaba Cloud merchandise, beside someone in a Superlinked T-shirt, in front of the Qwen and Alibaba Cloud banners' },
+    thumbnail: { src: '/images/echo/winners.jpg', alt: 'Holding the Echo prizes, a DJI mic and Alibaba Cloud merchandise, with someone from the Superlinked team, in front of the Qwen and Alibaba Cloud banners' },
+    cardImage: { src: '/images/echo/winners.jpg', alt: 'Holding the Echo prizes, a DJI mic and Alibaba Cloud merchandise, with someone from the Superlinked team, in front of the Qwen and Alibaba Cloud banners' },
     youtubeId: 'Gh3SKQ_0ZHw',
     youtubePoster: '/images/echo/demo-poster-crop.jpg',
     photos: [
@@ -29,7 +29,7 @@ export default defineProject({
       facts: [
         { label: 'Stack', value: 'ESP32-S3, Python, FastAPI, React, Superlinked SIE, Qwen' },
       ],
-      context: 'A week after a meeting, it is hard to say what was decided and who agreed to do what. Notes catch part of it, in one person’s notebook. Echo is a small recorder that sits on the table: press its button and the meeting comes back as a transcript split by speaker, with a summary, the decisions and the action items. Later you can ask a question in plain words and get an answer drawn from the past meetings that match it, with those meetings named underneath.',
+      context: 'A week after a meeting, it’s hard to say what was decided and who agreed to do what. Echo is a small recorder that sits on the table. Press its button and the meeting comes back as a transcript split by speaker, with a summary and the action items. Later you can ask a question and get an answer drawn from past meetings. We built it at Alibaba’s office in London.',
       flow: defineFlow({
         modes: {
           record: { label: 'Record', note: 'Press once on the device, and the meeting becomes notes, decisions and owners.' },
@@ -42,14 +42,14 @@ export default defineProject({
           answer: { mark: 'bar' },
         },
         nodes: [
-          { id: 'device', label: 'Recorder', note: 'A button to record, a dial for the agent', detail: 'ESP32-S3 · 16 kHz mono', live: 'REC 00:42', tone: 'audio', col: 0, row: 0, modes: ['record'] },
-          { id: 'question', label: 'Question', note: 'Typed on the dashboard', detail: 'Search or ask anything', tone: 'answer', col: 0, row: 0, modes: ['ask'] },
-          { id: 'backend', label: 'Backend', note: 'Stores each meeting and its embedding', detail: 'FastAPI · WebSocket · SQLite', tone: 'audio', col: 1, row: 0 },
-          { id: 'asr', label: 'Qwen Omni', note: 'Transcribes and splits the speakers', detail: 'Alibaba Cloud · qwen3.5-omni-flash', live: 'Speaker 1: Both bugs are fixed and deployed.', tone: 'words', col: 2, row: 0, service: true, modes: ['record'] },
-          { id: 'sie', label: 'Superlinked SIE', note: 'Writes the notes, finds the action items', detail: 'Qwen3.6-27B or Qwen3.5-4B, by agent', steps: ['notes', 'action items', 'embedding'], tone: 'notes', col: 3, row: 0, service: true, modes: ['record'] },
-          { id: 'page', label: 'Meeting page', note: 'Summary, decisions and owners', detail: 'React dashboard', live: 'Own the announcement · Speaker 1', tone: 'notes', col: 4, row: 0, modes: ['record'] },
-          { id: 'search', label: 'Search', note: 'Meaning, recency and topics', detail: 'Qwen3 reranker · weights 60/25/15', live: '99% match', tone: 'answer', col: 2, row: 0, modes: ['ask'] },
-          { id: 'answer', label: 'Qwen Max', note: 'Answers from the top five meetings', detail: 'Alibaba Cloud · qwen3.8-max', live: 'Sources: Sprint planning, Payments update', tone: 'answer', col: 3, row: 0, service: true, modes: ['ask'] },
+          { id: 'device', label: 'Recorder', note: 'An ESP32-S3 with a mic, a button and a dial', detail: '16 kHz mono over a WebSocket', live: 'REC 00:42', say: 'Press the button and the recorder streams the meeting to the backend.', tone: 'audio', col: 0, row: 0, modes: ['record'] },
+          { id: 'question', label: 'Question', note: 'Typed on the dashboard', detail: 'Search or ask anything', say: 'A question is typed on the dashboard.', tone: 'answer', col: 0, row: 0, modes: ['ask'] },
+          { id: 'backend', label: 'Backend', note: 'FastAPI keeps each meeting in SQLite', detail: 'WebSocket · REST', say: { record: 'The backend stores the recording.', ask: 'The backend takes the question.' }, tone: 'audio', col: 1, row: 0 },
+          { id: 'asr', label: 'Speech to text', note: 'Qwen Omni on Alibaba Cloud splits the speakers', detail: 'qwen3.5-omni-flash', say: 'Qwen Omni on Alibaba Cloud writes the transcript and splits it by speaker.', tone: 'words', col: 2, row: 0, service: true, focal: true, modes: ['record'] },
+          { id: 'sie', label: 'Notes', note: 'Qwen models on Superlinked SIE', detail: 'Qwen3.6-27B or Qwen3.5-4B, by agent', steps: ['notes', 'action items', 'embedding'], say: 'Qwen models on Superlinked’s inference engine write the notes and find the action items.', tone: 'notes', col: 3, row: 0, service: true, modes: ['record'] },
+          { id: 'page', label: 'Meeting page', note: 'Summary, decisions and owners', detail: 'React dashboard', live: 'Own the announcement (Speaker 1)', say: 'The meeting page shows the summary, the decisions and who owns each action.', tone: 'notes', col: 4, row: 0, modes: ['record'] },
+          { id: 'search', label: 'Search', note: 'Qwen embeddings and reranker on Superlinked SIE', detail: 'meaning 60, recency 25, topics 15', live: '99% match', say: 'Superlinked’s inference engine finds the meetings that match.', tone: 'answer', col: 2, row: 0, service: true, modes: ['ask'] },
+          { id: 'answer', label: 'Answer', note: 'Qwen Max on Alibaba Cloud reads the top five meetings', detail: 'qwen3.8-max', live: 'Sources: Sprint planning, Payments update', say: 'Qwen Max on Alibaba Cloud answers from the top five meetings and names them.', tone: 'answer', col: 3, row: 0, service: true, modes: ['ask'] },
         ],
         edges: [
           ['device', 'backend'],
@@ -64,23 +64,8 @@ export default defineProject({
       team: [
         { name: 'Mykyta Yakivets', url: 'https://www.linkedin.com/in/mykyta-yakivets/' },
       ],
-      decisions: [
-        {
-          title: 'The dial picks the agent, the agent picks the model',
-          why: 'Seven agents sit on the dial, from General and Standup to Fintech, Interview and Legal. Each brings its own instructions, the things to listen for and the model that writes the notes: Fintech, Interview and Legal get the larger Qwen3.6-27B, the rest the faster Qwen3.5-4B. The choice locks while recording, so a stray turn of the dial cannot change how a meeting is handled.',
-          tradeoff: 'The larger model is slower. In the one run we compared, the same recording took 5.4 seconds through Fintech and 2.9 through Engineering, and only Fintech gave every action item an owner.',
-        },
-        {
-          title: 'Superlinked first, Alibaba behind it',
-          why: 'Each step, from notes and extraction to embeddings and reranking, is set to run on Superlinked’s inference engine or on Alibaba Cloud. If a Superlinked call fails, the same step runs again on Alibaba, so an outage slows the demo down instead of stopping it. A routing page shows which model served each call and how long it took.',
-          tradeoff: 'Nothing takes over when Alibaba fails, and transcription has no second option at all: Superlinked’s speech endpoint failed on real audio, so who said what depends on Alibaba alone.',
-        },
-        {
-          title: 'One voice for 25 seconds means ask again',
-          why: 'A small microphone in a real room hears one person loudly and another faintly, and the transcriber can give the whole meeting to one speaker. So we raise the volume of the recording before sending it, and if 25 seconds or more still come back as one voice, we ask again with a prompt that says to expect several people and listen for turn-taking.',
-          tradeoff: 'A long stretch of one person really talking alone pays for a second transcription, and if the retry still hears one voice, we keep the first answer.',
-        },
-      ],
+      technical:
+        'The hardest part was telling the speakers apart. A small microphone on a table hears the nearest person loudly and everyone else faintly, so the speech model would give the whole meeting to one voice. We normalise the volume of the recording before sending it. If 25 seconds or more still come back as one speaker, we transcribe again with a prompt that expects several people, and keep the second answer only if it finds them. The notes and the search run on Superlinked’s inference engine and fall back to Alibaba Cloud if a call fails.',
     },
     awards: [
       {
